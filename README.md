@@ -27,6 +27,29 @@ Live dashboard: https://www.kestrelfi.xyz
 From Friday 8 pm to Sunday 8 pm New York time the reference price is frozen, so gaps
 are shown but no new dives are opened.
 
+## Verify it yourself
+
+Every number on the dashboard can be checked without trusting this site:
+
+- **Raw data:** `https://www.kestrelfi.xyz/api/scan` returns every row the page draws, including
+  the pool address, fee tier and pool size.
+- **On-chain price:** open any pool address on
+  [Blockscout](https://robinhoodchain.blockscout.com) and read `slot0`, or call it yourself on
+  `https://rpc.mainnet.chain.robinhood.com` (chain 4663).
+- **Reference price:** `https://api.robinhood.com/rhj/prices/<TICKER>`, multiplied by
+  `currentMultiplier` from `https://api.robinhood.com/rhj/assets`.
+- **Gap history:** the [`data` branch](https://github.com/kestrelagent-tech/Kestrel/tree/data) holds
+  `history.json`, written every 15 minutes by the `Record gap history` GitHub Action in this repo.
+- **Deployed code:** the footer of the site links the exact commit that is live.
+
+The dashboard only reads public prices. It holds no funds, asks for no wallet and signs nothing.
+Trades happen only when someone runs the agent in `agent/` with their own key.
+
+## $KESTREL
+
+No token contract has been published yet. The only valid contract will be the one listed on
+[kestrelfi.xyz](https://www.kestrelfi.xyz) and in `token.json` in this repo.
+
 ## Run the agent
 
 ```bash
@@ -61,3 +84,7 @@ in some jurisdictions. Never put more in the agent wallet than you can lose. Not
 here is financial advice.
 
 Kestrel is independent and not affiliated with Robinhood or Uniswap.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

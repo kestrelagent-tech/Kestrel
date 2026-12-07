@@ -19,6 +19,8 @@ export default async function handler(req, res) {
     if (!last || Date.now() - lastAt > 12000) {
       await loadHints();
       last = await scan();
+      last.build = process.env.VERCEL_GIT_COMMIT_SHA || null;
+      last.sources = { reference: "https://api.robinhood.com/rhj/prices", onchain: "Uniswap v3 slot0 via " + (process.env.RPC_URL ? "private RPC" : "https://rpc.mainnet.chain.robinhood.com") };
       lastAt = Date.now();
     }
     res.setHeader("Cache-Control", "s-maxage=15, stale-while-revalidate=60");

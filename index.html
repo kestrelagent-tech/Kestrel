@@ -243,6 +243,7 @@
   footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:56px;padding:20px 0 28px;padding-bottom:max(28px,env(safe-area-inset-bottom));border-top:1px solid var(--haze);font-size:14px;color:var(--wing)}
   footer .brand{display:flex;align-items:center;font-weight:700;color:var(--ink);margin:4px 24px 4px 0}
   footer .brand svg{width:30px;height:14px;fill:var(--moss);margin-right:8px}
+  footer nav{display:flex;flex-wrap:wrap}
   footer nav a{margin-left:20px;text-decoration:none}
   footer nav a:first-child{margin-left:0}
   footer nav a:hover{color:var(--ink)}
@@ -275,6 +276,7 @@
     .split{grid-template-columns:1fr;grid-gap:48px;padding-top:56px}
     .agent{grid-template-columns:1fr;padding:22px;margin-top:56px;border-radius:14px}
     h2{font-size:26px}
+    footer nav a,footer nav span{margin:4px 16px 4px 0 !important}
     .token{grid-template-columns:auto 1fr;padding:20px;margin-top:56px;border-radius:14px}
     .token .tlogo{width:60px;height:60px}
     .token .tlogo svg{width:40px;height:18px}
@@ -310,8 +312,8 @@
   <section class="hero">
     <div class="hero-grid">
       <div class="hero-copy">
-        <h1>Watching <span class="num" id="hWatch">--</span> stock tokens. Diving on <span class="n num" id="hDive">--</span>.</h1>
-        <p>Kestrel compares each Robinhood Stock Token's Uniswap price on Robinhood Chain with its real market price. Below the line is a discount worth a dive. Above it, the chain is paying a premium.</p>
+        <h1>Watching <span class="num" id="hWatch">--</span> stock tokens. <span class="n num" id="hDive">--</span> below market now.</h1>
+        <p>Kestrel compares each Robinhood Stock Token's Uniswap price on Robinhood Chain with its real market price, every 15 seconds. This page only reads public prices: it holds no funds and asks for no wallet. Trades happen only if you run the open-source agent with your own key.</p>
       </div>
       <div class="globe-wrap">
         <div class="globe" id="globe" aria-label="The stock tokens with the widest gaps, orbiting. Drag to spin, tap a token for its gap." role="group">
@@ -388,7 +390,7 @@
     </div>
     <div class="ca">
       <small>Contract</small>
-      <code id="tokenCa">Appears here at launch</code>
+      <code id="tokenCa">No contract yet. Any $KESTREL contract not listed here is not ours.</code>
       <button type="button" id="tokenCopy" hidden>Copy</button>
     </div>
   </section>
@@ -419,6 +421,9 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
     <nav aria-label="Footer">
       <a href="https://github.com/kestrelagent-tech/Kestrel">GitHub</a>
       <a href="/agent/README.md">Agent guide</a>
+      <a href="/api/scan" target="_blank" rel="noopener">Raw data</a>
+      <a href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener">Gap history</a>
+      <a id="build" href="https://github.com/kestrelagent-tech/Kestrel/commits/main" target="_blank" rel="noopener">Build</a>
       <span style="margin-left:20px">Not financial advice</span>
     </nav>
   </footer>
@@ -681,6 +686,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
       $("session").textContent = j.session.label + ", " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + ":" + ("0" + d.getSeconds()).slice(-2);
       $("hWatch").textContent = j.rows.filter(function (r) { return r.gap != null; }).length;
       $("hDive").textContent = j.rows.filter(function (r) { return r.signal === "discount"; }).length;
+      if (j.build) { var bl = $("build"); bl.textContent = "Build " + j.build.slice(0, 7); bl.href = "https://github.com/kestrelagent-tech/Kestrel/commit/" + j.build; }
       drawHorizon();
       if (selected) showTip(selected);
       buildGlobe();
