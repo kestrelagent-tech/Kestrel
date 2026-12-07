@@ -1,0 +1,8 @@
+{
+  "name": "kestrel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kestrel - price-gap hunter for Robinhood Stock Tokens on Robinhood Chain",
+  "engines": { "node": ">=20" }
+}
