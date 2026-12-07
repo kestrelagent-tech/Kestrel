@@ -4,7 +4,7 @@
 import { createHash } from "node:crypto";
 
 // sha1 of Robinhood's generic placeholder logos, which carry no company identity
-const PLACEHOLDERS = new Set((process.env.LOGO_PLACEHOLDERS || "").split(",").filter(Boolean));
+const PLACEHOLDERS = new Set(["109faeb23cf9c26488787b900a71c1f195bf5dd4"].concat((process.env.LOGO_PLACEHOLDERS || "").split(",").filter(Boolean)));
 
 async function grab(url) {
   const ctrl = new AbortController();
