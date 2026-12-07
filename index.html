@@ -381,7 +381,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
   function clsOf(g) { return g == null ? "" : g <= -0.02 ? "dive" : g >= 0.02 ? "prem" : ""; }
   var STATUS = { discount: ["Dive", "dive"], premium: ["Above", "prem"], "market-closed": ["Closed", "closed"], halted: ["Halted", "closed"], "no-ref": ["No reference", ""], none: ["Watching", ""] };
 
-  function logoUrl(r) { return "/api/logo?s=" + encodeURIComponent(r.symbol) + (r.logo ? "&u=" + encodeURIComponent(r.logo) : ""); }
+  function logoUrl(r) { return "/api/logo?v=2&s=" + encodeURIComponent(r.symbol) + (r.logo ? "&u=" + encodeURIComponent(r.logo) : ""); }
   function logo(r, size) {
     var letters = esc(String(r.symbol).slice(0, 2));
     return '<span class="logo"><img src="' + logoUrl(r) + '" alt="" width="' + size + '" height="' + size + '" loading="lazy" onerror="this.parentNode.textContent=\'' + letters + '\'"></span>';
@@ -652,7 +652,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
     var box = $("globe");
     var W = box.clientWidth, H = box.clientHeight;
     var R = Math.min(W, H) * 0.4, P = W < 600 ? 700 : 900;
-    if (!globe.drag) globe.ay += reduceMotion ? 0 : globe.vy;
+    if (!globe.drag) globe.ay += reduceMotion ? globe.vy * 0.45 : globe.vy;   // keep a gentle spin even with Reduce Motion on
     var cy = Math.cos(globe.ay), sy = Math.sin(globe.ay), cx = Math.cos(globe.ax), sx = Math.sin(globe.ax);
     for (var i = 0; i < globe.items.length; i++) {
       var it = globe.items[i];
