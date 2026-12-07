@@ -1,0 +1,34 @@
+# Kestrel
+
+> Kestrel compares the on-chain price of every Robinhood Stock Token on Robinhood Chain (chain 4663) with its reference market price, and shows the gap. The site only reads public prices. It holds no funds and never asks for a wallet.
+
+## What each claim rests on
+
+- Reference price: Robinhood's public API, https://api.robinhood.com/rhj/prices/<TICKER> (bid/ask midpoint), multiplied by `currentMultiplier` from https://api.robinhood.com/rhj/assets
+- On-chain price: Uniswap v3 pools of each token against USDG (0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168), found through the factory 0x1f7d7550b1b028f7571e69a784071f0205fd2efa, read from slot0 over https://rpc.mainnet.chain.robinhood.com
+- The math (gap, pool depth, 2% threshold, weekend rule): https://github.com/kestrelagent-tech/Kestrel/blob/main/lib/core.js
+- The live feed the page draws, including the commit it was built from: https://www.kestrelfi.xyz/api/scan
+- Deployed code: the footer of https://www.kestrelfi.xyz links the exact live commit
+
+## Paper agent
+
+- A GitHub Action runs agent/agent.js once per run in paper mode: real prices, simulated USDG, pool fees included, no wallet.
+- It is scheduled every 15 minutes. GitHub starts scheduled runs late when busy, so runs usually land 30 to 60 minutes apart.
+- Every run and its output: https://github.com/kestrelagent-tech/Kestrel/actions/workflows/history.yml
+- Its state, every entry and exit, and the 48 hour gap history are committed to https://github.com/kestrelagent-tech/Kestrel/tree/data
+
+## Rules the agent follows (see agent/agent.js)
+
+- Enters when a token trades 2% or more below reference, in a pool deep enough to trade, while the reference feed is live.
+- Exits when the gap closes, at a 4% stop from entry, or after 6 hours.
+- Opens nothing from Friday 8 pm to Sunday 8 pm New York time, when the reference is frozen.
+- A wallet cannot short, so tokens above reference are only shown.
+
+## Token
+
+- No $KESTREL token exists yet. If one launches, its contract will be listed in https://github.com/kestrelagent-tech/Kestrel/blob/main/token.json and on https://www.kestrelfi.xyz first. Any other contract is not ours.
+
+## Source
+
+- Code: https://github.com/kestrelagent-tech/Kestrel (MIT)
+- Run it yourself: `git clone https://github.com/kestrelagent-tech/Kestrel kestrel && cd kestrel/agent && node agent.js`

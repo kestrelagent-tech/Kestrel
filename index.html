@@ -770,6 +770,18 @@
   @media (prefers-reduced-motion:reduce){
     .sheet-bg,.sheet-card{transition:none}
   }
+  /* proof section */
+  .verify{margin-top:72px}
+  .verify .lede{max-width:620px;color:var(--wing);margin:10px 0 0}
+  .vgrid{display:grid;grid-template-columns:repeat(4,1fr);margin-top:22px}
+  .vcard{display:block;margin:0 12px 12px 0;padding:16px 18px;background:var(--cloud);border:1px solid var(--haze);border-radius:16px;color:var(--ink);text-decoration:none;transition:transform .2s,border-color .2s,box-shadow .2s}
+  .vcard:hover{border-color:var(--moss);-webkit-transform:translateY(-2px);transform:translateY(-2px);box-shadow:0 12px 26px -18px var(--shadow)}
+  .vcard small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--moss)}
+  .vcard b{display:block;font-size:17px;margin:4px 0 6px}
+  .vcard span{display:block;font-size:13px;line-height:1.45;color:var(--wing)}
+  .vcard code{font-size:12px;background:var(--sky);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+  @media (max-width:1000px){ .vgrid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:520px){ .vgrid{grid-template-columns:1fr} .vcard{margin-right:0} }
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -863,9 +875,9 @@
 
   <div class="reveal split">
     <section aria-labelledby="logTitle">
-      <p class="kicker"><span class="k-n">02</span>Seen from this page</p>
+      <p class="kicker"><span class="k-n">02</span>Last 48 hours</p>
       <h2 id="logTitle">Dive log</h2>
-      <div class="log-card"><ol class="log" id="log"><li class="note">Gaps of 2% or more seen while this page is open land here.</li></ol></div>
+      <div class="log-card"><ol class="log" id="log"><li class="note">Gaps of 2% or more from the recorded 48 hour history, plus any seen while this page is open.</li></ol></div>
     </section>
     <section aria-labelledby="howTitle">
       <p class="kicker"><span class="k-n">03</span>The method</p>
@@ -883,7 +895,7 @@
     <div class="paper-head">
       <p class="kicker"><span class="k-n">04</span>Paper mode, in the open</p>
       <h2 id="paperTitle">The agent, running in public</h2>
-      <p>Every 15 minutes a GitHub Action runs the same <a href="https://github.com/kestrelagent-tech/Kestrel/tree/main/agent" target="_blank" rel="noopener">agent code</a> once in paper mode: real prices, simulated USDG, pool fees included, no wallet. Its state and every entry and exit are committed to the <a href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener">data branch</a>.</p>
+      <p>A GitHub Action, scheduled every 15 minutes, runs the same <a href="https://github.com/kestrelagent-tech/Kestrel/tree/main/agent" target="_blank" rel="noopener">agent code</a> once in paper mode: real prices, simulated USDG, pool fees included, no wallet. GitHub starts scheduled runs late when it is busy, so runs often land 30 to 60 minutes apart; "Last run" shows the real time. Its state and every entry and exit are committed to the <a href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener">data branch</a>.</p>
     </div>
     <div class="pstats">
       <div><small>Runs</small><b class="num" id="pRuns">-</b></div>
@@ -905,7 +917,7 @@
     <span class="tring"><img class="tlogo" src="/brand/icon-512.png" alt="Kestrel logo" width="84" height="84"></span>
     <div>
       <h2 id="tokenTitle">$KESTREL</h2>
-      <p class="ts"><span class="soon" id="tokenSoon">Coming soon</span><span id="tokenStatus">Launching on Pons, Robinhood Chain</span></p>
+      <p class="ts"><span class="soon" id="tokenSoon">Not launched</span><span id="tokenStatus">No token exists yet.</span></p>
     </div>
     <div class="tbtns" id="tokenBtns">
       <a class="btn main off" id="tbBuy" href="#" target="_blank" rel="noopener">Buy on Pons</a>
@@ -939,6 +951,22 @@ node agent.js
 npm install
 LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
       <button class="copy" id="copy">Copy commands</button>
+    </div>
+  </section>
+
+  <section class="reveal verify" id="verify" aria-labelledby="verifyTitle">
+    <p class="kicker"><span class="k-n">05</span>Proof</p>
+    <h2 id="verifyTitle">Check every number yourself</h2>
+    <p class="lede">Nothing on this page needs trust. Each source below is public, and the code that reads it is open.</p>
+    <div class="vgrid">
+      <a class="vcard" href="https://api.robinhood.com/rhj/assets" target="_blank" rel="noopener"><small>Reference price</small><b>Robinhood public API</b><span>Bid and ask from <code>api.robinhood.com/rhj/prices</code>, times each token's <code>currentMultiplier</code>.</span></a>
+      <a class="vcard" href="https://robinhoodchain.blockscout.com/address/0x1f7d7550b1b028f7571e69a784071f0205fd2efa" target="_blank" rel="noopener"><small>On-chain price</small><b>Uniswap v3 factory</b><span>Pools of each token against USDG on Robinhood Chain (4663). Factory <code>0x1f7d…2efa</code>.</span></a>
+      <a class="vcard" href="https://robinhoodchain.blockscout.com/token/0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" target="_blank" rel="noopener"><small>Quote token</small><b>USDG</b><span>Every gap is priced in USDG, <code>0x5fc5…d168</code>.</span></a>
+      <a class="vcard" href="/api/scan" target="_blank" rel="noopener"><small>Live feed</small><b>/api/scan</b><span>The exact JSON this page draws, with the commit it was built from.</span></a>
+      <a class="vcard" href="https://github.com/kestrelagent-tech/Kestrel/actions/workflows/history.yml" target="_blank" rel="noopener"><small>Paper agent</small><b>Every run, logged</b><span>Each GitHub Actions run, with its full output.</span></a>
+      <a class="vcard" href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener"><small>Raw data</small><b>data branch</b><span><code>history.json</code>, <code>state.json</code> and <code>dives.jsonl</code>, committed by those runs.</span></a>
+      <a class="vcard" href="https://github.com/kestrelagent-tech/Kestrel/blob/main/lib/core.js" target="_blank" rel="noopener"><small>The math</small><b>lib/core.js</b><span>Gap, pool depth and the 2% rule, in one file with no dependencies.</span></a>
+      <a class="vcard" href="https://github.com/kestrelagent-tech/Kestrel/commits/main" target="_blank" rel="noopener"><small>Deployed code</small><b id="vBuild">Commit history</b><span>The footer names the commit that is live right now.</span></a>
     </div>
   </section>
 
@@ -1569,6 +1597,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
       restartScanbar();
       $("rows").removeAttribute("aria-busy");
       lastScan = Date.now();
+      if (j.build && $("vBuild").getAttribute("data-b") !== j.build) { $("vBuild").setAttribute("data-b", j.build); $("vBuild").textContent = "Commit " + j.build.slice(0, 7); $("vBuild").parentNode.href = "https://github.com/kestrelagent-tech/Kestrel/commit/" + j.build; }
       if (j.build) { var bl = $("build"); bl.textContent = "Build " + j.build.slice(0, 7); bl.href = "https://github.com/kestrelagent-tech/Kestrel/commit/" + j.build; }
       drawHorizon();
       if (selected) showTip(selected);
@@ -1611,7 +1640,6 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     var pre = $("cmd"), html = pre.innerHTML, done = false;
     if (reduceMotion || !window.IntersectionObserver) return;
     var lines = CMD_TEXT.split("\n");
-    pre.innerHTML = '<span class="caret"></span>';
     function type() {
       var out = [], li = 0, ci = 0;
       function frame() {

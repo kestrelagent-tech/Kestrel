@@ -41,7 +41,8 @@ Every number on the dashboard can be checked without trusting this site:
 - **Reference price:** `https://api.robinhood.com/rhj/prices/<TICKER>`, multiplied by
   `currentMultiplier` from `https://api.robinhood.com/rhj/assets`.
 - **Gap history:** the [`data` branch](https://github.com/kestrelagent-tech/Kestrel/tree/data) holds
-  `history.json`, written every 15 minutes by the `Record gap history` GitHub Action in this repo.
+  `history.json`, written by the `Record gap history` GitHub Action in this repo. It is scheduled
+  every 15 minutes; GitHub often starts scheduled runs late, so in practice they land 30 to 60 minutes apart.
 - **Agent execution:** the same workflow runs `agent/agent.js` once in paper mode (real prices,
   simulated USDG, pool fees included, no wallet) and commits `state.json` and `dives.jsonl` to the
   `data` branch. Every run is listed under the repo's Actions tab.
