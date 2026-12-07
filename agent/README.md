@@ -8,6 +8,9 @@ price (bid/ask midpoint x token multiplier), and:
 - **climbs out** (sells the same amount) when the gap closes to `EXIT_GAP`, when the price
   falls `STOP` below the entry, or after `TIMEOUT_H` hours.
 
+Pools holding less than `MIN_TVL` USD (default 5,000) are marked thin and never traded, because a
+thin pool can show a big gap that disappears the moment you buy.
+
 It is buy-only: a wallet cannot short, so premiums are only shown, never traded.
 From Friday 20:00 to Sunday 20:00 New York time the reference price is frozen, so Kestrel
 opens nothing new on weekends.

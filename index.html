@@ -170,6 +170,32 @@
   .st.dive{background:var(--moss);color:var(--cloud);border-color:var(--moss)}
   .st.prem{background:var(--wing);color:var(--cloud);border-color:var(--wing)}
   .st.closed{color:var(--warn-text);border-color:var(--warn-line)}
+  .st.thin{border-style:dashed;color:var(--wing)}
+  .tvl{display:block;font-size:12px;color:var(--wing)}
+  .spark{display:inline-block;width:84px;height:22px;margin-right:10px;vertical-align:middle;overflow:visible}
+  .spark .z{stroke:var(--haze);stroke-width:1}
+  .spark .l{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+  .spark .l.below{stroke:var(--moss)} .spark .l.above{stroke:var(--wing)}
+  .hz-dot.thin{fill:var(--sky);stroke:var(--moss);stroke-dasharray:2 2}
+  .share{display:inline-block;margin-left:10px;font-size:13px;font-weight:700;color:var(--moss);text-decoration:none;border:1px solid var(--moss);border-radius:999px;padding:2px 10px;white-space:nowrap}
+  .log .share{margin-left:8px;padding:1px 8px;font-size:12px}
+
+  /* token */
+  .token{margin:72px 0 0;display:grid;grid-template-columns:auto 1fr auto;grid-gap:20px 28px;align-items:center;background:var(--cloud);border:1px solid var(--haze);border-radius:18px;padding:28px}
+  .token .tlogo{width:84px;height:84px;border-radius:50%;background:var(--moss);display:flex;align-items:center;justify-content:center}
+  .token .tlogo svg{width:56px;height:26px;fill:var(--sky)}
+  .token h2{margin:0}
+  .token .ts{margin:4px 0 0;color:var(--wing)}
+  .ca{grid-column:1 / 4;display:flex;align-items:center;flex-wrap:wrap;background:var(--sky);border-radius:12px;padding:12px 14px}
+  .ca small{color:var(--wing);margin-right:12px}
+  .ca code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all;flex:1;min-width:0;margin-right:12px}
+  .ca button{font-size:13px;border:1px solid var(--haze);background:var(--cloud);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+  .tbtns{display:flex;flex-wrap:wrap;justify-content:flex-end}
+  .btn{display:inline-block;margin:4px 0 4px 10px;padding:11px 20px;border-radius:999px;font-weight:700;text-decoration:none;font-size:15px;border:1px solid var(--moss)}
+  .btn.main{background:var(--moss);color:var(--cloud)}
+  .btn.ghost{color:var(--moss)}
+  .btn.off{opacity:.45;pointer-events:none}
+
   .tk div > span.pair{display:none}
   .empty{padding:28px 18px;color:var(--wing)}
   .more{display:block;width:100%;font-size:15px;background:none;border:0;border-top:1px solid var(--sky);color:var(--ink);padding:15px;cursor:pointer;font-weight:700}
@@ -230,10 +256,18 @@
     .row .tk{grid-column:1;grid-row:1 / 3}
     .row .gap{grid-column:2;grid-row:1}
     .row .st{grid-column:2;grid-row:2}
-    .tk div > span.pair{display:block}
+    .tk div > span.pair{display:block;white-space:normal}
     .split{grid-template-columns:1fr;grid-gap:48px;padding-top:56px}
     .agent{grid-template-columns:1fr;padding:22px;margin-top:56px;border-radius:14px}
     h2{font-size:26px}
+    .token{grid-template-columns:auto 1fr;padding:20px;margin-top:56px;border-radius:14px}
+    .token .tlogo{width:60px;height:60px}
+    .token .tlogo svg{width:40px;height:18px}
+    .tbtns{grid-column:1 / 3;justify-content:flex-start}
+    .btn{margin:4px 10px 4px 0}
+    .ca{grid-column:1 / 3}
+    .spark{width:64px;margin-right:8px}
+    .share{margin:6px 0 0;display:inline-block}
   }
   @media (max-width:440px){
     .focus{grid-template-columns:auto 1fr}
@@ -326,6 +360,24 @@
     </section>
   </div>
 
+  <section class="token" id="token" aria-labelledby="tokenTitle">
+    <div class="tlogo"><svg aria-hidden="true"><use xlink:href="#bird" href="#bird"/></svg></div>
+    <div>
+      <h2 id="tokenTitle">$KESTREL</h2>
+      <p class="ts" id="tokenStatus">Launching on Pons, Robinhood Chain</p>
+    </div>
+    <div class="tbtns" id="tokenBtns">
+      <a class="btn main off" id="tbBuy" href="#" target="_blank" rel="noopener">Buy on Pons</a>
+      <a class="btn ghost off" id="tbChart" href="#" target="_blank" rel="noopener">Chart</a>
+      <a class="btn ghost off" id="tbX" href="#" target="_blank" rel="noopener">Follow on X</a>
+    </div>
+    <div class="ca">
+      <small>Contract</small>
+      <code id="tokenCa">Appears here at launch</code>
+      <button type="button" id="tokenCopy" hidden>Copy</button>
+    </div>
+  </section>
+
   <section class="agent" aria-labelledby="agentTitle">
     <div>
       <h2 id="agentTitle">Run the agent on your machine</h2>
@@ -378,8 +430,39 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
   function pct(g) { return g == null ? "-" : (g > 0 ? "+" : "") + (g * 100).toFixed(2) + "%"; }
   function cleanName(s) { return String(s || "").replace(/\s*•\s*Robinhood Token$/, ""); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function clsOf(g) { return g == null ? "" : g <= -0.02 ? "dive" : g >= 0.02 ? "prem" : ""; }
-  var STATUS = { discount: ["Dive", "dive"], premium: ["Above", "prem"], "market-closed": ["Closed", "closed"], halted: ["Halted", "closed"], "no-ref": ["No reference", ""], none: ["Watching", ""] };
+  function clsOf(g, r) { if (r && r.thin && g != null && (g <= -0.02 || g >= 0.02)) return "thin"; return g == null ? "" : g <= -0.02 ? "dive" : g >= 0.02 ? "prem" : ""; }
+  function money(n) { if (n == null) return "-"; return n >= 1e6 ? "$" + (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? "$" + Math.round(n / 1e3) + "k" : "$" + Math.round(n); }
+  function shareLink(sym, g) {
+    var where = g < 0 ? "below" : "above";
+    var text = "Kestrel spotted $" + sym + " trading " + Math.abs(g * 100).toFixed(2) + "% " + where + " its real market price on Robinhood Chain.";
+    return "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(location.origin + "/");
+  }
+  /* ---------- 48h gap history, recorded every 15 minutes by a GitHub Action ---------- */
+  var history = null;
+  function loadHistory() {
+    var x = new XMLHttpRequest();
+    x.open("GET", "https://raw.githubusercontent.com/kestrelagent-tech/Kestrel/data/history.json?t=" + Math.floor(Date.now() / 300000));
+    x.onload = function () { try { var h = JSON.parse(x.responseText); if (h && h.points) { history = h; if (data) { renderBoard(); renderFocus(); } } } catch (e) {} };
+    x.send();
+  }
+  function spark(sym) {
+    var pts = history && history.points[sym];
+    if (!pts || pts.length < 3) return "";
+    var W = 84, H = 22, n = pts.length, lim = 0.06;
+    var d = pts.map(function (p, i) {
+      var g = Math.max(-lim, Math.min(lim, p[1]));
+      return (i ? "L" : "M") + (i / (n - 1) * W).toFixed(1) + "," + (H / 2 - g / lim * (H / 2)).toFixed(1);
+    }).join("");
+    var last = pts[n - 1][1];
+    return '<svg class="spark" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><line class="z" x1="0" x2="' + W + '" y1="' + H / 2 + '" y2="' + H / 2 + '"/><path class="l ' + (last < 0 ? "below" : "above") + '" d="' + d + '"/></svg>';
+  }
+  function diveCount(sym) {
+    var pts = history && history.points[sym];
+    if (!pts) return null;
+    var c = 0; pts.forEach(function (p) { if (p[1] <= -0.02) c++; });
+    return { hit: c, of: pts.length };
+  }
+  var STATUS = { thin: ["Thin pool", "thin"], discount: ["Dive", "dive"], premium: ["Above", "prem"], "market-closed": ["Closed", "closed"], halted: ["Halted", "closed"], "no-ref": ["No reference", ""], none: ["Watching", ""] };
 
   function logoUrl(r) { return "/api/logo?v=3&s=" + encodeURIComponent(r.symbol) + (r.logo ? "&u=" + encodeURIComponent(r.logo) : ""); }
   function logo(r, size) {
@@ -433,7 +516,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
     var step = (W - padL - padR) / Math.max(pts.length - 1, 1);
     var r = narrow ? 3.4 : 4.4;
     pts.forEach(function (p, i) {
-      p._x = padL + i * step; p._y = yOf(p.gap); p._cls = clsOf(p.gap);
+      p._x = padL + i * step; p._y = yOf(p.gap); p._cls = clsOf(p.gap, p);
       var c = el("circle", { cx: p._x, cy: p._y, r: r, "class": "hz-dot " + p._cls + (selected === p.symbol ? " sel" : ""), tabindex: 0 }, svg);
       c.setAttribute("data-sym", p.symbol);
       // bigger invisible hit area for fingers
@@ -446,7 +529,8 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
       el("text", { x: below ? p._x + 9 : p._x - 9, y: p._y + 4, "text-anchor": below ? "start" : "end", "class": "hz-label num " + (below ? "dive" : "") }, svg).textContent = p.symbol + " " + pct(p.gap);
     });
 
-    var target = pts[0].gap <= -0.02 ? pts[0] : null;
+    var target = null;
+    for (var ti = 0; ti < pts.length; ti++) { if (pts[ti]._cls === "dive") { target = pts[ti]; break; } }
     var hoverY = narrow ? 24 : 30, scale = narrow ? 0.4 : 0.55;
     var tx = target ? target._x : W / 2;
     if (target) el("line", { x1: tx, x2: tx, y1: hoverY + 14, y2: target._y - r - 3, "class": "hz-drop" }, svg);
@@ -493,15 +577,19 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
   }
 
   function renderFocus() {
-    var pts = data.rows.filter(function (r) { return r.gap != null; }).sort(function (a, b) { return a.gap - b.gap; });
+    var pts = data.rows.filter(function (r) { return r.gap != null && !r.thin; }).sort(function (a, b) { return a.gap - b.gap; });
     var f = $("focus");
     if (!pts.length) return;
     var p = pts[0], diving = p.gap <= -0.02;
+    var dc = diveCount(p.symbol);
     f.className = "focus" + (diving ? "" : " calm");
     f.innerHTML = logo(p, 44) +
       '<div class="what"><small>' + (diving ? "Deepest dive right now" : "Closest to a dive") + "</small><b>" + esc(p.symbol) + "</b><span>" + esc(cleanName(p.name)) + "</span></div>" +
       '<div class="big num">' + pct(p.gap) + "</div>" +
-      '<div class="meta num">Reference ' + fmt(p.ref) + ", on-chain " + fmt(p.dex) + (p.pool ? ', <a href="https://robinhoodchain.blockscout.com/address/' + p.pool + '" target="_blank" rel="noopener">view pool</a>' : "") + "</div>";
+      '<div class="meta num">Reference ' + fmt(p.ref) + ", on-chain " + fmt(p.dex) + ", pool " + money(p.tvl) +
+        (p.pool ? ', <a href="https://robinhoodchain.blockscout.com/address/' + p.pool + '" target="_blank" rel="noopener">view pool</a>' : "") +
+        (dc ? '<br>2% or more below reference in ' + dc.hit + " of the last " + dc.of + " checks (48h)" : "") +
+        (diving ? '<br><a class="share" style="margin-left:0;margin-top:8px" href="' + shareLink(p.symbol, p.gap) + '" target="_blank" rel="noopener">Share on X</a>' : "") + "</div>";
   }
 
   function meter(g) {
@@ -524,10 +612,10 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
       var dir = r.gap < 0 ? "below" : r.gap > 0 ? "above" : "";
       var dex = r.pool ? '<a href="https://robinhoodchain.blockscout.com/address/' + r.pool + '" target="_blank" rel="noopener">' + fmt(r.dex) + "</a>" : "-";
       html += '<div class="row">' +
-        '<span class="tk">' + logo(r, 32) + "<div><b>" + esc(r.symbol) + "</b><span>" + esc(cleanName(r.name)) + '</span><span class="pair num">ref ' + fmt(r.ref) + " / chain " + fmt(r.dex) + "</span></div></span>" +
+        '<span class="tk">' + logo(r, 32) + "<div><b>" + esc(r.symbol) + "</b><span>" + esc(cleanName(r.name)) + '</span><span class="pair num">ref ' + fmt(r.ref) + " / chain " + fmt(r.dex) + " / pool " + money(r.tvl) + "</span></div></span>" +
         '<span class="r num ref">' + fmt(r.ref) + "</span>" +
-        '<span class="r num dex">' + dex + "</span>" +
-        '<span class="gap num ' + dir + '">' + (r.gap != null ? meter(r.gap) : "") + pct(r.gap) + "</span>" +
+        '<span class="r num dex">' + dex + '<span class="tvl">pool ' + money(r.tvl) + "</span></span>" +
+        '<span class="gap num ' + dir + '">' + (r.gap != null ? (spark(r.symbol) || meter(r.gap)) : "") + pct(r.gap) + "</span>" +
         '<span class="st ' + st[1] + '">' + st[0] + "</span></div>";
     });
     if (!rows.length) html += '<div class="empty">No token matches that search. Try a ticker like NVDA or TSLA.</div>';
@@ -559,7 +647,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
       var hh = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
       return '<li><time class="num" datetime="' + esc(l.t) + '">' + hh + "</time>" +
         "<span><b>" + esc(l.s) + '</b> <span class="muted num">ref ' + fmt(l.ref) + ", chain " + fmt(l.dex) + "</span></span>" +
-        '<span class="g num ' + (l.g < 0 ? "below" : "above") + '">' + pct(l.g) + "</span></li>";
+        '<span class="g num ' + (l.g < 0 ? "below" : "above") + '">' + pct(l.g) + '<a class="share" href="' + shareLink(l.s, l.g) + '" target="_blank" rel="noopener" aria-label="Share ' + esc(l.s) + ' on X">Share</a></span></li>';
     }).join("");
   }
 
@@ -639,7 +727,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
     pts.forEach(function (p) { bySym[p.symbol] = p; });
     globe.items.forEach(function (it) {
       var p = bySym[it.sym]; it.p = p;
-      it.el.className = "chip " + clsOf(p.gap) + (globe.sel === it.sym ? " sel" : "");
+      it.el.className = "chip " + clsOf(p.gap, p) + (globe.sel === it.sym ? " sel" : "");
     });
     if (globe.sel && bySym[globe.sel]) caption(bySym[globe.sel]);
   }
@@ -709,6 +797,31 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
     applyThemeUi();
   };
   applyThemeUi();
+
+  function loadToken() {
+    var x = new XMLHttpRequest();
+    x.open("GET", "/token.json?t=" + Date.now());
+    x.onload = function () {
+      var t; try { t = JSON.parse(x.responseText); } catch (e) { return; }
+      if (t.symbol) $("tokenTitle").textContent = "$" + t.symbol;
+      if (t.status) $("tokenStatus").textContent = t.status;
+      function on(id, url) { var a = $(id); if (url) { a.href = url; a.className = a.className.replace(/\s*off/g, ""); } }
+      on("tbBuy", t.pons); on("tbChart", t.dexscreener); on("tbX", t.x);
+      if (t.contract) {
+        $("tokenCa").textContent = t.contract;
+        var b = $("tokenCopy"); b.hidden = false;
+        b.onclick = function () {
+          function done(ok) { b.textContent = ok ? "Copied" : "Select to copy"; setTimeout(function () { b.textContent = "Copy"; }, 1800); }
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.contract).then(function () { done(true); }, function () { done(false); });
+          else done(false);
+        };
+      }
+    };
+    x.send();
+  }
+  loadToken();
+  loadHistory();
+  setInterval(loadHistory, 300000);
 
   bindGlobe();
   bindTips();

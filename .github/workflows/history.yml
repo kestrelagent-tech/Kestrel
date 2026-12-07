@@ -1,0 +1,47 @@
+name: Record gap history
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gap-history
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch the current history
+        run: |
+          git fetch origin data --depth=1 || true
+          if git rev-parse --verify origin/data >/dev/null 2>&1; then
+            git show origin/data:history.json > /tmp/history.json || echo '{}' > /tmp/history.json
+          else
+            echo '{}' > /tmp/history.json
+          fi
+
+      - name: Record a snapshot
+        run: node scripts/record-history.mjs /tmp/history.json
+
+      - name: Publish to the data branch
+        run: |
+          mkdir -p /tmp/out && cd /tmp/out
+          git init -q -b data
+          cp /tmp/history.json .
+          git config user.name "kestrelagent-tech"
+          git config user.email "kestrelagent-tech@users.noreply.github.com"
+          git add history.json
+          git commit -q -m "Gap history"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data
