@@ -5,7 +5,7 @@
 // Live mode: real swaps with USDG on Uniswap v3.  npm install && LIVE=1 PRIVATE_KEY=0x... node agent.js
 
 import fs from "node:fs";
-import { scan, marketSession } from "./lib/core.js";
+import { scan, marketSession, usePoolHints } from "./lib/core.js";
 
 // ---- load .env if present (no dependency) ----
 if (fs.existsSync(".env")) {
@@ -28,6 +28,10 @@ const CFG = {
   slippage: num("SLIPPAGE", 0.01),
   only: (process.env.ONLY || "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean),
 };
+
+if (process.env.POOL_HINTS && fs.existsSync(process.env.POOL_HINTS)) {
+  try { usePoolHints(JSON.parse(fs.readFileSync(process.env.POOL_HINTS, "utf8"))); } catch (_) { /* discover on chain */ }
+}
 
 const STATE_FILE = process.env.STATE_FILE || "state.json";
 const LOG_FILE = process.env.LOG_FILE || "dives.jsonl";

@@ -601,6 +601,89 @@
 
   /* background flock: wings flap, the bird itself stays a bird */
   .flock svg{-webkit-animation:none;animation:none}
+  /* ---------- round three ---------- */
+  /* green number gets a drawn underline */
+  .hero h1 .n:after{content:"";position:absolute;left:-.04em;right:-.04em;bottom:.06em;height:.2em;border-radius:.1em;background:var(--moss-soft);z-index:-1;-webkit-transform-origin:0 50%;transform-origin:0 50%;-webkit-animation:ink 1s cubic-bezier(.2,.8,.2,1) .6s both;animation:ink 1s cubic-bezier(.2,.8,.2,1) .6s both}
+  @-webkit-keyframes ink{from{-webkit-transform:scaleX(0)}to{-webkit-transform:none}}
+  @keyframes ink{from{transform:scaleX(0)}to{transform:none}}
+
+  /* focus card, second edition */
+  .focus.v2{display:block;padding:24px 26px;border-left-width:1px;position:relative;overflow:hidden}
+  .focus.v2:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--moss)}
+  .focus.v2.calm:before{background:var(--haze)}
+  .f-top{display:flex;align-items:center}
+  .f-top .logo{width:56px;height:56px;margin-right:16px;box-shadow:0 0 0 3px var(--cloud),0 0 0 4px var(--haze)}
+  .focus.v2:not(.calm) .f-top .logo{box-shadow:0 0 0 3px var(--cloud),0 0 0 5px var(--moss)}
+  .f-top .what{-webkit-flex:1;flex:1;min-width:0}
+  .f-top .what small{display:flex;align-items:center}
+  .f-dot{width:8px;height:8px;border-radius:50%;background:var(--moss);margin-right:8px;-webkit-animation:blink 1.6s ease-in-out infinite;animation:blink 1.6s ease-in-out infinite}
+  .calm .f-dot{background:var(--wing);-webkit-animation:none;animation:none}
+  @-webkit-keyframes blink{50%{opacity:.25}}
+  @keyframes blink{50%{opacity:.25}}
+  .f-top .what b{font-size:26px;font-weight:900;letter-spacing:-.02em;display:block;line-height:1.1}
+  .focus.v2 .big{font-size:52px;line-height:.95}
+  .f-stats{display:flex;margin:20px 0 0;border-top:1px solid var(--haze);border-bottom:1px solid var(--haze)}
+  .f-stats div{-webkit-flex:1;flex:1;padding:12px 0;border-right:1px solid var(--haze);padding-left:16px;min-width:0}
+  .f-stats div:first-child{padding-left:0}
+  .f-stats div:last-child{border-right:0}
+  .f-stats small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--wing)}
+  .f-stats b{display:block;font-size:18px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .f-stats em{font-style:normal;color:var(--wing);font-weight:400;font-size:14px}
+  .f-meter{margin:30px 0 0}
+  .f-track{position:relative;height:10px;border-radius:999px;background:var(--sky);border:1px solid var(--haze)}
+  .f-track i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--moss);transition:width 1s cubic-bezier(.2,.8,.2,1);min-width:4px}
+  .calm .f-track i{background:var(--wing)}
+  .f-line{position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;background:var(--ink);border-radius:2px}
+  .f-line em{position:absolute;left:8px;top:-18px;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--wing);white-space:nowrap}
+  .f-meter p{margin:8px 0 0;font-size:14px;color:var(--wing)}
+  .f-acts{margin:16px 0 0}
+  .btn.sm{padding:8px 16px;font-size:14px;margin:0 10px 0 0}
+  .focus .meta{display:none}
+
+  /* token logo with a slow orbit ring */
+  .tring{position:relative;display:block;width:84px;height:84px}
+  .tring:after{content:"";position:absolute;left:-9px;top:-9px;right:-9px;bottom:-9px;border-radius:50%;border:2px dashed var(--moss);opacity:.55;-webkit-animation:spin 18s linear infinite;animation:spin 18s linear infinite}
+  @-webkit-keyframes spin{to{-webkit-transform:rotate(360deg)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* typing caret */
+  .caret{display:inline-block;width:8px;height:15px;margin-left:2px;vertical-align:-2px;background:var(--code-text);-webkit-animation:blink 1s steps(1) infinite;animation:blink 1s steps(1) infinite}
+
+  /* pointer light on cards */
+  .glow{background-image:radial-gradient(360px circle at var(--mx,-400px) var(--my,-400px),var(--moss-soft),transparent 60%)}
+  .pstats div.glow{background-color:var(--cloud)}
+
+  /* giant outline wordmark at the end of the page */
+  .bigmark{margin:72px 0 -18px;font-size:22vw;font-size:min(22vw,260px);font-weight:900;letter-spacing:-.05em;line-height:.8;text-align:center;color:transparent;-webkit-text-stroke:1.5px var(--haze);-webkit-user-select:none;user-select:none;pointer-events:none;overflow:hidden}
+  .js .bigmark{background:linear-gradient(90deg,var(--haze),var(--moss),var(--haze));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-animation:sheen 8s linear infinite;animation:sheen 8s linear infinite;opacity:.35}
+  @-webkit-keyframes sheen{from{background-position:200% 0}to{background-position:-200% 0}}
+  @keyframes sheen{from{background-position:200% 0}to{background-position:-200% 0}}
+
+  /* globe orbits turn slowly */
+  .orbit.o1{-webkit-animation:orb1 40s linear infinite;animation:orb1 40s linear infinite}
+  @-webkit-keyframes orb1{from{-webkit-transform:rotateX(74deg) rotateZ(0)}to{-webkit-transform:rotateX(74deg) rotateZ(360deg)}}
+  @keyframes orb1{from{transform:rotateX(74deg) rotateZ(0)}to{transform:rotateX(74deg) rotateZ(360deg)}}
+  .orbit.o1:after{content:"";position:absolute;left:50%;top:-4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--moss)}
+
+  @media (prefers-reduced-motion:reduce){
+    .hero h1 .n:after,.f-dot,.tring:after,.caret,.js .bigmark,.orbit.o1{-webkit-animation:none;animation:none}
+  }
+  @media (max-width:820px){
+    .focus.v2{padding:18px 18px}
+    .f-top .logo{width:46px;height:46px;margin-right:12px}
+    .f-top .what b{font-size:22px}
+    .f-top{-webkit-flex-wrap:wrap;flex-wrap:wrap}
+    .focus.v2 .big{font-size:40px;width:100%;text-align:left;margin-top:14px}
+    .focus.v2 .big small{display:inline-block;margin:0 10px 0 0;vertical-align:middle}
+    .f-stats{-webkit-flex-wrap:wrap;flex-wrap:wrap}
+    .f-stats div{width:50%;-webkit-flex:none;flex:none;padding-left:0;border-right:0}
+    .f-stats div:nth-child(odd){padding-right:12px}
+    .bigmark{margin-top:56px}
+    .tring{width:60px;height:60px}
+  }
+  @media (max-width:440px){
+    .focus.v2 .big{font-size:36px}
+  }
 </style>
 </head>
 <body>
@@ -721,7 +804,7 @@
   </section>
 
   <section class="reveal token" id="token" aria-labelledby="tokenTitle">
-    <img class="tlogo" src="/brand/icon-512.png" alt="Kestrel logo" width="84" height="84">
+    <span class="tring"><img class="tlogo" src="/brand/icon-512.png" alt="Kestrel logo" width="84" height="84"></span>
     <div>
       <h2 id="tokenTitle">$KESTREL</h2>
       <p class="ts" id="tokenStatus">Launching on Pons, Robinhood Chain</p>
@@ -761,6 +844,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     </div>
   </section>
 
+  <div class="bigmark" aria-hidden="true">Kestrel</div>
   <footer>
     <span class="brand"><svg aria-hidden="true"><use xlink:href="#bird" href="#bird"/></svg>Kestrel<small>Price-gap hunter for Robinhood Stock Tokens</small></span>
     <nav aria-label="Footer">
@@ -1080,14 +1164,25 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     if (!pts.length) return;
     var p = pts[0], diving = p.gap <= -0.02;
     var dc = diveCount(p.symbol);
-    f.className = "focus" + (diving ? "" : " calm");
-    f.innerHTML = logo(p, 44) +
-      '<div class="what"><small>' + (diving ? "Deepest dive right now" : "Closest to a dive") + "</small><b>" + esc(p.symbol) + "</b><span>" + esc(cleanName(p.name)) + "</span></div>" +
-      '<div class="big num"><small>Gap</small>' + pct(p.gap) + "</div>" +
-      '<div class="meta num">Reference ' + fmt(p.ref) + ", on-chain " + fmt(p.dex) + ", pool " + money(p.tvl) +
-        (p.pool ? ', <a href="https://robinhoodchain.blockscout.com/address/' + p.pool + '" target="_blank" rel="noopener">view pool</a>' : "") +
-        (dc ? '<br>2% or more below reference in ' + dc.hit + " of the last " + dc.of + " checks (48h)" : "") +
-        (diving ? '<br><a class="share" style="margin-left:0;margin-top:8px" href="' + shareLink(p.symbol, p.gap) + '" target="_blank" rel="noopener">Share on X</a>' : "") + "</div>";
+    var scaleMax = Math.max(0.04, -p.gap * 1.25);
+    var depth = Math.min(Math.max(-p.gap, 0) / scaleMax, 1) * 100;
+    var linePos = 0.02 / scaleMax * 100;
+    var need = (0.02 + p.gap) * 100;
+    f.className = "focus v2" + (diving ? "" : " calm");
+    f.innerHTML =
+      '<div class="f-top">' + logo(p, 56) +
+        '<div class="what"><small><i class="f-dot"></i>' + (diving ? "Deepest dive right now" : "Closest to a dive") + "</small><b>" + esc(p.symbol) + "</b><span>" + esc(cleanName(p.name)) + "</span></div>" +
+        '<div class="big num"><small>Gap</small>' + pct(p.gap) + "</div></div>" +
+      '<div class="f-stats num">' +
+        "<div><small>Reference</small><b>" + fmt(p.ref) + "</b></div>" +
+        "<div><small>On-chain</small><b>" + fmt(p.dex) + "</b></div>" +
+        "<div><small>Pool</small><b>" + money(p.tvl) + "</b></div>" +
+        "<div><small>Dives, 48h</small><b>" + (dc ? dc.hit + "<em>/" + dc.of + "</em>" : "-") + "</b></div></div>" +
+      '<div class="f-meter"><div class="f-track"><i style="width:' + depth.toFixed(1) + '%"></i><span class="f-line" style="left:' + linePos.toFixed(1) + '%"><em>-2% dive line</em></span></div>' +
+        '<p class="num">' + (diving ? Math.abs(need).toFixed(2) + "% past the dive line" : need.toFixed(2) + "% more to reach a dive") + "</p></div>" +
+      '<div class="f-acts">' +
+        (p.pool ? '<a class="btn ghost sm" href="https://robinhoodchain.blockscout.com/address/' + p.pool + '" target="_blank" rel="noopener">View pool</a>' : "") +
+        (diving ? '<a class="btn main sm" href="' + shareLink(p.symbol, p.gap) + '" target="_blank" rel="noopener">Share on X</a>' : "") + "</div>";
   }
 
   function meter(g) {
@@ -1215,8 +1310,42 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
   }
   var rz;
   window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { if (data) { drawHorizon(); if (selected) showTip(selected); } }, 150); });
+  var CMD_TEXT = $("cmd").textContent;
+  (function () {
+    var pre = $("cmd"), html = pre.innerHTML, done = false;
+    if (reduceMotion || !window.IntersectionObserver) return;
+    var lines = CMD_TEXT.split("\n");
+    pre.innerHTML = '<span class="caret"></span>';
+    function type() {
+      var out = [], li = 0, ci = 0;
+      function frame() {
+        if (li >= lines.length) { pre.innerHTML = html + '<span class="caret"></span>'; return; }
+        var line = lines[li];
+        ci += line.charAt(0) === "#" ? 3 : 1;
+        if (ci >= line.length) { out.push(line); li++; ci = 0; }
+        var cur = li < lines.length ? lines[li].slice(0, ci) : "";
+        pre.innerHTML = out.concat([cur]).map(function (l) { return l.charAt(0) === "#" ? '<span class="c">' + esc(l) + "</span>" : esc(l); }).join("\n") + '<span class="caret"></span>';
+        setTimeout(frame, line.length === 0 ? 120 : 24);
+      }
+      frame();
+    }
+    new IntersectionObserver(function (en, o) { if (en[0].isIntersecting && !done) { done = true; o.disconnect(); setTimeout(type, 300); } }, { threshold: 0.4 }).observe(pre);
+  })();
+  /* a soft light follows the pointer across cards */
+  (function () {
+    if (!window.matchMedia || !window.matchMedia("(hover: hover)").matches) return;
+    var cards = document.querySelectorAll(".hz-card,.pstats div,.log-card,.steps-card,.token,.rows");
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].className += " glow";
+      cards[i].addEventListener("mousemove", function (e) {
+        var b = this.getBoundingClientRect();
+        this.style.setProperty("--mx", (e.clientX - b.left) + "px");
+        this.style.setProperty("--my", (e.clientY - b.top) + "px");
+      });
+    }
+  })();
   $("copy").onclick = function () {
-    var btn = this, text = $("cmd").textContent;
+    var btn = this, text = CMD_TEXT;
     function done(ok) { btn.textContent = ok ? "Commands copied" : "Select the text to copy"; setTimeout(function () { btn.textContent = "Copy commands"; }, 2000); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
     else done(false);
