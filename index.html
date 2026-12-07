@@ -438,7 +438,8 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
         (!q || r.symbol.toLowerCase().indexOf(q) >= 0 || String(r.name || "").toLowerCase().indexOf(q) >= 0);
     });
     var total = rows.length;
-    if (!showAll && !q) rows = rows.slice(0, 25);
+    var LIMIT = 8;
+    if (!showAll && !q) rows = rows.slice(0, LIMIT);
     var html = '<div class="row head"><span>Token</span><span class="r">Reference</span><span class="r">On-chain</span><span class="r">Gap</span><span class="r">Status</span></div>';
     rows.forEach(function (r) {
       var st = STATUS[r.signal] || [r.signal, ""];
@@ -452,10 +453,15 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
         '<span class="st ' + st[1] + '">' + st[0] + "</span></div>";
     });
     if (!rows.length) html += '<div class="empty">No token matches that search. Try a ticker like NVDA or TSLA.</div>';
-    if (!showAll && !q && total > rows.length) html += '<button class="more" id="more">Show all ' + total + " tokens</button>";
+    if (!q && total > LIMIT) html += '<button class="more" id="more" aria-expanded="' + showAll + '">' + (showAll ? "Show less" : "Show " + (total - LIMIT) + " more") + "</button>";
     $("rows").innerHTML = html;
     var more = $("more");
-    if (more) more.onclick = function () { showAll = true; renderBoard(); };
+    if (more) more.onclick = function () {
+      var wasOpen = showAll;
+      showAll = !showAll;
+      renderBoard();
+      if (wasOpen) $("boardTitle").scrollIntoView();
+    };
   }
 
   function renderLog() {
