@@ -143,9 +143,12 @@
   pre .c{color:#7E93A6}
   .copy{font-size:14px;margin-top:12px;background:none;border:1px solid #3A4B5C;color:var(--cloud);border-radius:999px;padding:8px 16px;cursor:pointer}
 
-  footer{display:flex;align-items:flex-start;padding:48px 0 56px;padding-bottom:max(56px,env(safe-area-inset-bottom))}
-  footer svg{flex:none;width:44px;height:20px;fill:var(--haze);margin:3px 16px 0 0}
-  footer p{margin:0;color:var(--wing);font-size:14px;max-width:80ch}
+  footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:56px;padding:20px 0 28px;padding-bottom:max(28px,env(safe-area-inset-bottom));border-top:1px solid var(--haze);font-size:14px;color:var(--wing)}
+  footer .brand{display:flex;align-items:center;font-weight:700;color:var(--ink);margin:4px 24px 4px 0}
+  footer .brand svg{width:30px;height:14px;fill:var(--moss);margin-right:8px}
+  footer nav a{margin-left:20px;text-decoration:none}
+  footer nav a:first-child{margin-left:0}
+  footer nav a:hover{color:var(--ink)}
 
   @media (max-width:820px){
     .top{padding:14px 0}
@@ -267,8 +270,12 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
   </section>
 
   <footer>
-    <svg aria-hidden="true"><use xlink:href="#bird" href="#bird"/></svg>
-    <p>Reference prices come from the Robinhood RHJ pricing API. On-chain prices come from Uniswap v3 pools against USDG on Robinhood Chain (chain 4663). Tokens without a USDG pool are left out. Kestrel is an independent tool, not affiliated with Robinhood or Uniswap. Stock Tokens are restricted in some jurisdictions. Gaps can widen before they close. Nothing here is financial advice.</p>
+    <span class="brand"><svg aria-hidden="true"><use xlink:href="#bird" href="#bird"/></svg>Kestrel</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/kestrelagent-tech/Kestrel">GitHub</a>
+      <a href="/agent/README.md">Agent guide</a>
+      <span style="margin-left:20px">Not financial advice</span>
+    </nav>
   </footer>
 </div>
 
