@@ -6,7 +6,7 @@
 <title>Kestrel - stock token gap hunter on Robinhood Chain</title>
 <meta name="description" content="Kestrel watches every Robinhood Stock Token on Robinhood Chain and dives when the on-chain price slips below the real market price.">
 <meta name="theme-color" content="#E6ECF1">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -20 128 56'><path d='M-60,-4 C-40,-14 -18,-12 -6,-6 L-3,-12 L0,-14 L3,-12 L6,-6 C18,-12 40,-14 60,-4 C40,-6 22,-2 8,4 L6,18 L10,30 L0,27 L-10,30 L-6,18 L-8,4 C-22,-2 -40,-6 -60,-4 Z' fill='%239C3D1E'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -20 128 56'><path d='M-60,-4 C-40,-14 -18,-12 -6,-6 L-3,-12 L0,-14 L3,-12 L6,-6 C18,-12 40,-14 60,-4 C40,-6 22,-2 8,4 L6,18 L10,30 L0,27 L-10,30 L-6,18 L-8,4 C-22,-2 -40,-6 -60,-4 Z' fill='%231F5A3D'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -17,14 +17,14 @@
     --haze:#B7C6D3;     /* lines, quiet marks */
     --wing:#4A6178;     /* blue-grey of a kestrel's head: secondary text, above-reference */
     --ink:#17212B;      /* text */
-    --rust:#9C3D1E;     /* kestrel back: dives, below-reference */
+    --moss:#1F5A3D;     /* deep green: dives, below-reference */
     --font:"Schibsted Grotesk", ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   *{box-sizing:border-box}
   html{background:var(--sky);color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%}
   body{margin:0;font-size:16px;line-height:1.5}
   a{color:inherit}
-  :focus-visible{outline:2px solid var(--rust);outline-offset:3px;border-radius:4px}
+  :focus-visible{outline:2px solid var(--moss);outline-offset:3px;border-radius:4px}
   .num{font-variant-numeric:tabular-nums}
   .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 
@@ -34,7 +34,7 @@
   .mark svg{width:44px;height:20px}
   .live{display:flex;align-items:center;gap:8px;color:var(--wing);font-size:14px}
   .pulse{width:9px;height:9px;border-radius:50%;background:var(--wing)}
-  .pulse.on{background:#2F7D4F}
+  .pulse.on{background:var(--moss)}
   .pulse.off{background:#B7791F}
 
   /* hero */
@@ -49,16 +49,16 @@
   .hz-grid{stroke:var(--haze);stroke-width:1;stroke-dasharray:2 6}
   .hz-axis{fill:var(--wing);font-size:12px}
   .hz-dot{fill:var(--sky);stroke:var(--wing);stroke-width:1.5}
-  .hz-dot.dive{fill:var(--rust);stroke:var(--rust)}
+  .hz-dot.dive{fill:var(--moss);stroke:var(--moss)}
   .hz-dot.prem{fill:var(--wing);stroke:var(--wing)}
   .hz-label{font-size:13px;font-weight:700;fill:var(--ink)}
-  .hz-label.dive{fill:var(--rust)}
-  .hz-drop{stroke:var(--rust);stroke-width:1.5;stroke-dasharray:3 4}
-  .hz-bird{fill:var(--rust)}
+  .hz-label.dive{fill:var(--moss)}
+  .hz-drop{stroke:var(--moss);stroke-width:1.5;stroke-dasharray:3 4}
+  .hz-bird{fill:var(--moss)}
   .hz-tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--cloud);font-size:13px;padding:6px 9px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-130%);display:none}
   .hz-legend{display:flex;gap:6px 20px;flex-wrap:wrap;color:var(--wing);font-size:14px;padding:12px 0 0}
   .hz-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--wing)}
-  .hz-legend .d{background:var(--rust);border-color:var(--rust)}
+  .hz-legend .d{background:var(--moss);border-color:var(--moss)}
   .hz-legend .p{background:var(--wing)}
   @media (prefers-reduced-motion:no-preference){
     .hz-bird{transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
@@ -81,17 +81,17 @@
   .tk b{font-weight:700}
   .tk span{display:block;color:var(--wing);font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   .gap{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-weight:700}
-  .gap.below{color:var(--rust)} .gap.above{color:var(--wing)}
+  .gap.below{color:var(--moss)} .gap.above{color:var(--wing)}
   .meter{position:relative;width:90px;height:4px;background:var(--sky);border-radius:2px}
   .meter i{position:absolute;top:0;height:4px;border-radius:2px}
   .meter:after{content:"";position:absolute;left:50%;top:-4px;width:1px;height:12px;background:var(--haze)}
   .st{justify-self:end;font-size:13px;padding:3px 10px;border-radius:999px;color:var(--wing);border:1px solid var(--haze)}
-  .st.dive{background:var(--rust);color:var(--cloud);border-color:var(--rust)}
+  .st.dive{background:var(--moss);color:var(--cloud);border-color:var(--moss)}
   .st.prem{background:var(--wing);color:var(--cloud);border-color:var(--wing)}
   .st.closed{color:#8A5A12;border-color:#D9B77A}
   .empty{padding:28px 18px;color:var(--wing)}
   .more{display:block;width:100%;font:inherit;font-size:15px;background:none;border:0;border-top:1px solid var(--sky);color:var(--ink);padding:14px;cursor:pointer;font-weight:500}
-  .err{display:none;margin:14px 0;padding:12px 16px;border-radius:10px;background:#F6E3DC;color:var(--rust);font-size:15px}
+  .err{display:none;margin:14px 0;padding:12px 16px;border-radius:10px;background:#F6E3DC;color:#8A2E1A;font-size:15px}
 
   /* log + method */
   .split{display:grid;grid-template-columns:1fr 1fr;gap:48px;padding:72px 0 0}
@@ -99,10 +99,10 @@
   .log li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;padding:10px 0;border-top:1px solid var(--haze);font-size:15px}
   .log time{color:var(--wing)}
   .log .g{font-weight:700}
-  .log .g.below{color:var(--rust)} .log .g.above{color:var(--wing)}
+  .log .g.below{color:var(--moss)} .log .g.above{color:var(--wing)}
   .steps{list-style:none;counter-reset:s;margin:14px 0 0;padding:0}
   .steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;padding:12px 0;border-top:1px solid var(--haze)}
-  .steps li:before{content:counter(s);font-weight:900;font-size:20px;color:var(--rust);line-height:1.3}
+  .steps li:before{content:counter(s);font-weight:900;font-size:20px;color:var(--moss);line-height:1.3}
   .steps b{display:block}
   .steps p{margin:2px 0 0;color:var(--wing);max-width:56ch}
 
@@ -318,7 +318,7 @@ function tipHandlers() {
 
 function meter(g) {
   const w = Math.min(Math.abs(g) / 0.1, 1) * 50;
-  return `<span class="meter"><i style="left:${g < 0 ? 50 - w : 50}%;width:${w}%;background:${g < 0 ? "var(--rust)" : "var(--wing)"}"></i></span>`;
+  return `<span class="meter"><i style="left:${g < 0 ? 50 - w : 50}%;width:${w}%;background:${g < 0 ? "var(--moss)" : "var(--wing)"}"></i></span>`;
 }
 
 function renderBoard() {
