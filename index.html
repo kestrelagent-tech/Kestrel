@@ -14,7 +14,22 @@
     document.documentElement.setAttribute("data-theme", t);
   })();
 </script>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -20 128 56'><path d='M-60,-4 C-40,-14 -18,-12 -6,-6 L-3,-12 L0,-14 L3,-12 L6,-6 C18,-12 40,-14 60,-4 C40,-6 22,-2 8,4 L6,18 L10,30 L0,27 L-10,30 L-6,18 L-8,4 C-22,-2 -40,-6 -60,-4 Z' fill='%231F5A3D'/></svg>">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/brand/icon-512.png">
+<link rel="apple-touch-icon" href="/brand/icon-180.png">
+<link rel="canonical" href="https://www.kestrelfi.xyz/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kestrel">
+<meta property="og:title" content="Kestrel - stock token gap hunter on Robinhood Chain">
+<meta property="og:description" content="Live gaps between every Robinhood Stock Token's on-chain price and its real market price, plus an open-source agent that dives on the discounts.">
+<meta property="og:url" content="https://www.kestrelfi.xyz/">
+<meta property="og:image" content="https://www.kestrelfi.xyz/brand/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kestrel - stock token gap hunter on Robinhood Chain">
+<meta name="twitter:description" content="Live gaps between every Robinhood Stock Token's on-chain price and its real market price.">
+<meta name="twitter:image" content="https://www.kestrelfi.xyz/brand/og.png"></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -182,7 +197,7 @@
 
   /* token */
   .token{margin:72px 0 0;display:grid;grid-template-columns:auto 1fr auto;grid-gap:20px 28px;align-items:center;background:var(--cloud);border:1px solid var(--haze);border-radius:18px;padding:28px}
-  .token .tlogo{width:84px;height:84px;border-radius:50%;background:var(--moss);display:flex;align-items:center;justify-content:center}
+  .token .tlogo{width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 4px 14px var(--shadow)}
   .token .tlogo svg{width:56px;height:26px;fill:var(--sky)}
   .token h2{margin:0}
   .token .ts{margin:4px 0 0;color:var(--wing)}
@@ -361,7 +376,7 @@
   </div>
 
   <section class="token" id="token" aria-labelledby="tokenTitle">
-    <div class="tlogo"><svg aria-hidden="true"><use xlink:href="#bird" href="#bird"/></svg></div>
+    <img class="tlogo" src="/brand/icon-512.png" alt="Kestrel logo" width="84" height="84">
     <div>
       <h2 id="tokenTitle">$KESTREL</h2>
       <p class="ts" id="tokenStatus">Launching on Pons, Robinhood Chain</p>
