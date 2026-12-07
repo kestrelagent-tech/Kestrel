@@ -15,6 +15,8 @@ Live dashboard: https://www.kestrelfi.xyz
 | `index.html` | The dashboard: horizon chart, live board and dive log |
 | `api/scan.js` | Vercel function that returns the current gap of every stock token |
 | `lib/core.js` | The scanner, shared by the dashboard and the agent. No dependencies |
+| `api/og.js`, `api/share.js` | Share image and share page for one token (`/s/NVDA`) |
+| `scripts/` | The 15-minute snapshot and the Telegram/X dive alerts |
 | `agent/` | The trading agent you run on your own machine |
 
 ## How a gap is measured
@@ -47,6 +49,20 @@ Every number on the dashboard can be checked without trusting this site:
 
 The dashboard only reads public prices. It holds no funds, asks for no wallet and signs nothing.
 Trades happen only when someone runs the agent in `agent/` with their own key.
+
+## Dive alerts on Telegram and X
+
+The 15-minute workflow runs `scripts/notify.mjs` after each snapshot. It posts a token at most once
+every 6 hours, only when it is a real dive (2% or more below reference, deep enough pool, market open).
+It stays silent until you add these repository secrets (Settings > Secrets and variables > Actions):
+
+| Channel | Secrets |
+|---|---|
+| Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
+| X | `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_SECRET` (an app with read and write access) |
+
+Each post links to `/s/<TICKER>?g=<gap>`, which shows a share card drawn by `api/og.js` and then opens
+that token on the dashboard.
 
 ## $KESTREL
 

@@ -34,6 +34,7 @@ jobs:
             git show FETCH_HEAD:state.json > /tmp/state.json 2>/dev/null || rm -f /tmp/state.json
             git show FETCH_HEAD:dives.jsonl > /tmp/dives.jsonl 2>/dev/null || true
             git show FETCH_HEAD:pools.json > /tmp/pools.json 2>/dev/null || rm -f /tmp/pools.json
+            git show FETCH_HEAD:notify.json > /tmp/notify.json 2>/dev/null || rm -f /tmp/notify.json
           fi
 
       - name: Record a snapshot
@@ -53,6 +54,17 @@ jobs:
           RPC_GAP_MS: "350"
         run: node agent/agent.js
 
+      - name: Announce new dives (only when Telegram or X secrets are set)
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+        run: node scripts/notify.mjs /tmp/scan.json /tmp/notify.json
+
       - name: Publish to the data branch
         run: |
           mkdir -p /tmp/out && cd /tmp/out
@@ -60,9 +72,10 @@ jobs:
           touch /tmp/dives.jsonl
           [ -f /tmp/state.json ] || echo '{}' > /tmp/state.json
           [ -f /tmp/pools.json ] || echo '{"pools":{}}' > /tmp/pools.json
-          cp /tmp/history.json /tmp/pools.json /tmp/state.json /tmp/dives.jsonl .
+          [ -f /tmp/notify.json ] || echo '{"sent":{}}' > /tmp/notify.json
+          cp /tmp/history.json /tmp/pools.json /tmp/state.json /tmp/dives.jsonl /tmp/notify.json .
           git config user.name "kestrelagent-tech"
           git config user.email "kestrelagent-tech@users.noreply.github.com"
-          git add history.json pools.json state.json dives.jsonl
+          git add history.json pools.json state.json dives.jsonl notify.json
           git commit -q -m "Gap history"
           git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data

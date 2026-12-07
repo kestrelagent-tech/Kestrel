@@ -4,5 +4,10 @@
   "private": true,
   "type": "module",
   "description": "Kestrel - price-gap hunter for Robinhood Stock Tokens on Robinhood Chain",
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@vercel/og": "^0.8.6"
+  }
 }

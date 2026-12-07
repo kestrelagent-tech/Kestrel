@@ -1,5 +1,9 @@
 {
   "functions": {
-    "api/scan.js": { "maxDuration": 30 }
-  }
+    "api/scan.js": { "maxDuration": 30 },
+    "api/og.js": { "maxDuration": 15, "includeFiles": "brand/fonts/**" }
+  },
+  "rewrites": [
+    { "source": "/s/:sym", "destination": "/api/share?s=:sym" }
+  ]
 }

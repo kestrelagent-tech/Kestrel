@@ -29,6 +29,7 @@ if (!snap) {
   console.log("::warning::RPC unavailable, history left unchanged this run");
   if (!fs.existsSync(file)) fs.writeFileSync(file, JSON.stringify(hist));
   if (!fs.existsSync(poolsFile)) fs.writeFileSync(poolsFile, JSON.stringify(exportPoolHints()));
+fs.writeFileSync(file.replace(/history\.json$/, "scan.json"), JSON.stringify(snap));
   process.exit(0);
 }
 const now = Date.parse(snap.at);
@@ -47,4 +48,5 @@ for (const sym of Object.keys(hist.points)) {
 hist.updated = snap.at;
 fs.writeFileSync(file, JSON.stringify(hist));
 fs.writeFileSync(poolsFile, JSON.stringify(exportPoolHints()));
+fs.writeFileSync(file.replace(/history\.json$/, "scan.json"), JSON.stringify(snap));
 console.log(`recorded ${snap.rows.filter((r) => r.gap != null).length} tokens at ${snap.at}`);
