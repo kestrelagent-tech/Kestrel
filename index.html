@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kestrel - stock token gap hunter on Robinhood Chain</title>
 <meta name="description" content="Kestrel watches every Robinhood Stock Token on Robinhood Chain and dives when the on-chain price slips below the real market price.">
 <meta name="theme-color" content="#E6ECF1">
@@ -11,92 +11,119 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
+  /* Written for old iOS Safari too: no flex gap, no clamp() without fallback, no replaceAll. */
   :root{
-    --sky:#E6ECF1;      /* morning sky, page */
-    --cloud:#F6F8FA;    /* rows, panels */
+    --sky:#E6ECF1;      /* morning sky: page */
+    --cloud:#F6F8FA;    /* rows and panels */
     --haze:#B7C6D3;     /* lines, quiet marks */
-    --wing:#4A6178;     /* blue-grey of a kestrel's head: secondary text, above-reference */
+    --wing:#4A6178;     /* blue-grey of a kestrel's head: secondary text, above reference */
     --ink:#17212B;      /* text */
-    --moss:#1F5A3D;     /* deep green: dives, below-reference */
-    --font:"Schibsted Grotesk", ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --moss:#1F5A3D;     /* deep green: dives, below reference */
+    --moss-soft:#DCE9E1;
+    --font:"Schibsted Grotesk", -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   *{box-sizing:border-box}
-  html{background:var(--sky);color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%}
-  body{margin:0;font-size:16px;line-height:1.5}
+  html{background:var(--sky);color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{margin:0;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
   a{color:inherit}
-  :focus-visible{outline:2px solid var(--moss);outline-offset:3px;border-radius:4px}
+  img{display:block}
+  button{font-family:inherit}
+  :focus-visible{outline:2px solid var(--moss);outline-offset:3px}
   .num{font-variant-numeric:tabular-nums}
-  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+  .muted{color:var(--wing)}
 
   /* top bar */
-  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;flex-wrap:wrap}
-  .mark{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:900;font-size:22px;letter-spacing:-.02em}
-  .mark svg{width:44px;height:20px}
-  .live{display:flex;align-items:center;gap:8px;color:var(--wing);font-size:14px}
-  .pulse{width:9px;height:9px;border-radius:50%;background:var(--wing)}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+  .mark{display:flex;align-items:center;text-decoration:none;font-weight:900;font-size:22px;letter-spacing:-.02em}
+  .mark svg{width:44px;height:20px;margin-right:10px;fill:var(--moss)}
+  .live{display:flex;align-items:center;background:var(--cloud);border:1px solid var(--haze);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--wing);white-space:nowrap;max-width:62%;overflow:hidden}
+  .live span:last-child{overflow:hidden;text-overflow:ellipsis}
+  .pulse{flex:none;width:8px;height:8px;border-radius:50%;background:var(--haze);margin-right:8px}
   .pulse.on{background:var(--moss)}
   .pulse.off{background:#B7791F}
 
   /* hero */
-  .hero{padding:28px 0 8px}
-  .hero h1{font-size:clamp(34px,6.2vw,76px);line-height:.98;letter-spacing:-.035em;font-weight:900;margin:0;max-width:15ch}
-    .hero p{max-width:60ch;color:var(--wing);font-size:18px;margin:18px 0 0}
+  .hero{padding:30px 0 0}
+  .hero h1{font-size:46px;font-size:clamp(34px,6.2vw,78px);line-height:.98;letter-spacing:-.035em;font-weight:900;margin:0;max-width:15ch}
+  .hero h1 .n{color:var(--moss)}
+  .hero p{max-width:60ch;color:var(--wing);font-size:18px;margin:18px 0 0}
 
-  /* horizon chart: the signature */
-  .horizon{position:relative;margin:34px 0 0;height:340px;border-top:1px solid var(--haze);border-bottom:1px solid var(--haze)}
+  /* horizon chart: the one bold element */
+  .horizon{position:relative;margin:34px 0 0;height:340px;border-top:1px solid var(--haze);border-bottom:1px solid var(--haze);-webkit-tap-highlight-color:transparent}
   .horizon svg{display:block;width:100%;height:100%;overflow:visible}
   .hz-line{stroke:var(--ink);stroke-width:1.5}
   .hz-grid{stroke:var(--haze);stroke-width:1;stroke-dasharray:2 6}
   .hz-axis{fill:var(--wing);font-size:12px}
-  .hz-dot{fill:var(--sky);stroke:var(--wing);stroke-width:1.5}
+  .hz-dot{fill:var(--sky);stroke:var(--wing);stroke-width:1.5;cursor:pointer}
   .hz-dot.dive{fill:var(--moss);stroke:var(--moss)}
   .hz-dot.prem{fill:var(--wing);stroke:var(--wing)}
+  .hz-dot.sel{stroke:var(--ink);stroke-width:3}
   .hz-label{font-size:13px;font-weight:700;fill:var(--ink)}
   .hz-label.dive{fill:var(--moss)}
   .hz-drop{stroke:var(--moss);stroke-width:1.5;stroke-dasharray:3 4}
   .hz-bird{fill:var(--moss)}
-  .hz-tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--cloud);font-size:13px;padding:6px 9px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-130%);display:none}
-  .hz-legend{display:flex;gap:6px 20px;flex-wrap:wrap;color:var(--wing);font-size:14px;padding:12px 0 0}
+  .hz-tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--cloud);font-size:13px;padding:6px 9px;border-radius:6px;white-space:nowrap;-webkit-transform:translate(-50%,-135%);transform:translate(-50%,-135%);display:none;z-index:2}
+  .hz-legend{display:flex;flex-wrap:wrap;color:var(--wing);font-size:14px;padding:10px 0 0;margin-right:-20px}
+  .hz-legend span{margin:0 20px 6px 0}
   .hz-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--wing)}
   .hz-legend .d{background:var(--moss);border-color:var(--moss)}
   .hz-legend .p{background:var(--wing)}
-  @media (prefers-reduced-motion:no-preference){
-    .hz-bird{transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
-  }
+
+  /* deepest dive callout */
+  .focus{display:grid;grid-template-columns:auto 1fr auto;grid-gap:6px 16px;align-items:center;margin:22px 0 0;padding:18px 20px;background:var(--cloud);border-radius:14px;border-left:4px solid var(--moss)}
+  .focus.calm{border-left-color:var(--haze)}
+  .focus .logo{width:44px;height:44px}
+  .focus .what{min-width:0}
+  .focus .what small{display:block;color:var(--wing);font-size:13px}
+  .focus .what b{font-size:20px;letter-spacing:-.01em}
+  .focus .what span{display:block;color:var(--wing);font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .focus .big{font-size:34px;font-weight:900;letter-spacing:-.02em;color:var(--moss);text-align:right;line-height:1}
+  .focus.calm .big{color:var(--wing)}
+  .focus .meta{grid-column:2 / 4;color:var(--wing);font-size:14px}
+  .focus .meta a{color:var(--moss);font-weight:700}
+
+  .logo{width:32px;height:32px;border-radius:50%;background:var(--sky);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--wing)}
+  .logo img{width:100%;height:100%;object-fit:cover}
 
   /* board */
   .board{padding:64px 0 0}
-  .board-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+  .board-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+  .board-head h2{margin:0 16px 10px 0}
   h2{font-size:30px;letter-spacing:-.02em;font-weight:900;margin:0;line-height:1.1}
-  .tools{display:flex;gap:10px;flex-wrap:wrap}
-  .tools input{font:inherit;font-size:15px;background:var(--cloud);border:1px solid var(--haze);border-radius:999px;padding:9px 16px;color:var(--ink);width:220px}
+  .tools{display:flex;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .tools input{font-family:inherit;font-size:16px;background:var(--cloud);border:1px solid var(--haze);border-radius:999px;padding:9px 16px;color:var(--ink);width:240px;margin:0 10px 0 0;-webkit-appearance:none;appearance:none}
   .tabs{display:flex;background:var(--cloud);border:1px solid var(--haze);border-radius:999px;padding:3px}
-  .tabs button{font:inherit;font-size:14px;border:0;background:none;color:var(--wing);padding:6px 14px;border-radius:999px;cursor:pointer}
+  .tabs button{font-size:14px;border:0;background:none;color:var(--wing);padding:7px 16px;border-radius:999px;cursor:pointer;-webkit-appearance:none}
   .tabs button[aria-pressed="true"]{background:var(--ink);color:var(--cloud)}
   .rows{background:var(--cloud);border-radius:14px;overflow:hidden}
-  .row{display:grid;grid-template-columns:minmax(0,1.6fr) 1fr 1fr 1.3fr 110px;align-items:center;gap:12px;padding:13px 18px;border-top:1px solid var(--sky)}
-  .row:first-child{border-top:0}
-  .row.head{color:var(--wing);font-size:13px;padding-top:12px;padding-bottom:12px;background:var(--sky);border-top:0}
+  .row{display:grid;grid-template-columns:minmax(0,1.7fr) 1fr 1fr 1.3fr 104px;align-items:center;grid-gap:12px;padding:12px 18px;border-top:1px solid var(--sky)}
+  .row.head{color:var(--wing);font-size:13px;background:var(--sky);border-top:0}
   .row .r{text-align:right}
+  .tk{display:flex;align-items:center;min-width:0}
+  .tk .logo{margin-right:12px}
+  .tk div{min-width:0}
   .tk b{font-weight:700}
-  .tk span{display:block;color:var(--wing);font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  .gap{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-weight:700}
+  .tk div > span{display:block;color:var(--wing);font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .gap{display:flex;align-items:center;justify-content:flex-end;font-weight:700}
   .gap.below{color:var(--moss)} .gap.above{color:var(--wing)}
-  .meter{position:relative;width:90px;height:4px;background:var(--sky);border-radius:2px}
+  .meter{position:relative;width:90px;height:4px;background:var(--sky);border-radius:2px;margin-right:10px}
   .meter i{position:absolute;top:0;height:4px;border-radius:2px}
   .meter:after{content:"";position:absolute;left:50%;top:-4px;width:1px;height:12px;background:var(--haze)}
-  .st{justify-self:end;font-size:13px;padding:3px 10px;border-radius:999px;color:var(--wing);border:1px solid var(--haze)}
+  .st{justify-self:end;font-size:13px;padding:3px 10px;border-radius:999px;color:var(--wing);border:1px solid var(--haze);white-space:nowrap}
   .st.dive{background:var(--moss);color:var(--cloud);border-color:var(--moss)}
   .st.prem{background:var(--wing);color:var(--cloud);border-color:var(--wing)}
   .st.closed{color:#8A5A12;border-color:#D9B77A}
+  .tk div > span.pair{display:none}
   .empty{padding:28px 18px;color:var(--wing)}
-  .more{display:block;width:100%;font:inherit;font-size:15px;background:none;border:0;border-top:1px solid var(--sky);color:var(--ink);padding:14px;cursor:pointer;font-weight:500}
-  .err{display:none;margin:14px 0;padding:12px 16px;border-radius:10px;background:#F6E3DC;color:#8A2E1A;font-size:15px}
+  .more{display:block;width:100%;font-size:15px;background:none;border:0;border-top:1px solid var(--sky);color:var(--ink);padding:15px;cursor:pointer;font-weight:700}
+  .err{display:none;margin:18px 0 0;padding:12px 16px;border-radius:10px;background:#F6E3DC;color:#8A2E1A;font-size:15px}
 
   /* log + method */
-  .split{display:grid;grid-template-columns:1fr 1fr;gap:48px;padding:72px 0 0}
-  .log{list-style:none;margin:14px 0 0;padding:0;max-height:340px;overflow:auto}
-  .log li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;padding:10px 0;border-top:1px solid var(--haze);font-size:15px}
+  .split{display:grid;grid-template-columns:1fr 1fr;grid-gap:48px;padding:72px 0 0}
+  .log{list-style:none;margin:14px 0 0;padding:0;max-height:360px;overflow:auto;-webkit-overflow-scrolling:touch}
+  .log li{display:grid;grid-template-columns:auto 1fr auto;grid-gap:12px;padding:10px 0;border-top:1px solid var(--haze);font-size:15px}
+  .log li.note{display:block;color:var(--wing)}
   .log time{color:var(--wing)}
   .log .g{font-weight:700}
   .log .g.below{color:var(--moss)} .log .g.above{color:var(--wing)}
@@ -107,45 +134,62 @@
   .steps p{margin:2px 0 0;color:var(--wing);max-width:56ch}
 
   /* agent */
-  .agent{margin:72px 0 0;background:var(--ink);color:var(--cloud);border-radius:18px;padding:36px;display:grid;grid-template-columns:1fr 1.3fr;gap:36px}
+  .agent{margin:72px 0 0;background:var(--ink);color:var(--cloud);border-radius:18px;padding:36px;display:grid;grid-template-columns:1fr 1.3fr;grid-gap:36px}
   .agent h2{color:var(--cloud)}
   .agent p{color:#AFC0CF;margin:12px 0 0;max-width:46ch}
-  .agent a.link{display:inline-block;margin-top:20px;color:var(--cloud);font-weight:700;text-underline-offset:4px}
-  pre{margin:0;background:#0F171F;border-radius:12px;padding:20px;overflow:auto;font:14px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#DCE5EC}
+  .agent a.link{display:inline-block;margin-top:20px;color:var(--cloud);font-weight:700}
+  .agent .code{min-width:0}
+  pre{margin:0;background:#0F171F;border-radius:12px;padding:18px;overflow:auto;-webkit-overflow-scrolling:touch;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#DCE5EC}
   pre .c{color:#7E93A6}
-  .copy{font:inherit;font-size:14px;margin-top:12px;background:none;border:1px solid #3A4B5C;color:var(--cloud);border-radius:999px;padding:7px 14px;cursor:pointer}
+  .copy{font-size:14px;margin-top:12px;background:none;border:1px solid #3A4B5C;color:var(--cloud);border-radius:999px;padding:8px 16px;cursor:pointer}
 
-  footer{padding:48px 0 56px;color:var(--wing);font-size:14px;max-width:80ch}
+  footer{display:flex;align-items:flex-start;padding:48px 0 56px;padding-bottom:max(56px,env(safe-area-inset-bottom))}
+  footer svg{flex:none;width:44px;height:20px;fill:var(--haze);margin:3px 16px 0 0}
+  footer p{margin:0;color:var(--wing);font-size:14px;max-width:80ch}
 
   @media (max-width:820px){
-    .horizon{height:280px}
-    .split{grid-template-columns:1fr;gap:56px}
-    .agent{grid-template-columns:1fr;padding:24px}
-    .row{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px}
-    .row.head{display:none}
-    .row .ref,.row .dex{display:none}
-    .row .pair{display:block;grid-column:1;color:var(--wing);font-size:13px}
+    .top{padding:14px 0}
+    .mark{font-size:20px}
+    .mark svg{width:36px;height:16px;margin-right:8px}
+    .hero{padding-top:18px}
+    .hero p{font-size:16px}
+    .horizon{height:260px;margin-top:26px}
+    .focus{grid-template-columns:auto 1fr auto;padding:14px 16px}
+    .focus .logo{width:36px;height:36px}
+    .focus .big{font-size:26px}
+    .focus .meta{grid-column:1 / 4}
+    .board{padding-top:48px}
+    .tools{width:100%}
+    .tools input{width:100%;margin:0 0 10px}
+    .row{grid-template-columns:minmax(0,1fr) auto;grid-gap:2px 12px;padding:12px 14px}
+    .row.head,.row .ref,.row .dex,.meter{display:none}
+    .row .tk{grid-column:1;grid-row:1 / 3}
     .row .gap{grid-column:2;grid-row:1}
     .row .st{grid-column:2;grid-row:2}
-    .meter{display:none}
-    .tools input{width:100%}
-    .tools{width:100%}
+    .tk div > span.pair{display:block}
+    .split{grid-template-columns:1fr;grid-gap:48px;padding-top:56px}
+    .agent{grid-template-columns:1fr;padding:22px;margin-top:56px;border-radius:14px}
+    h2{font-size:26px}
   }
-  @media (min-width:821px){ .row .pair{display:none} }
+  @media (max-width:440px){
+    .focus{grid-template-columns:auto 1fr}
+    .focus .big{grid-column:1 / 3;text-align:left;font-size:30px}
+    .focus .meta{grid-column:1 / 3}
+  }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bird" viewBox="-64 -20 128 56"><path d="M-60,-4 C-40,-14 -18,-12 -6,-6 L-3,-12 L0,-14 L3,-12 L6,-6 C18,-12 40,-14 60,-4 C40,-6 22,-2 8,4 L6,18 L10,30 L0,27 L-10,30 L-6,18 L-8,4 C-22,-2 -40,-6 -60,-4 Z"/></symbol>
+</svg>
 <div class="wrap">
   <header class="top">
-    <a class="mark" href="/" aria-label="Kestrel home">
-      <svg viewBox="-64 -20 128 56" aria-hidden="true"><path class="hz-bird" d="M-60,-4 C-40,-14 -18,-12 -6,-6 L-3,-12 L0,-14 L3,-12 L6,-6 C18,-12 40,-14 60,-4 C40,-6 22,-2 8,4 L6,18 L10,30 L0,27 L-10,30 L-6,18 L-8,4 C-22,-2 -40,-6 -60,-4 Z"/></svg>
-      Kestrel
-    </a>
-    <div class="live" aria-live="polite"><span class="pulse" id="pulse"></span><span id="session">Connecting to Robinhood Chain</span></div>
+    <a class="mark" href="/" aria-label="Kestrel home"><svg aria-hidden="true"><use xlink:href="#bird" href="#bird"/></svg>Kestrel</a>
+    <div class="live" aria-live="polite"><span class="pulse" id="pulse"></span><span id="session">Connecting</span></div>
   </header>
 
   <section class="hero">
-    <h1>Watching <span class="n num" id="hWatch">--</span> stock tokens. Diving on <span class="n num" id="hDive">--</span>.</h1>
+    <h1>Watching <span class="num" id="hWatch">--</span> stock tokens. Diving on <span class="n num" id="hDive">--</span>.</h1>
     <p>Kestrel compares each Robinhood Stock Token's Uniswap price on Robinhood Chain with its real market price. Below the line is a discount worth a dive. Above it, the chain is paying a premium.</p>
 
     <div class="horizon" id="horizon" role="img" aria-label="Every tracked stock token plotted by its gap to the reference price">
@@ -153,10 +197,16 @@
       <div class="hz-tip" id="tip"></div>
     </div>
     <div class="hz-legend">
-      <span><i class="d"></i>At least 2% below reference</span>
-      <span><i class="p"></i>At least 2% above reference</span>
+      <span><i class="d"></i>2% or more below reference</span>
+      <span><i class="p"></i>2% or more above reference</span>
       <span><i></i>Within 2%</span>
-      <span>The line is the reference price</span>
+      <span>Tap a dot for details</span>
+    </div>
+
+    <div class="focus calm" id="focus" aria-live="polite">
+      <span class="logo"></span>
+      <div class="what"><small>Deepest dive right now</small><b>Reading prices</b></div>
+      <div class="big num">--</div>
     </div>
   </section>
 
@@ -166,7 +216,7 @@
     <div class="board-head">
       <h2 id="boardTitle">Live board</h2>
       <div class="tools">
-        <input id="q" type="search" placeholder="Search ticker or company" aria-label="Search ticker or company">
+        <input id="q" type="search" placeholder="Search ticker or company" aria-label="Search ticker or company" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
         <div class="tabs" role="group" aria-label="Filter tokens">
           <button data-f="all" aria-pressed="true">All</button>
           <button data-f="discount" aria-pressed="false">Below</button>
@@ -175,7 +225,6 @@
       </div>
     </div>
     <div class="rows" id="rows">
-      <div class="row head"><span>Token</span><span class="r">Reference</span><span class="r">On-chain</span><span class="r">Gap</span><span class="r">Status</span></div>
       <div class="empty">Reading prices from Robinhood Chain...</div>
     </div>
   </section>
@@ -183,7 +232,7 @@
   <div class="split">
     <section aria-labelledby="logTitle">
       <h2 id="logTitle">Dive log</h2>
-      <ol class="log" id="log"><li><span></span><span style="color:var(--wing)">Gaps of 2% or more seen while this page is open land here.</span><span></span></li></ol>
+      <ol class="log" id="log"><li class="note">Gaps of 2% or more seen while this page is open land here.</li></ol>
     </section>
     <section aria-labelledby="howTitle">
       <h2 id="howTitle">How it hunts</h2>
@@ -200,14 +249,12 @@
     <div>
       <h2 id="agentTitle">Run the agent on your machine</h2>
       <p>Paper mode needs no wallet and no packages: it logs every dive and exit to a file. Live mode signs real swaps with your own key. Start with a fresh wallet and a small amount of USDG.</p>
-      <a class="link" href="/agent/README.md">Read the agent guide</a>
+      <a class="link" href="https://github.com/kestrelagent-tech/Kestrel">Source on GitHub</a>
     </div>
-    <div>
+    <div class="code">
 <pre id="cmd"><span class="c"># download</span>
-mkdir -p kestrel-agent/lib && cd kestrel-agent
-for f in agent.js live.js package.json README.md .env.example; do
-  curl -fsSL "$ORIGIN/agent/$f" -o "$f"; done
-curl -fsSL "$ORIGIN/lib/core.js" -o lib/core.js
+git clone https://github.com/kestrelagent-tech/Kestrel kestrel
+cd kestrel/agent
 
 <span class="c"># paper mode</span>
 node agent.js
@@ -220,188 +267,262 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
   </section>
 
   <footer>
-    Reference prices come from the Robinhood RHJ pricing API. On-chain prices come from Uniswap v3 pools against USDG on Robinhood Chain (chain 4663). Tokens without a USDG pool are left out of the board.
-    Kestrel is an independent tool, not affiliated with Robinhood or Uniswap. Stock Tokens are restricted in some jurisdictions. Gaps can widen before they close. Nothing here is financial advice.
+    <svg aria-hidden="true"><use xlink:href="#bird" href="#bird"/></svg>
+    <p>Reference prices come from the Robinhood RHJ pricing API. On-chain prices come from Uniswap v3 pools against USDG on Robinhood Chain (chain 4663). Tokens without a USDG pool are left out. Kestrel is an independent tool, not affiliated with Robinhood or Uniswap. Stock Tokens are restricted in some jurisdictions. Gaps can widen before they close. Nothing here is financial advice.</p>
   </footer>
 </div>
 
 <script>
-const $ = (id) => document.getElementById(id);
-const BIRD = "M-60,-4 C-40,-14 -18,-12 -6,-6 L-3,-12 L0,-14 L3,-12 L6,-6 C18,-12 40,-14 60,-4 C40,-6 22,-2 8,4 L6,18 L10,30 L0,27 L-10,30 L-6,18 L-8,4 C-22,-2 -40,-6 -60,-4 Z";
-const NS = "http://www.w3.org/2000/svg";
-let data = null, filter = "all", showAll = false, birdX = null;
-let log = [];
-const seen = new Set();
-try { log = JSON.parse(localStorage.getItem("kestrel-log") || "[]"); } catch (_) { log = []; }
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var BIRD = "M-60,-4 C-40,-14 -18,-12 -6,-6 L-3,-12 L0,-14 L3,-12 L6,-6 C18,-12 40,-14 60,-4 C40,-6 22,-2 8,4 L6,18 L10,30 L0,27 L-10,30 L-6,18 L-8,4 C-22,-2 -40,-6 -60,-4 Z";
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function $(id) { return document.getElementById(id); }
 
-const fmt = (n) => n == null ? "-" : n >= 1000 ? n.toLocaleString("en-US", { maximumFractionDigits: 0 }) : n >= 1 ? n.toFixed(2) : n.toPrecision(3);
-const pct = (g) => g == null ? "-" : (g > 0 ? "+" : "") + (g * 100).toFixed(2) + "%";
-const cleanName = (s) => (s || "").replace(/\s*•\s*Robinhood Token$/, "");
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const STATUS = { discount: ["Dive", "dive"], premium: ["Above", "prem"], "market-closed": ["Closed", "closed"], halted: ["Halted", "closed"], "no-ref": ["No reference", ""], none: ["Watching", ""] };
+  var data = null, filter = "all", showAll = false, birdX = null, selected = null;
+  var log = [], seen = {};
+  try { log = JSON.parse(localStorage.getItem("kestrel-log") || "[]"); } catch (e) { log = []; }
 
-function el(tag, attrs, parent) {
-  const n = document.createElementNS(NS, tag);
-  for (const k in attrs) n.setAttribute(k, attrs[k]);
-  if (parent) parent.appendChild(n);
-  return n;
-}
-
-function drawHorizon() {
-  const box = $("horizon"), svg = $("hz");
-  const W = box.clientWidth, H = box.clientHeight;
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.innerHTML = "";
-  const pts = data.rows.filter((r) => r.gap != null).sort((a, b) => a.gap - b.gap);
-  if (!pts.length) return;
-  const narrow = W < 600;
-  const padL = narrow ? 34 : 46, padR = 12, top = 70, bottom = 22;
-  const mid = top + (H - top - bottom) * 0.42;
-  const span = 0.1; // +/- 10%
-  const yOf = (g) => {
-    const c = Math.max(-span, Math.min(span, g));
-    return c < 0 ? mid + (-c / span) * (H - bottom - mid) : mid - (c / span) * (mid - top + 30);
-  };
-  // grid + axis
-  for (const g of [0.05, -0.05, -0.1]) {
-    el("line", { x1: padL, x2: W - padR, y1: yOf(g), y2: yOf(g), class: "hz-grid" }, svg);
-    const t = el("text", { x: 0, y: yOf(g) + 4, class: "hz-axis num" }, svg);
-    t.textContent = (g > 0 ? "+" : "") + g * 100 + "%";
+  function fmt(n) {
+    if (n == null || isNaN(n)) return "-";
+    if (n >= 1000) return Math.round(n).toLocaleString("en-US");
+    if (n >= 1) return n.toFixed(2);
+    return n.toPrecision(3);
   }
-  el("line", { x1: padL, x2: W - padR, y1: mid, y2: mid, class: "hz-line" }, svg);
-  const zl = el("text", { x: 0, y: mid + 4, class: "hz-axis" }, svg); zl.textContent = "0%";
+  function pct(g) { return g == null ? "-" : (g > 0 ? "+" : "") + (g * 100).toFixed(2) + "%"; }
+  function cleanName(s) { return String(s || "").replace(/\s*•\s*Robinhood Token$/, ""); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function clsOf(g) { return g == null ? "" : g <= -0.02 ? "dive" : g >= 0.02 ? "prem" : ""; }
+  var STATUS = { discount: ["Dive", "dive"], premium: ["Above", "prem"], "market-closed": ["Closed", "closed"], halted: ["Halted", "closed"], "no-ref": ["No reference", ""], none: ["Watching", ""] };
 
-  const step = (W - padL - padR) / Math.max(pts.length - 1, 1);
-  const r = narrow ? 3.2 : 4.2;
-  pts.forEach((p, i) => {
-    const x = padL + i * step, y = yOf(p.gap);
-    const cls = p.gap <= -0.02 ? "dive" : p.gap >= 0.02 ? "prem" : "";
-    const c = el("circle", { cx: x, cy: y, r, class: "hz-dot " + cls, tabindex: 0 }, svg);
-    c.dataset.tip = `${p.symbol}  ${pct(p.gap)}  (ref ${fmt(p.ref)}, chain ${fmt(p.dex)})`;
-    p._x = x; p._y = y; p._cls = cls;
-  });
-  // labels for the most extreme few
-  const labelled = [...pts.filter((p) => p._cls === "dive").slice(0, narrow ? 2 : 4), ...pts.filter((p) => p._cls === "prem").slice(-(narrow ? 1 : 3))];
-  labelled.forEach((p) => {
-    const below = p.gap < 0;
-    const t = el("text", { x: below ? p._x + 9 : p._x - 9, y: p._y + 4, "text-anchor": below ? "start" : "end", class: "hz-label num " + (below ? "dive" : "") }, svg);
-    t.textContent = `${p.symbol} ${pct(p.gap)}`;
-  });
-  // the kestrel hovers above the deepest dive
-  const target = pts[0].gap <= -0.02 ? pts[0] : null;
-  const hoverY = 30;
-  const tx = target ? target._x : W * 0.5;
-  if (target) el("line", { x1: tx, x2: tx, y1: hoverY + 18, y2: target._y - r - 3, class: "hz-drop" }, svg);
-  const g = el("g", { class: "hz-bird" }, svg);
-  el("path", { d: BIRD, transform: narrow ? "scale(.42)" : "scale(.55)" }, g);
-  const startX = birdX == null ? -80 : birdX;
-  g.style.transform = `translate(${startX}px, ${hoverY}px)`;
-  requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transform = `translate(${tx}px, ${hoverY}px)`; }));
-  birdX = tx;
-}
+  function logo(r, size) {
+    var letters = esc(String(r.symbol).slice(0, 2));
+    if (!r.logo) return '<span class="logo">' + letters + "</span>";
+    return '<span class="logo"><img src="' + esc(r.logo) + '" alt="" width="' + size + '" height="' + size + '" loading="lazy" onerror="this.parentNode.textContent=\'' + letters + '\'"></span>';
+  }
 
-function tipHandlers() {
-  const box = $("horizon"), tip = $("tip");
-  const show = (e) => {
-    const t = e.target.closest && e.target.closest("circle");
-    if (!t) { tip.style.display = "none"; return; }
-    const b = box.getBoundingClientRect(), c = t.getBoundingClientRect();
-    tip.textContent = t.dataset.tip;
-    tip.style.left = (c.left - b.left + c.width / 2) + "px";
-    tip.style.top = (c.top - b.top) + "px";
+  function el(tag, attrs, parent) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  function moveBird(g, from, to, y, scale) {
+    function place(x) { g.setAttribute("transform", "translate(" + x + "," + y + ") scale(" + scale + ")"); }
+    if (reduceMotion || from === to || !window.requestAnimationFrame) { place(to); return; }
+    var t0 = null, dur = 1400;
+    function step(t) {
+      if (t0 === null) t0 = t;
+      var p = Math.min((t - t0) / dur, 1);
+      var e = 1 - Math.pow(1 - p, 3);
+      place(from + (to - from) * e);
+      if (p < 1) window.requestAnimationFrame(step);
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  function drawHorizon() {
+    var box = $("horizon"), svg = $("hz");
+    var W = box.clientWidth, H = box.clientHeight;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var pts = data.rows.filter(function (r) { return r.gap != null; }).sort(function (a, b) { return a.gap - b.gap; });
+    if (!pts.length) return;
+    var narrow = W < 600;
+    var padL = narrow ? 32 : 46, padR = narrow ? 8 : 12, top = narrow ? 58 : 70, bottom = 16;
+    var mid = top + (H - top - bottom) * 0.42;
+    var span = 0.1;
+    function yOf(g) {
+      var c = Math.max(-span, Math.min(span, g));
+      return c < 0 ? mid + (-c / span) * (H - bottom - mid) : mid - (c / span) * (mid - top + 24);
+    }
+    [0.05, -0.05, -0.1].forEach(function (g) {
+      el("line", { x1: padL, x2: W - padR, y1: yOf(g), y2: yOf(g), "class": "hz-grid" }, svg);
+      el("text", { x: 0, y: yOf(g) + 4, "class": "hz-axis num" }, svg).textContent = (g > 0 ? "+" : "") + Math.round(g * 100) + "%";
+    });
+    el("line", { x1: padL, x2: W - padR, y1: mid, y2: mid, "class": "hz-line" }, svg);
+    el("text", { x: 0, y: mid + 4, "class": "hz-axis" }, svg).textContent = "0%";
+
+    var step = (W - padL - padR) / Math.max(pts.length - 1, 1);
+    var r = narrow ? 3.4 : 4.4;
+    pts.forEach(function (p, i) {
+      p._x = padL + i * step; p._y = yOf(p.gap); p._cls = clsOf(p.gap);
+      var c = el("circle", { cx: p._x, cy: p._y, r: r, "class": "hz-dot " + p._cls + (selected === p.symbol ? " sel" : ""), tabindex: 0 }, svg);
+      c.setAttribute("data-sym", p.symbol);
+      // bigger invisible hit area for fingers
+      if (narrow) el("circle", { cx: p._x, cy: p._y, r: Math.max(step / 2, 7), fill: "transparent", "data-sym": p.symbol }, svg);
+    });
+    var dives = pts.filter(function (p) { return p._cls === "dive"; });
+    var prems = pts.filter(function (p) { return p._cls === "prem"; });
+    dives.slice(0, narrow ? 2 : 4).concat(prems.slice(-(narrow ? 1 : 3))).forEach(function (p) {
+      var below = p.gap < 0;
+      el("text", { x: below ? p._x + 9 : p._x - 9, y: p._y + 4, "text-anchor": below ? "start" : "end", "class": "hz-label num " + (below ? "dive" : "") }, svg).textContent = p.symbol + " " + pct(p.gap);
+    });
+
+    var target = pts[0].gap <= -0.02 ? pts[0] : null;
+    var hoverY = narrow ? 24 : 30, scale = narrow ? 0.4 : 0.55;
+    var tx = target ? target._x : W / 2;
+    if (target) el("line", { x1: tx, x2: tx, y1: hoverY + 14, y2: target._y - r - 3, "class": "hz-drop" }, svg);
+    var g = el("g", { "class": "hz-bird" }, svg);
+    el("path", { d: BIRD }, g);
+    moveBird(g, birdX == null ? -60 : birdX, tx, hoverY, scale);
+    birdX = tx;
+  }
+
+  function showTip(sym) {
+    var tip = $("tip");
+    if (!sym || !data) { tip.style.display = "none"; return; }
+    var p = null;
+    data.rows.forEach(function (r) { if (r.symbol === sym) p = r; });
+    if (!p || p._x == null) { tip.style.display = "none"; return; }
+    var box = $("horizon"), svg = $("hz");
+    var sx = svg.clientWidth / box.clientWidth || 1;
+    tip.textContent = p.symbol + "  " + pct(p.gap) + "  (ref " + fmt(p.ref) + ", chain " + fmt(p.dex) + ")";
     tip.style.display = "block";
-  };
-  box.addEventListener("pointerover", show);
-  box.addEventListener("focusin", show);
-  box.addEventListener("pointerleave", () => { tip.style.display = "none"; });
-}
-
-function meter(g) {
-  const w = Math.min(Math.abs(g) / 0.1, 1) * 50;
-  return `<span class="meter"><i style="left:${g < 0 ? 50 - w : 50}%;width:${w}%;background:${g < 0 ? "var(--moss)" : "var(--wing)"}"></i></span>`;
-}
-
-function renderBoard() {
-  const q = $("q").value.trim().toLowerCase();
-  let rows = data.rows.filter((r) => r.signal !== "no-pool" &&
-    (filter === "all" || r.signal === filter) &&
-    (!q || r.symbol.toLowerCase().includes(q) || (r.name || "").toLowerCase().includes(q)));
-  const total = rows.length;
-  if (!showAll && !q) rows = rows.slice(0, 25);
-  const head = `<div class="row head"><span>Token</span><span class="r">Reference</span><span class="r">On-chain</span><span class="r">Gap</span><span class="r">Status</span></div>`;
-  const body = rows.map((r) => {
-    const [label, cls] = STATUS[r.signal] || [r.signal, ""];
-    const dir = r.gap < 0 ? "below" : r.gap > 0 ? "above" : "";
-    const dex = r.pool ? `<a href="https://robinhoodchain.blockscout.com/address/${r.pool}" target="_blank" rel="noopener">${fmt(r.dex)}</a>` : "-";
-    return `<div class="row">
-      <span class="tk"><b>${esc(r.symbol)}</b><span>${esc(cleanName(r.name))}</span></span>
-      <span class="r num ref">${fmt(r.ref)}</span>
-      <span class="r num dex">${dex}</span>
-      <span class="gap num ${dir}">${r.gap != null ? meter(r.gap) : ""}${pct(r.gap)}</span>
-      <span class="st ${cls}">${label}</span>
-      <span class="pair num">ref ${fmt(r.ref)} / chain ${fmt(r.dex)}</span>
-    </div>`;
-  }).join("");
-  const more = !showAll && !q && total > rows.length ? `<button class="more" id="more">Show all ${total} tokens</button>` : "";
-  $("rows").innerHTML = head + (body || `<div class="empty">No token matches that search. Try a ticker like NVDA or TSLA.</div>`) + more;
-  if (more) $("more").onclick = () => { showAll = true; renderBoard(); };
-}
-
-function renderLog() {
-  for (const r of data.rows) {
-    if (r.signal !== "discount" && r.signal !== "premium") continue;
-    const key = r.symbol + r.signal + Math.round(r.gap * 200);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    if (log.some((l) => l.k === key && Date.now() - new Date(l.t) < 3600e3)) continue;
-    log.unshift({ k: key, t: data.at, s: r.symbol, g: r.gap, ref: r.ref, dex: r.dex });
+    var half = tip.offsetWidth / 2 + 4;
+    var left = Math.max(half, Math.min(box.clientWidth - half, p._x * sx));
+    tip.style.left = left + "px";
+    tip.style.top = p._y + "px";
   }
-  log = log.slice(0, 150);
-  try { localStorage.setItem("kestrel-log", JSON.stringify(log)); } catch (_) {}
-  if (!log.length) return;
-  $("log").innerHTML = log.map((l) => `<li>
-    <time class="num" datetime="${l.t}">${new Date(l.t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time>
-    <span><b>${esc(l.s)}</b> <span style="color:var(--wing)" class="num">ref ${fmt(l.ref)}, chain ${fmt(l.dex)}</span></span>
-    <span class="g num ${l.g < 0 ? "below" : "above"}">${pct(l.g)}</span></li>`).join("");
-}
 
-async function tick() {
-  try {
-    const res = await fetch("/api/scan", { cache: "no-store" });
-    const j = await res.json();
-    if (!res.ok) throw new Error(j.error || "the scan did not finish");
-    data = j;
-    $("err").style.display = "none";
-    $("pulse").className = "pulse " + (j.session.open ? "on" : "off");
-    $("session").textContent = j.session.label + ", updated " + new Date(j.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    $("hWatch").textContent = j.rows.filter((r) => r.gap != null).length;
-    $("hDive").textContent = j.rows.filter((r) => r.signal === "discount").length;
-    drawHorizon();
-    renderBoard();
-    renderLog();
-  } catch (e) {
-    $("err").textContent = `Prices could not be read: ${e.message}. Kestrel retries every 15 seconds.`;
+  function bindTips() {
+    var box = $("horizon");
+    function symFrom(e) { var t = e.target; return t && t.getAttribute ? t.getAttribute("data-sym") : null; }
+    box.addEventListener("mouseover", function (e) { var s = symFrom(e); if (s) showTip(s); });
+    box.addEventListener("mouseleave", function () { if (!selected) showTip(null); });
+    box.addEventListener("click", function (e) {
+      var s = symFrom(e);
+      selected = s && s !== selected ? s : null;
+      showTip(selected);
+      if (data) {
+        var dots = $("hz").querySelectorAll(".hz-dot");
+        for (var i = 0; i < dots.length; i++) {
+          var c = dots[i].getAttribute("class").replace(/\s*sel/g, "");
+          dots[i].setAttribute("class", c + (dots[i].getAttribute("data-sym") === selected ? " sel" : ""));
+        }
+      }
+    });
+    box.addEventListener("focusin", function (e) { var s = symFrom(e); if (s) showTip(s); });
+  }
+
+  function renderFocus() {
+    var pts = data.rows.filter(function (r) { return r.gap != null; }).sort(function (a, b) { return a.gap - b.gap; });
+    var f = $("focus");
+    if (!pts.length) return;
+    var p = pts[0], diving = p.gap <= -0.02;
+    f.className = "focus" + (diving ? "" : " calm");
+    f.innerHTML = logo(p, 44) +
+      '<div class="what"><small>' + (diving ? "Deepest dive right now" : "Closest to a dive") + "</small><b>" + esc(p.symbol) + "</b><span>" + esc(cleanName(p.name)) + "</span></div>" +
+      '<div class="big num">' + pct(p.gap) + "</div>" +
+      '<div class="meta num">Reference ' + fmt(p.ref) + ", on-chain " + fmt(p.dex) + (p.pool ? ', <a href="https://robinhoodchain.blockscout.com/address/' + p.pool + '" target="_blank" rel="noopener">view pool</a>' : "") + "</div>";
+  }
+
+  function meter(g) {
+    var w = Math.min(Math.abs(g) / 0.1, 1) * 50;
+    return '<span class="meter"><i style="left:' + (g < 0 ? 50 - w : 50) + "%;width:" + w + "%;background:" + (g < 0 ? "var(--moss)" : "var(--wing)") + '"></i></span>';
+  }
+
+  function renderBoard() {
+    var q = $("q").value.replace(/^\s+|\s+$/g, "").toLowerCase();
+    var rows = data.rows.filter(function (r) {
+      return r.signal !== "no-pool" && (filter === "all" || r.signal === filter) &&
+        (!q || r.symbol.toLowerCase().indexOf(q) >= 0 || String(r.name || "").toLowerCase().indexOf(q) >= 0);
+    });
+    var total = rows.length;
+    if (!showAll && !q) rows = rows.slice(0, 25);
+    var html = '<div class="row head"><span>Token</span><span class="r">Reference</span><span class="r">On-chain</span><span class="r">Gap</span><span class="r">Status</span></div>';
+    rows.forEach(function (r) {
+      var st = STATUS[r.signal] || [r.signal, ""];
+      var dir = r.gap < 0 ? "below" : r.gap > 0 ? "above" : "";
+      var dex = r.pool ? '<a href="https://robinhoodchain.blockscout.com/address/' + r.pool + '" target="_blank" rel="noopener">' + fmt(r.dex) + "</a>" : "-";
+      html += '<div class="row">' +
+        '<span class="tk">' + logo(r, 32) + "<div><b>" + esc(r.symbol) + "</b><span>" + esc(cleanName(r.name)) + '</span><span class="pair num">ref ' + fmt(r.ref) + " / chain " + fmt(r.dex) + "</span></div></span>" +
+        '<span class="r num ref">' + fmt(r.ref) + "</span>" +
+        '<span class="r num dex">' + dex + "</span>" +
+        '<span class="gap num ' + dir + '">' + (r.gap != null ? meter(r.gap) : "") + pct(r.gap) + "</span>" +
+        '<span class="st ' + st[1] + '">' + st[0] + "</span></div>";
+    });
+    if (!rows.length) html += '<div class="empty">No token matches that search. Try a ticker like NVDA or TSLA.</div>';
+    if (!showAll && !q && total > rows.length) html += '<button class="more" id="more">Show all ' + total + " tokens</button>";
+    $("rows").innerHTML = html;
+    var more = $("more");
+    if (more) more.onclick = function () { showAll = true; renderBoard(); };
+  }
+
+  function renderLog() {
+    data.rows.forEach(function (r) {
+      if (r.signal !== "discount" && r.signal !== "premium") return;
+      var key = r.symbol + r.signal + Math.round(r.gap * 200);
+      if (seen[key]) return;
+      seen[key] = 1;
+      var recent = log.some(function (l) { return l.k === key && Date.now() - new Date(l.t).getTime() < 3600e3; });
+      if (!recent) log.unshift({ k: key, t: data.at, s: r.symbol, g: r.gap, ref: r.ref, dex: r.dex });
+    });
+    log = log.slice(0, 150);
+    try { localStorage.setItem("kestrel-log", JSON.stringify(log)); } catch (e) {}
+    if (!log.length) return;
+    $("log").innerHTML = log.map(function (l) {
+      var d = new Date(l.t);
+      var hh = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+      return '<li><time class="num" datetime="' + esc(l.t) + '">' + hh + "</time>" +
+        "<span><b>" + esc(l.s) + '</b> <span class="muted num">ref ' + fmt(l.ref) + ", chain " + fmt(l.dex) + "</span></span>" +
+        '<span class="g num ' + (l.g < 0 ? "below" : "above") + '">' + pct(l.g) + "</span></li>";
+    }).join("");
+  }
+
+  function tick() {
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", "/api/scan?t=" + Date.now());
+    xhr.timeout = 25000;
+    xhr.onload = function () {
+      var j = null;
+      try { j = JSON.parse(xhr.responseText); } catch (e) {}
+      if (xhr.status !== 200 || !j || !j.rows) return fail(j && j.error ? j.error : "the scan did not finish");
+      data = j;
+      $("err").style.display = "none";
+      $("pulse").className = "pulse " + (j.session.open ? "on" : "off");
+      var d = new Date(j.at);
+      $("session").textContent = j.session.label + ", " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + ":" + ("0" + d.getSeconds()).slice(-2);
+      $("hWatch").textContent = j.rows.filter(function (r) { return r.gap != null; }).length;
+      $("hDive").textContent = j.rows.filter(function (r) { return r.signal === "discount"; }).length;
+      drawHorizon();
+      if (selected) showTip(selected);
+      renderFocus();
+      renderBoard();
+      renderLog();
+    };
+    xhr.onerror = function () { fail("the network request failed"); };
+    xhr.ontimeout = function () { fail("the request timed out"); };
+    xhr.send();
+  }
+  function fail(msg) {
+    $("err").textContent = "Prices could not be read: " + msg + ". Kestrel retries every 15 seconds.";
     $("err").style.display = "block";
   }
-}
 
-$("q").addEventListener("input", () => data && renderBoard());
-document.querySelector(".tabs").addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  filter = b.dataset.f;
-  document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-  data && renderBoard();
-});
-let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => data && drawHorizon(), 150); });
-const cmd = $("cmd"); cmd.innerHTML = cmd.innerHTML.replaceAll("$ORIGIN", location.origin);
-$("copy").onclick = async () => {
-  try { await navigator.clipboard.writeText(cmd.textContent); $("copy").textContent = "Commands copied"; }
-  catch (_) { $("copy").textContent = "Select the text to copy"; }
-  setTimeout(() => { $("copy").textContent = "Copy commands"; }, 2000);
-};
-tipHandlers();
-tick();
-setInterval(tick, 15000);
+  $("q").addEventListener("input", function () { if (data) renderBoard(); });
+  var tabs = document.querySelectorAll(".tabs button");
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].addEventListener("click", function () {
+      filter = this.getAttribute("data-f");
+      for (var k = 0; k < tabs.length; k++) tabs[k].setAttribute("aria-pressed", tabs[k] === this ? "true" : "false");
+      if (data) renderBoard();
+    });
+  }
+  var rz;
+  window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { if (data) { drawHorizon(); if (selected) showTip(selected); } }, 150); });
+  $("copy").onclick = function () {
+    var btn = this, text = $("cmd").textContent;
+    function done(ok) { btn.textContent = ok ? "Commands copied" : "Select the text to copy"; setTimeout(function () { btn.textContent = "Copy commands"; }, 2000); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    else done(false);
+  };
+  bindTips();
+  tick();
+  setInterval(tick, 15000);
+})();
 </script>
 </body>
 </html>
