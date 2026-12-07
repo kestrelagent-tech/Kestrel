@@ -49,7 +49,28 @@
   .hero h1 .n{color:var(--moss)}
   .hero p{max-width:60ch;color:var(--wing);font-size:18px;margin:18px 0 0}
 
-  /* horizon chart: the one bold element */
+  /* hero grid + 3D globe */
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-gap:24px;align-items:center}
+  .hero-copy h1{font-size:46px;font-size:clamp(34px,5.4vw,72px)}
+  .globe-wrap{position:relative}
+  .globe{position:relative;height:420px;-webkit-perspective:900px;perspective:900px;touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+  .globe:active{cursor:grabbing}
+  .orbit{position:absolute;left:50%;top:50%;width:330px;height:330px;margin:-165px 0 0 -165px;border-radius:50%;border:1px solid var(--haze);pointer-events:none}
+  .orbit.o1{-webkit-transform:rotateX(74deg);transform:rotateX(74deg)}
+  .orbit.o2{-webkit-transform:rotateX(74deg) rotateY(58deg);transform:rotateX(74deg) rotateY(58deg);border-style:dashed;opacity:.7}
+  .core{position:absolute;left:50%;top:50%;width:88px;height:40px;margin:-20px 0 0 -44px;fill:var(--moss);pointer-events:none}
+  .chip{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:var(--cloud);border:2px solid var(--cloud);box-shadow:0 6px 18px rgba(23,33,43,.14);will-change:transform,opacity;padding:0;cursor:pointer}
+  .chip img{width:100%;height:100%;border-radius:50%;object-fit:cover;pointer-events:none}
+  .chip.dive{border-color:var(--moss)}
+  .chip.prem{border-color:var(--wing)}
+  .chip b{position:absolute;left:50%;top:100%;margin-top:4px;-webkit-transform:translateX(-50%);transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap;color:var(--ink)}
+  .chip.dive b{color:var(--moss)}
+  .chip.sel{box-shadow:0 0 0 4px var(--moss-soft),0 6px 18px rgba(23,33,43,.2)}
+  .globe-cap{margin:0;text-align:center;font-size:14px;color:var(--wing);min-height:1.5em}
+  .globe-cap b{color:var(--ink)}
+  .globe-cap .below{color:var(--moss);font-weight:700}
+
+  /* horizon chart */
   .horizon{position:relative;margin:34px 0 0;height:340px;border-top:1px solid var(--haze);border-bottom:1px solid var(--haze);-webkit-tap-highlight-color:transparent}
   .horizon svg{display:block;width:100%;height:100%;overflow:visible}
   .hz-line{stroke:var(--ink);stroke-width:1.5}
@@ -156,6 +177,11 @@
     .mark svg{width:36px;height:16px;margin-right:8px}
     .hero{padding-top:18px}
     .hero p{font-size:16px}
+    .hero-grid{grid-template-columns:1fr;grid-gap:4px}
+    .globe{height:300px;-webkit-perspective:700px;perspective:700px}
+    .orbit{width:240px;height:240px;margin:-120px 0 0 -120px}
+    .chip{width:42px;height:42px;margin:-21px 0 0 -21px}
+    .chip b{font-size:11px}
     .horizon{height:260px;margin-top:26px}
     .focus{grid-template-columns:auto 1fr auto;padding:14px 16px}
     .focus .logo{width:36px;height:36px}
@@ -192,8 +218,19 @@
   </header>
 
   <section class="hero">
-    <h1>Watching <span class="num" id="hWatch">--</span> stock tokens. Diving on <span class="n num" id="hDive">--</span>.</h1>
-    <p>Kestrel compares each Robinhood Stock Token's Uniswap price on Robinhood Chain with its real market price. Below the line is a discount worth a dive. Above it, the chain is paying a premium.</p>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>Watching <span class="num" id="hWatch">--</span> stock tokens. Diving on <span class="n num" id="hDive">--</span>.</h1>
+        <p>Kestrel compares each Robinhood Stock Token's Uniswap price on Robinhood Chain with its real market price. Below the line is a discount worth a dive. Above it, the chain is paying a premium.</p>
+      </div>
+      <div class="globe-wrap">
+        <div class="globe" id="globe" aria-label="The stock tokens with the widest gaps, orbiting. Drag to spin, tap a token for its gap." role="group">
+          <div class="orbit o1"></div><div class="orbit o2"></div>
+          <svg class="core" aria-hidden="true"><use xlink:href="#bird" href="#bird"/></svg>
+        </div>
+        <p class="globe-cap" id="globeCap" aria-live="polite">Drag to spin. Tap a token for its gap.</p>
+      </div>
+    </div>
 
     <div class="horizon" id="horizon" role="img" aria-label="Every tracked stock token plotted by its gap to the reference price">
       <svg id="hz"></svg>
@@ -303,10 +340,10 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
   function clsOf(g) { return g == null ? "" : g <= -0.02 ? "dive" : g >= 0.02 ? "prem" : ""; }
   var STATUS = { discount: ["Dive", "dive"], premium: ["Above", "prem"], "market-closed": ["Closed", "closed"], halted: ["Halted", "closed"], "no-ref": ["No reference", ""], none: ["Watching", ""] };
 
+  function logoUrl(r) { return "/api/logo?s=" + encodeURIComponent(r.symbol) + (r.logo ? "&u=" + encodeURIComponent(r.logo) : ""); }
   function logo(r, size) {
     var letters = esc(String(r.symbol).slice(0, 2));
-    if (!r.logo) return '<span class="logo">' + letters + "</span>";
-    return '<span class="logo"><img src="' + esc(r.logo) + '" alt="" width="' + size + '" height="' + size + '" loading="lazy" onerror="this.parentNode.textContent=\'' + letters + '\'"></span>';
+    return '<span class="logo"><img src="' + logoUrl(r) + '" alt="" width="' + size + '" height="' + size + '" loading="lazy" onerror="this.parentNode.textContent=\'' + letters + '\'"></span>';
   }
 
   function el(tag, attrs, parent) {
@@ -502,6 +539,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
       $("hDive").textContent = j.rows.filter(function (r) { return r.signal === "discount"; }).length;
       drawHorizon();
       if (selected) showTip(selected);
+      buildGlobe();
       renderFocus();
       renderBoard();
       renderLog();
@@ -532,6 +570,93 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
     else done(false);
   };
+  /* ---------- 3D token globe (CSS transforms, no WebGL) ---------- */
+  var globe = { items: [], key: "", ay: 0, ax: -0.38, vy: 0.0035, drag: null, visible: true, sel: null };
+  function buildGlobe() {
+    var pts = data.rows.filter(function (r) { return r.gap != null; })
+      .sort(function (a, b) { return Math.abs(b.gap) - Math.abs(a.gap); }).slice(0, 22);
+    var key = pts.map(function (p) { return p.symbol; }).join(",");
+    var box = $("globe");
+    if (key !== globe.key) {
+      globe.items.forEach(function (it) { box.removeChild(it.el); });
+      globe.items = [];
+      var n = pts.length, golden = Math.PI * (3 - Math.sqrt(5));
+      pts.forEach(function (p, i) {
+        var y = 1 - (i + 0.5) * (2 / n), rad = Math.sqrt(1 - y * y), th = golden * i;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.setAttribute("data-sym", p.symbol);
+        b.setAttribute("aria-label", p.symbol + " " + pct(p.gap));
+        b.innerHTML = '<img src="' + logoUrl(p) + '" alt="" onerror="this.style.display=\'none\'"><b>' + esc(p.symbol) + "</b>";
+        box.appendChild(b);
+        globe.items.push({ el: b, sym: p.symbol, x: Math.cos(th) * rad, y: y, z: Math.sin(th) * rad });
+      });
+      globe.key = key;
+    }
+    var bySym = {};
+    pts.forEach(function (p) { bySym[p.symbol] = p; });
+    globe.items.forEach(function (it) {
+      var p = bySym[it.sym]; it.p = p;
+      it.el.className = "chip " + clsOf(p.gap) + (globe.sel === it.sym ? " sel" : "");
+    });
+    if (globe.sel && bySym[globe.sel]) caption(bySym[globe.sel]);
+  }
+  function caption(p) {
+    var c = $("globeCap");
+    if (!p) { c.innerHTML = "Drag to spin. Tap a token for its gap."; return; }
+    c.innerHTML = "<b>" + esc(p.symbol) + '</b> <span class="' + (p.gap < 0 ? "below" : "") + ' num">' + pct(p.gap) + '</span> <span class="num">ref ' + fmt(p.ref) + ", chain " + fmt(p.dex) + "</span>";
+  }
+  function frameGlobe() {
+    var box = $("globe");
+    var W = box.clientWidth, H = box.clientHeight;
+    var R = Math.min(W, H) * 0.4, P = W < 600 ? 700 : 900;
+    if (!globe.drag) globe.ay += reduceMotion ? 0 : globe.vy;
+    var cy = Math.cos(globe.ay), sy = Math.sin(globe.ay), cx = Math.cos(globe.ax), sx = Math.sin(globe.ax);
+    for (var i = 0; i < globe.items.length; i++) {
+      var it = globe.items[i];
+      var x1 = it.x * cy + it.z * sy, z1 = -it.x * sy + it.z * cy;
+      var y2 = it.y * cx - z1 * sx, z2 = it.y * sx + z1 * cx;
+      var s = P / (P - z2 * R);
+      var tx = (x1 * R * s).toFixed(1), ty = (y2 * R * s).toFixed(1);
+      var depth = (z2 + 1) / 2;
+      var tr = "translate3d(" + tx + "px," + ty + "px,0) scale(" + (0.55 + 0.6 * depth).toFixed(3) + ")";
+      it.el.style.webkitTransform = tr; it.el.style.transform = tr;
+      it.el.style.opacity = (0.25 + 0.75 * depth).toFixed(2);
+      it.el.style.zIndex = Math.round(depth * 100);
+      it.el.firstChild.nextSibling.style.opacity = depth > 0.62 ? 1 : 0;
+    }
+  }
+  function loopGlobe() {
+    if (globe.visible && !document.hidden && globe.items.length) frameGlobe();
+    if (window.requestAnimationFrame) window.requestAnimationFrame(loopGlobe);
+  }
+  function bindGlobe() {
+    var box = $("globe"), lastX = 0, moved = 0;
+    function start(x) { globe.drag = true; lastX = x; moved = 0; }
+    function move(x) { if (!globe.drag) return; var dx = x - lastX; lastX = x; moved += Math.abs(dx); globe.ay += dx * 0.008; globe.vy = Math.max(-0.02, Math.min(0.02, dx * 0.0016)) || globe.vy; }
+    function end() { globe.drag = null; if (Math.abs(globe.vy) < 0.0025) globe.vy = 0.0035 * (globe.vy < 0 ? -1 : 1); }
+    box.addEventListener("touchstart", function (e) { start(e.touches[0].clientX); }, { passive: true });
+    box.addEventListener("touchmove", function (e) { move(e.touches[0].clientX); }, { passive: true });
+    box.addEventListener("touchend", end);
+    box.addEventListener("mousedown", function (e) { start(e.clientX); });
+    window.addEventListener("mousemove", function (e) { move(e.clientX); });
+    window.addEventListener("mouseup", end);
+    box.addEventListener("click", function (e) {
+      if (moved > 6) return;
+      var t = e.target.closest ? e.target.closest(".chip") : null;
+      if (!t) return;
+      var sym = t.getAttribute("data-sym");
+      globe.sel = globe.sel === sym ? null : sym;
+      var p = null;
+      globe.items.forEach(function (it) { it.el.className = it.el.className.replace(/\s*sel/g, "") + (it.sym === globe.sel ? " sel" : ""); if (it.sym === globe.sel) p = it.p; });
+      caption(p);
+    });
+    if (window.IntersectionObserver) new IntersectionObserver(function (en) { globe.visible = en[0].isIntersecting; }).observe(box);
+    loopGlobe();
+  }
+
+  bindGlobe();
   bindTips();
   tick();
   setInterval(tick, 15000);
