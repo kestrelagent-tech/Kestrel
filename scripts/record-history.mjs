@@ -2,7 +2,7 @@
 // Run by .github/workflows/history.yml every 15 minutes; the result lives on the `data` branch.
 //   node scripts/record-history.mjs <path-to-history.json>
 import fs from "node:fs";
-import { scan } from "../lib/core.js";
+import { scan, exportPoolHints } from "../lib/core.js";
 
 const file = process.argv[2] || "history.json";
 const KEEP_MS = 48 * 3600 * 1000;
@@ -27,4 +27,5 @@ for (const sym of Object.keys(hist.points)) {
 }
 hist.updated = snap.at;
 fs.writeFileSync(file, JSON.stringify(hist));
+fs.writeFileSync(file.replace(/history\.json$/, "pools.json"), JSON.stringify(exportPoolHints()));
 console.log(`recorded ${snap.rows.filter((r) => r.gap != null).length} tokens at ${snap.at}`);
