@@ -6,7 +6,7 @@ It compares each stock token's Uniswap v3 price against USDG with the real marke
 reference price from Robinhood, then dives (buys) when the on-chain price slips below
 the reference and climbs out when the gap closes.
 
-Live dashboard: https://kestrel-lilac.vercel.app
+Live dashboard: https://www.kestrelfi.xyz
 
 ## What is in this repo
 
