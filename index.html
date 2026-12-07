@@ -12,6 +12,7 @@
     try { t = localStorage.getItem("kestrel-theme"); } catch (e) {}
     if (t !== "dark" && t !== "light") t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", t);
+    document.documentElement.className += " js";
   })();
 </script>
 <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
@@ -29,7 +30,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Kestrel - stock token gap hunter on Robinhood Chain">
 <meta name="twitter:description" content="Live gaps between every Robinhood Stock Token's on-chain price and its real market price.">
-<meta name="twitter:image" content="https://www.kestrelfi.xyz/brand/og.png"></svg>">
+<meta name="twitter:image" content="https://www.kestrelfi.xyz/brand/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -259,6 +260,158 @@
   footer nav a:first-child{margin-left:0}
   footer nav a:hover{color:var(--ink)}
 
+  /* ---------- polish: same palette, more structure ---------- */
+  ::selection{background:var(--moss-soft);color:var(--ink)}
+  html{scroll-behavior:smooth}
+  .top{position:-webkit-sticky;position:sticky;top:0;z-index:30;background:var(--sky);transition:box-shadow .25s,border-color .25s;border-bottom:1px solid transparent;margin:0 -20px;padding-left:20px;padding-right:20px}
+  .top.scrolled{border-bottom-color:var(--haze);box-shadow:0 8px 24px -18px var(--shadow)}
+  .mark svg{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+  .mark:hover svg{-webkit-transform:translateY(-2px) rotate(-6deg);transform:translateY(-2px) rotate(-6deg)}
+  .theme{transition:border-color .2s,transform .2s}
+  .theme:hover{border-color:var(--wing)}
+  .theme:active{-webkit-transform:scale(.92);transform:scale(.92)}
+  .pulse{position:relative}
+  .pulse.on:after{content:"";position:absolute;left:-4px;top:-4px;width:16px;height:16px;border-radius:50%;border:2px solid var(--moss);opacity:0;-webkit-animation:ping 2s ease-out infinite;animation:ping 2s ease-out infinite}
+  @-webkit-keyframes ping{0%{-webkit-transform:scale(.4);opacity:.7}100%{-webkit-transform:scale(1.3);opacity:0}}
+  @keyframes ping{0%{transform:scale(.4);opacity:.7}100%{transform:scale(1.3);opacity:0}}
+
+  /* section kicker above every heading */
+  .kicker{display:flex;align-items:center;margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--wing)}
+  .kicker:before{content:"";width:22px;height:2px;border-radius:2px;background:var(--moss);margin-right:10px}
+  .kicker .k-n{color:var(--moss);margin-right:8px}
+
+  /* hero */
+  .eyebrow{display:inline-flex;align-items:center;margin:0 0 22px;padding:6px 14px 6px 8px;border:1px solid var(--haze);border-radius:999px;background:var(--cloud);font-size:13px;color:var(--wing)}
+  .eyebrow b{display:inline-block;margin-right:10px;padding:2px 9px;border-radius:999px;background:var(--moss);color:var(--cloud);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+  .hero h1 .n{position:relative;white-space:nowrap}
+  .hstats{display:flex;flex-wrap:wrap;margin:28px 0 0;border-top:1px solid var(--haze)}
+  .hstats div{padding:14px 28px 0 0;margin-right:28px;border-right:1px solid var(--haze);min-width:0}
+  .hstats div:last-child{border-right:0;margin-right:0;padding-right:0}
+  .hstats small{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--wing)}
+  .hstats b{display:block;font-size:24px;font-weight:900;letter-spacing:-.02em;margin-top:2px}
+  .hstats b.below{color:var(--moss)}
+  .hstats b span{font-size:14px;font-weight:700;color:var(--wing);letter-spacing:0;margin-left:4px}
+  .globe-wrap:before{content:"";position:absolute;left:50%;top:210px;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;background:var(--moss-soft);opacity:.4;pointer-events:none}
+  .chip{transition:box-shadow .2s}
+  .chip:hover{box-shadow:0 0 0 3px var(--moss-soft),0 6px 18px var(--shadow)}
+  .globe-cap{position:relative}
+
+  /* horizon */
+  .horizon{border-top:0;border-bottom:0;background:var(--cloud);border:1px solid var(--haze);border-radius:18px;padding:0}
+  .horizon svg{border-radius:18px}
+  .hz-zone{fill:var(--moss-soft);opacity:.6}
+  .hz-zone-l{fill:var(--moss);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+  .hz-tip{border-radius:10px;padding:8px 12px;box-shadow:0 10px 24px -8px var(--shadow)}
+  .hz-dot{transition:r .15s}
+  .hz-dot:hover{stroke-width:3}
+  .hz-legend{padding-top:14px}
+
+  /* cards share one surface */
+  .focus,.rows,.pstats div,.log-card,.steps-card{border:1px solid var(--haze);box-shadow:0 1px 2px var(--shadow)}
+  .focus{border-radius:18px;padding:22px 24px;border-left:4px solid var(--moss);transition:transform .25s}
+  .focus.calm{border-left-color:var(--haze)}
+  .focus .big small{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--wing);margin-bottom:6px}
+  .focus .big{font-size:44px}
+
+  /* board */
+  .rows{border-radius:18px}
+  .row{transition:background-color .15s;border-top-color:var(--haze)}
+  .row:not(.head):hover{background:var(--sky)}
+  .row.head{font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;padding-top:13px;padding-bottom:13px}
+  .row .dex a{text-decoration:none;border-bottom:1px dotted var(--wing)}
+  .row .dex a:hover{color:var(--moss);border-bottom-color:var(--moss)}
+  .tk .logo{box-shadow:0 0 0 1px var(--haze)}
+  .tools input{transition:border-color .2s,box-shadow .2s;padding-left:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235F6B60' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4.5 4.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:14px 50%;background-size:16px 16px}
+  .tools input:focus{outline:0;border-color:var(--moss);box-shadow:0 0 0 3px var(--moss-soft)}
+  .tabs button{transition:background-color .2s,color .2s}
+  .tabs button:hover{color:var(--ink)}
+  .tabs button[aria-pressed="true"]:hover{color:var(--cloud)}
+  .st{display:inline-flex;align-items:center;font-weight:700;font-size:12px}
+  .st:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px;opacity:.8}
+  .more{border-top-color:var(--haze);transition:background-color .15s}
+  .more:hover{background:var(--sky)}
+  .skel{display:block;height:12px;border-radius:6px;background:var(--sky);background:linear-gradient(90deg,var(--sky) 0%,var(--haze) 50%,var(--sky) 100%);background-size:200% 100%;-webkit-animation:shimmer 1.4s linear infinite;animation:shimmer 1.4s linear infinite}
+  .row.sk{padding:18px}
+  .row.sk .skel.a{width:60%}
+  .row.sk .skel.b{width:70%;margin-left:auto}
+  @-webkit-keyframes shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+  @keyframes shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+
+  /* log and steps as cards */
+  .log-card,.steps-card{background:var(--cloud);border-radius:18px;padding:6px 20px;margin-top:16px}
+  .log-card .log,.steps-card .steps{margin:0}
+  .log-card .log li:first-child,.steps-card .steps li:first-child{border-top:0}
+  .log li{align-items:center}
+  .log time{font-size:13px;padding:2px 8px;border-radius:6px;background:var(--sky)}
+  .steps li{grid-template-columns:48px 1fr;padding:16px 0}
+  .steps li:before{width:32px;height:32px;border-radius:50%;background:var(--moss-soft);color:var(--moss);font-size:15px;line-height:32px;text-align:center}
+  .split h2,.paper h2{margin:0}
+
+  /* paper agent */
+  .pstats div{border-radius:14px;padding:16px 18px}
+  .pstats small{font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+  .pstats b{font-size:26px;font-weight:900;letter-spacing:-.02em}
+  .paper > .log{background:var(--cloud);border:1px solid var(--haze);border-radius:18px;padding:4px 20px;margin-top:12px}
+  .paper > .log li:first-child{border-top:0}
+
+  /* token */
+  .token{border-radius:22px;padding:32px;box-shadow:0 1px 2px var(--shadow);position:relative;overflow:hidden}
+  .token:before{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:var(--moss-soft);opacity:.5;pointer-events:none}
+  .token > *{position:relative}
+  .btn{transition:transform .15s,background-color .2s,color .2s}
+  .btn:hover{-webkit-transform:translateY(-1px);transform:translateY(-1px)}
+  .btn.ghost:hover{background:var(--moss-soft)}
+  .ca button{transition:border-color .2s}
+  .ca button:hover{border-color:var(--moss)}
+
+  /* agent */
+  .agent{border-radius:22px;padding:44px}
+  .agent .kicker{color:var(--deep-mute)}
+  .term{background:var(--code-bg);border-radius:14px;overflow:hidden;border:1px solid var(--deep-line)}
+  .term-bar{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--deep-line);font:12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--code-mute)}
+  .term-bar i{width:10px;height:10px;border-radius:50%;background:var(--deep-line);margin-right:6px}
+  .term-bar span{margin-left:8px}
+  .term pre{border-radius:0;padding:18px 20px}
+  .copy{transition:border-color .2s,background-color .2s}
+  .copy:hover{border-color:var(--deep-mute)}
+  .agent a.link{text-decoration:none;border-bottom:1px solid var(--deep-mute);padding-bottom:2px}
+
+  /* footer */
+  footer{padding-top:28px}
+  footer .brand small{font-weight:400;color:var(--wing);margin-left:10px}
+  footer nav a{transition:color .2s}
+
+  /* sections ease in as they scroll into view */
+  .js .reveal{opacity:0;-webkit-transform:translateY(18px);transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+  .js .reveal.in{opacity:1;-webkit-transform:none;transform:none}
+  @media (prefers-reduced-motion:reduce){
+    .js .reveal{opacity:1;-webkit-transform:none;transform:none;transition:none}
+    .pulse.on:after,.skel{-webkit-animation:none;animation:none}
+    html{scroll-behavior:auto}
+  }
+
+  @media (max-width:820px){
+    .top{margin:0 -20px;padding-left:20px;padding-right:20px}
+    .eyebrow{margin-bottom:20px}
+    .hstats div{padding-right:16px;margin-right:16px}
+    .hstats b{font-size:20px}
+    .globe-wrap:before{top:150px;width:220px;height:220px;margin:-110px 0 0 -110px}
+    .horizon{border-radius:14px}
+    .focus{border-radius:14px;padding:16px 18px}
+    .focus .big{font-size:30px}
+    .rows{border-radius:14px}
+    .log-card,.steps-card,.paper > .log{border-radius:14px;padding:4px 16px}
+    .token:before{width:180px;height:180px}
+    .agent{padding:24px}
+  }
+  @media (max-width:440px){
+    .hstats{-webkit-flex-wrap:nowrap;flex-wrap:nowrap}
+    .hstats div{-webkit-flex:1 1 0;flex:1 1 0;padding-right:10px;margin-right:10px}
+    .hstats small{font-size:10px;letter-spacing:.04em}
+    .hstats b{font-size:18px}
+    .hstats b span{display:block;margin:0;font-size:12px}
+  }
+
   @media (max-width:820px){
     .top{padding:14px 0}
     .mark{font-size:20px}
@@ -325,8 +478,14 @@
   <section class="hero">
     <div class="hero-grid">
       <div class="hero-copy">
+        <p class="eyebrow"><b>Live</b>Robinhood Chain &middot; chain 4663</p>
         <h1>Watching <span class="num" id="hWatch">--</span> stock tokens. <span class="n num" id="hDive">--</span> below market now.</h1>
         <p>Kestrel compares each Robinhood Stock Token's Uniswap price on Robinhood Chain with its real market price, every 15 seconds. This page only reads public prices: it holds no funds and asks for no wallet. Real trades happen only if you run the open-source agent with your own key. A public paper-mode run of the agent is logged further down.</p>
+        <div class="hstats" aria-live="polite">
+          <div><small>Above market</small><b class="num" id="sAbove">--</b></div>
+          <div><small>Widest gap</small><b class="num" id="sWide">--</b></div>
+          <div><small>Next scan</small><b class="num" id="sNext">--</b></div>
+        </div>
       </div>
       <div class="globe-wrap">
         <div class="globe" id="globe" aria-label="The stock tokens with the widest gaps, orbiting. Drag to spin, tap a token for its gap." role="group">
@@ -351,15 +510,15 @@
     <div class="focus calm" id="focus" aria-live="polite">
       <span class="logo"></span>
       <div class="what"><small>Deepest dive right now</small><b>Reading prices</b></div>
-      <div class="big num">--</div>
+      <div class="big num"><small>Gap</small>--</div>
     </div>
   </section>
 
   <div class="err" id="err" role="alert"></div>
 
-  <section class="board" aria-labelledby="boardTitle">
+  <section class="reveal board" aria-labelledby="boardTitle">
     <div class="board-head">
-      <h2 id="boardTitle">Live board</h2>
+      <div><p class="kicker"><span class="k-n">01</span>Every token, every 15 s</p><h2 id="boardTitle">Live board</h2></div>
       <div class="tools">
         <input id="q" type="search" placeholder="Search ticker or company" aria-label="Search ticker or company" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
         <div class="tabs" role="group" aria-label="Filter tokens">
@@ -369,29 +528,32 @@
         </div>
       </div>
     </div>
-    <div class="rows" id="rows">
-      <div class="empty">Reading prices from Robinhood Chain...</div>
+    <div class="rows" id="rows" aria-busy="true" aria-label="Reading prices from Robinhood Chain">
+      <div class="row sk" aria-hidden="true"><span class="skel a"></span><span class="skel b"></span></div><div class="row sk" aria-hidden="true"><span class="skel a"></span><span class="skel b"></span></div><div class="row sk" aria-hidden="true"><span class="skel a"></span><span class="skel b"></span></div><div class="row sk" aria-hidden="true"><span class="skel a"></span><span class="skel b"></span></div>
     </div>
   </section>
 
-  <div class="split">
+  <div class="reveal split">
     <section aria-labelledby="logTitle">
+      <p class="kicker"><span class="k-n">02</span>Seen from this page</p>
       <h2 id="logTitle">Dive log</h2>
-      <ol class="log" id="log"><li class="note">Gaps of 2% or more seen while this page is open land here.</li></ol>
+      <div class="log-card"><ol class="log" id="log"><li class="note">Gaps of 2% or more seen while this page is open land here.</li></ol></div>
     </section>
     <section aria-labelledby="howTitle">
+      <p class="kicker"><span class="k-n">03</span>The method</p>
       <h2 id="howTitle">How it hunts</h2>
-      <ol class="steps">
+      <div class="steps-card"><ol class="steps">
         <li><span><b>Hover</b><p>Every 15 seconds it reads the Robinhood reference price (bid and ask midpoint, adjusted by the token multiplier) and the Uniswap v3 price against USDG.</p></span></li>
         <li><span><b>Dive</b><p>When the on-chain price sits 2% or more below the reference while the market feed is live, the agent buys with USDG. A wallet cannot short, so premiums are only shown.</p></span></li>
         <li><span><b>Climb out</b><p>It sells the same amount when the gap closes, when the price falls 4% under the entry, or after 6 hours.</p></span></li>
         <li><span><b>Wait out the weekend</b><p>From Friday 8 pm to Sunday 8 pm New York time the reference price is frozen, so it opens nothing new.</p></span></li>
-      </ol>
+      </ol></div>
     </section>
   </div>
 
-  <section class="paper" aria-labelledby="paperTitle">
+  <section class="reveal paper" aria-labelledby="paperTitle">
     <div class="paper-head">
+      <p class="kicker"><span class="k-n">04</span>Paper mode, in the open</p>
       <h2 id="paperTitle">The agent, running in public</h2>
       <p>Every 15 minutes a GitHub Action runs the same <a href="https://github.com/kestrelagent-tech/Kestrel/tree/main/agent" target="_blank" rel="noopener">agent code</a> once in paper mode: real prices, simulated USDG, pool fees included, no wallet. Its state and every entry and exit are committed to the <a href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener">data branch</a>.</p>
     </div>
@@ -405,7 +567,7 @@
     <p class="plinks"><a href="https://github.com/kestrelagent-tech/Kestrel/actions/workflows/history.yml" target="_blank" rel="noopener">Every run on GitHub Actions</a> <a href="https://github.com/kestrelagent-tech/Kestrel/blob/data/dives.jsonl" target="_blank" rel="noopener">dives.jsonl</a> <a href="https://github.com/kestrelagent-tech/Kestrel/blob/data/state.json" target="_blank" rel="noopener">state.json</a></p>
   </section>
 
-  <section class="token" id="token" aria-labelledby="tokenTitle">
+  <section class="reveal token" id="token" aria-labelledby="tokenTitle">
     <img class="tlogo" src="/brand/icon-512.png" alt="Kestrel logo" width="84" height="84">
     <div>
       <h2 id="tokenTitle">$KESTREL</h2>
@@ -423,13 +585,15 @@
     </div>
   </section>
 
-  <section class="agent" aria-labelledby="agentTitle">
+  <section class="reveal agent" aria-labelledby="agentTitle">
     <div>
+      <p class="kicker">Open source</p>
       <h2 id="agentTitle">Run the agent on your machine</h2>
       <p>Paper mode needs no wallet and no packages: it logs every dive and exit to a file. Live mode signs real swaps with your own key. Start with a fresh wallet and a small amount of USDG.</p>
       <a class="link" href="https://github.com/kestrelagent-tech/Kestrel">Source on GitHub</a>
     </div>
     <div class="code">
+      <div class="term"><div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>kestrel/agent</span></div>
 <pre id="cmd"><span class="c"># download</span>
 git clone https://github.com/kestrelagent-tech/Kestrel kestrel
 cd kestrel/agent
@@ -439,13 +603,13 @@ node agent.js
 
 <span class="c"># live mode</span>
 npm install
-LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
+LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
       <button class="copy" id="copy">Copy commands</button>
     </div>
   </section>
 
   <footer>
-    <span class="brand"><svg aria-hidden="true"><use xlink:href="#bird" href="#bird"/></svg>Kestrel</span>
+    <span class="brand"><svg aria-hidden="true"><use xlink:href="#bird" href="#bird"/></svg>Kestrel<small>Price-gap hunter for Robinhood Stock Tokens</small></span>
     <nav aria-label="Footer">
       <a href="https://github.com/kestrelagent-tech/Kestrel">GitHub</a>
       <a href="/agent/README.md">Agent guide</a>
@@ -464,6 +628,26 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
   var BIRD = "M-60,-4 C-40,-14 -18,-12 -6,-6 L-3,-12 L0,-14 L3,-12 L6,-6 C18,-12 40,-14 60,-4 C40,-6 22,-2 8,4 L6,18 L10,30 L0,27 L-10,30 L-6,18 L-8,4 C-22,-2 -40,-6 -60,-4 Z";
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function $(id) { return document.getElementById(id); }
+
+  /* sections ease in once; without IntersectionObserver they simply show */
+  (function () {
+    var els = document.querySelectorAll(".reveal");
+    function show(e) { e.className += " in"; }
+    if (!window.IntersectionObserver || reduceMotion) { for (var i = 0; i < els.length; i++) show(els[i]); return; }
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (x) { if (x.isIntersecting) { show(x.target); io.unobserve(x.target); } });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    for (var j = 0; j < els.length; j++) io.observe(els[j]);
+  })();
+  (function () {
+    var top = document.querySelector(".top"), on = false;
+    function check() {
+      var y = window.pageYOffset || document.documentElement.scrollTop;
+      if ((y > 8) !== on) { on = y > 8; top.className = "top" + (on ? " scrolled" : ""); }
+    }
+    window.addEventListener("scroll", check, { passive: true });
+    check();
+  })();
 
   var data = null, filter = "all", showAll = false, birdX = null, selected = null;
   var log = [], seen = {};
@@ -547,19 +731,22 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
     var pts = data.rows.filter(function (r) { return r.gap != null; }).sort(function (a, b) { return a.gap - b.gap; });
     if (!pts.length) return;
     var narrow = W < 600;
-    var padL = narrow ? 32 : 46, padR = narrow ? 8 : 12, top = narrow ? 58 : 70, bottom = 16;
+    var padL = narrow ? 40 : 56, padR = narrow ? 12 : 20, top = narrow ? 58 : 70, bottom = 16;
     var mid = top + (H - top - bottom) * 0.42;
     var span = 0.1;
     function yOf(g) {
       var c = Math.max(-span, Math.min(span, g));
       return c < 0 ? mid + (-c / span) * (H - bottom - mid) : mid - (c / span) * (mid - top + 24);
     }
+    var zTop = yOf(-0.02);
+    el("rect", { x: padL, y: zTop, width: Math.max(W - padL - padR, 0), height: Math.max(H - bottom - zTop, 0), rx: 6, "class": "hz-zone" }, svg);
+    el("text", { x: W - padR - 8, y: H - bottom - 10, "text-anchor": "end", "class": "hz-zone-l" }, svg).textContent = "Dive zone";
     [0.05, -0.05, -0.1].forEach(function (g) {
       el("line", { x1: padL, x2: W - padR, y1: yOf(g), y2: yOf(g), "class": "hz-grid" }, svg);
-      el("text", { x: 0, y: yOf(g) + 4, "class": "hz-axis num" }, svg).textContent = (g > 0 ? "+" : "") + Math.round(g * 100) + "%";
+      el("text", { x: narrow ? 8 : 16, y: yOf(g) + 4, "class": "hz-axis num" }, svg).textContent = (g > 0 ? "+" : "") + Math.round(g * 100) + "%";
     });
     el("line", { x1: padL, x2: W - padR, y1: mid, y2: mid, "class": "hz-line" }, svg);
-    el("text", { x: 0, y: mid + 4, "class": "hz-axis" }, svg).textContent = "0%";
+    el("text", { x: narrow ? 8 : 16, y: mid + 4, "class": "hz-axis" }, svg).textContent = "0%";
 
     var step = (W - padL - padR) / Math.max(pts.length - 1, 1);
     var r = narrow ? 3.4 : 4.4;
@@ -633,7 +820,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
     f.className = "focus" + (diving ? "" : " calm");
     f.innerHTML = logo(p, 44) +
       '<div class="what"><small>' + (diving ? "Deepest dive right now" : "Closest to a dive") + "</small><b>" + esc(p.symbol) + "</b><span>" + esc(cleanName(p.name)) + "</span></div>" +
-      '<div class="big num">' + pct(p.gap) + "</div>" +
+      '<div class="big num"><small>Gap</small>' + pct(p.gap) + "</div>" +
       '<div class="meta num">Reference ' + fmt(p.ref) + ", on-chain " + fmt(p.dex) + ", pool " + money(p.tvl) +
         (p.pool ? ', <a href="https://robinhoodchain.blockscout.com/address/' + p.pool + '" target="_blank" rel="noopener">view pool</a>' : "") +
         (dc ? '<br>2% or more below reference in ' + dc.hit + " of the last " + dc.of + " checks (48h)" : "") +
@@ -714,6 +901,13 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
       $("session").textContent = j.session.label + ", " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + ":" + ("0" + d.getSeconds()).slice(-2);
       $("hWatch").textContent = j.rows.filter(function (r) { return r.gap != null; }).length;
       $("hDive").textContent = j.rows.filter(function (r) { return r.signal === "discount"; }).length;
+      $("sAbove").textContent = j.rows.filter(function (r) { return r.signal === "premium"; }).length;
+      var wide = null;
+      j.rows.forEach(function (r) { if (r.gap != null && !r.thin && (!wide || Math.abs(r.gap) > Math.abs(wide.gap))) wide = r; });
+      var sw = $("sWide");
+      if (wide) { sw.innerHTML = pct(wide.gap) + "<span>" + esc(wide.symbol) + "</span>"; sw.className = "num" + (wide.gap <= -0.02 ? " below" : ""); }
+      $("rows").removeAttribute("aria-busy");
+      lastScan = Date.now();
       if (j.build) { var bl = $("build"); bl.textContent = "Build " + j.build.slice(0, 7); bl.href = "https://github.com/kestrelagent-tech/Kestrel/commit/" + j.build; }
       drawHorizon();
       if (selected) showTip(selected);
@@ -726,6 +920,12 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
     xhr.ontimeout = function () { fail("the request timed out"); };
     xhr.send();
   }
+  var lastScan = 0;
+  setInterval(function () {
+    if (!lastScan) return;
+    var left = Math.max(0, 15 - Math.floor((Date.now() - lastScan) / 1000));
+    $("sNext").textContent = left ? left + "s" : "now";
+  }, 1000);
   function fail(msg) {
     $("err").textContent = "Prices could not be read: " + msg + ". Kestrel retries every 15 seconds.";
     $("err").style.display = "block";
