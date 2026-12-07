@@ -74,8 +74,10 @@ jobs:
           [ -f /tmp/pools.json ] || echo '{"pools":{}}' > /tmp/pools.json
           [ -f /tmp/notify.json ] || echo '{"sent":{}}' > /tmp/notify.json
           cp /tmp/history.json /tmp/pools.json /tmp/state.json /tmp/dives.jsonl /tmp/notify.json .
+          # this branch only holds data: tell Vercel not to build it
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
           git config user.name "kestrelagent-tech"
           git config user.email "kestrelagent-tech@users.noreply.github.com"
-          git add history.json pools.json state.json dives.jsonl notify.json
+          git add history.json pools.json state.json dives.jsonl notify.json vercel.json
           git commit -q -m "Gap history"
           git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data
