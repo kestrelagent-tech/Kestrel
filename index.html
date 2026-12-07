@@ -771,6 +771,8 @@
     .sheet-bg,.sheet-card{transition:none}
   }
 </style>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1457,14 +1459,21 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
         '<button class="btn ghost sm" type="button" id="shCopy">Copy link</button></div>';
     $("shCopy").onclick = function () {
       var b = this, url = shareUrl(p.symbol, p.gap);
+      track("Copy link", p.symbol);
       function done(ok) { b.textContent = ok ? "Link copied" : "Copy failed"; setTimeout(function () { b.textContent = "Copy link"; }, 1800); }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); });
       else done(false);
     };
   }
+  function track(name, sym) { try { window.va("event", { name: name, data: { symbol: sym } }); } catch (e) {} }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest('a[href^="https://x.com/intent"]') : null;
+    if (a) { var m = decodeURIComponent(a.href).match(/\$([A-Z0-9.]+)/); track("Share on X", m ? m[1] : "unknown"); }
+  });
   function openSheet(sym) {
     if (!sym) return;
     sheetSym = sym;
+    track("Open token", sym);
     lastFocus = document.activeElement;
     renderSheet();
     var sh = $("sheet");
