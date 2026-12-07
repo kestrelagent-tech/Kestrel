@@ -40,6 +40,9 @@ Every number on the dashboard can be checked without trusting this site:
   `currentMultiplier` from `https://api.robinhood.com/rhj/assets`.
 - **Gap history:** the [`data` branch](https://github.com/kestrelagent-tech/Kestrel/tree/data) holds
   `history.json`, written every 15 minutes by the `Record gap history` GitHub Action in this repo.
+- **Agent execution:** the same workflow runs `agent/agent.js` once in paper mode (real prices,
+  simulated USDG, pool fees included, no wallet) and commits `state.json` and `dives.jsonl` to the
+  `data` branch. Every run is listed under the repo's Actions tab.
 - **Deployed code:** the footer of the site links the exact commit that is live.
 
 The dashboard only reads public prices. It holds no funds, asks for no wallet and signs nothing.

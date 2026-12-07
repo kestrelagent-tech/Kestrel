@@ -1,4 +1,4 @@
-name: Record gap history
+name: Record gap history and run the paper agent
 
 on:
   schedule:
@@ -27,23 +27,32 @@ jobs:
 
       - name: Fetch the current history
         run: |
-          git fetch origin data --depth=1 || true
-          if git rev-parse --verify origin/data >/dev/null 2>&1; then
-            git show origin/data:history.json > /tmp/history.json || echo '{}' > /tmp/history.json
-          else
-            echo '{}' > /tmp/history.json
+          echo '{}' > /tmp/history.json
+          touch /tmp/dives.jsonl
+          if git fetch origin data --depth=1; then
+            git show FETCH_HEAD:history.json > /tmp/history.json || echo '{}' > /tmp/history.json
+            git show FETCH_HEAD:state.json > /tmp/state.json 2>/dev/null || rm -f /tmp/state.json
+            git show FETCH_HEAD:dives.jsonl > /tmp/dives.jsonl 2>/dev/null || true
           fi
 
       - name: Record a snapshot
         run: node scripts/record-history.mjs /tmp/history.json
 
+      - name: Run the agent once in paper mode (no wallet, no real trades)
+        env:
+          ONCE: "1"
+          LIVE: "0"
+          STATE_FILE: /tmp/state.json
+          LOG_FILE: /tmp/dives.jsonl
+        run: node agent/agent.js
+
       - name: Publish to the data branch
         run: |
           mkdir -p /tmp/out && cd /tmp/out
           git init -q -b data
-          cp /tmp/history.json /tmp/pools.json .
+          cp /tmp/history.json /tmp/pools.json /tmp/state.json /tmp/dives.jsonl .
           git config user.name "kestrelagent-tech"
           git config user.email "kestrelagent-tech@users.noreply.github.com"
-          git add history.json pools.json
+          git add history.json pools.json state.json dives.jsonl
           git commit -q -m "Gap history"
           git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data

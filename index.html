@@ -195,6 +195,17 @@
   .share{display:inline-block;margin-left:10px;font-size:13px;font-weight:700;color:var(--moss);text-decoration:none;border:1px solid var(--moss);border-radius:999px;padding:2px 10px;white-space:nowrap}
   .log .share{margin-left:8px;padding:1px 8px;font-size:12px}
 
+  /* paper agent */
+  .paper{margin:72px 0 0}
+  .paper-head p{color:var(--wing);max-width:72ch;margin:10px 0 0}
+  .paper-head a,.plinks a{color:var(--moss);font-weight:700}
+  .pstats{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:12px;margin:20px 0 6px}
+  .pstats div{background:var(--cloud);border-radius:12px;padding:14px 16px}
+  .pstats small{display:block;color:var(--wing);font-size:13px}
+  .pstats b{display:block;font-size:22px;margin-top:4px}
+  .plinks{margin:12px 0 0;font-size:14px}
+  .plinks a{margin-right:18px}
+
   /* token */
   .token{margin:72px 0 0;display:grid;grid-template-columns:auto 1fr auto;grid-gap:20px 28px;align-items:center;background:var(--cloud);border:1px solid var(--haze);border-radius:18px;padding:28px}
   .token .tlogo{width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 4px 14px var(--shadow)}
@@ -276,6 +287,8 @@
     .split{grid-template-columns:1fr;grid-gap:48px;padding-top:56px}
     .agent{grid-template-columns:1fr;padding:22px;margin-top:56px;border-radius:14px}
     h2{font-size:26px}
+    .pstats{grid-template-columns:repeat(2,1fr)}
+    .paper{margin-top:56px}
     footer nav a,footer nav span{margin:4px 16px 4px 0 !important}
     .token{grid-template-columns:auto 1fr;padding:20px;margin-top:56px;border-radius:14px}
     .token .tlogo{width:60px;height:60px}
@@ -313,7 +326,7 @@
     <div class="hero-grid">
       <div class="hero-copy">
         <h1>Watching <span class="num" id="hWatch">--</span> stock tokens. <span class="n num" id="hDive">--</span> below market now.</h1>
-        <p>Kestrel compares each Robinhood Stock Token's Uniswap price on Robinhood Chain with its real market price, every 15 seconds. This page only reads public prices: it holds no funds and asks for no wallet. Trades happen only if you run the open-source agent with your own key.</p>
+        <p>Kestrel compares each Robinhood Stock Token's Uniswap price on Robinhood Chain with its real market price, every 15 seconds. This page only reads public prices: it holds no funds and asks for no wallet. Real trades happen only if you run the open-source agent with your own key. A public paper-mode run of the agent is logged further down.</p>
       </div>
       <div class="globe-wrap">
         <div class="globe" id="globe" aria-label="The stock tokens with the widest gaps, orbiting. Drag to spin, tap a token for its gap." role="group">
@@ -376,6 +389,21 @@
       </ol>
     </section>
   </div>
+
+  <section class="paper" aria-labelledby="paperTitle">
+    <div class="paper-head">
+      <h2 id="paperTitle">The agent, running in public</h2>
+      <p>Every 15 minutes a GitHub Action runs the same <a href="https://github.com/kestrelagent-tech/Kestrel/tree/main/agent" target="_blank" rel="noopener">agent code</a> once in paper mode: real prices, simulated USDG, pool fees included, no wallet. Its state and every entry and exit are committed to the <a href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener">data branch</a>.</p>
+    </div>
+    <div class="pstats">
+      <div><small>Runs</small><b class="num" id="pRuns">-</b></div>
+      <div><small>Last run</small><b class="num" id="pLast">-</b></div>
+      <div><small>Open positions</small><b class="num" id="pOpen">-</b></div>
+      <div><small>Realized, paper USDG</small><b class="num" id="pPnl">-</b></div>
+    </div>
+    <ol class="log" id="pLog"><li class="note">Waiting for the first run to publish its log.</li></ol>
+    <p class="plinks"><a href="https://github.com/kestrelagent-tech/Kestrel/actions/workflows/history.yml" target="_blank" rel="noopener">Every run on GitHub Actions</a> <a href="https://github.com/kestrelagent-tech/Kestrel/blob/data/dives.jsonl" target="_blank" rel="noopener">dives.jsonl</a> <a href="https://github.com/kestrelagent-tech/Kestrel/blob/data/state.json" target="_blank" rel="noopener">state.json</a></p>
+  </section>
 
   <section class="token" id="token" aria-labelledby="tokenTitle">
     <img class="tlogo" src="/brand/icon-512.png" alt="Kestrel logo" width="84" height="84">
@@ -840,6 +868,40 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
     };
     x.send();
   }
+  function ago(iso) {
+    var m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    return m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.round(m / 60) + " h ago";
+  }
+  function loadPaper() {
+    var base = "https://raw.githubusercontent.com/kestrelagent-tech/Kestrel/data/", bust = "?t=" + Math.floor(Date.now() / 120000);
+    var a = new XMLHttpRequest();
+    a.open("GET", base + "state.json" + bust);
+    a.onload = function () {
+      var st; try { st = JSON.parse(a.responseText); } catch (e) { return; }
+      $("pRuns").textContent = st.runs || 0;
+      $("pLast").textContent = st.lastRun ? ago(st.lastRun) : "-";
+      $("pOpen").textContent = st.positions ? Object.keys(st.positions).length : 0;
+      var p = st.realizedUsdg || 0;
+      $("pPnl").textContent = (p > 0 ? "+" : "") + p.toFixed(2);
+    };
+    a.send();
+    var b = new XMLHttpRequest();
+    b.open("GET", base + "dives.jsonl" + bust);
+    b.onload = function () {
+      var lines = String(b.responseText || "").split("\n").filter(Boolean).slice(-12).reverse();
+      var ev = [];
+      lines.forEach(function (l) { try { ev.push(JSON.parse(l)); } catch (e) {} });
+      if (!ev.length) { $("pLog").innerHTML = '<li class="note">No entries yet. The agent only opens a paper position when a token in a deep enough pool sits 2% or more below its market price.</li>'; return; }
+      $("pLog").innerHTML = ev.map(function (e) {
+        var d = new Date(e.t), when = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+        var kind = e.type === "dive" ? "Entry" : e.type === "climb" ? "Exit" : "Error";
+        return '<li><time class="num" datetime="' + esc(e.t) + '">' + when + "</time><span><b>" + kind + " " + esc(e.symbol || "") + '</b> <span class="muted">' + esc(e.note || "") + "</span></span><span></span></li>";
+      }).join("");
+    };
+    b.send();
+  }
+  loadPaper();
+  setInterval(loadPaper, 120000);
   loadToken();
   loadHistory();
   setInterval(loadHistory, 300000);

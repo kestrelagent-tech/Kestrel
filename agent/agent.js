@@ -29,8 +29,8 @@ const CFG = {
   only: (process.env.ONLY || "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean),
 };
 
-const STATE_FILE = "state.json";
-const LOG_FILE = "dives.jsonl";
+const STATE_FILE = process.env.STATE_FILE || "state.json";
+const LOG_FILE = process.env.LOG_FILE || "dives.jsonl";
 let state = { positions: {}, closed: [], realizedUsdg: 0 };
 if (fs.existsSync(STATE_FILE)) state = JSON.parse(fs.readFileSync(STATE_FILE, "utf8"));
 const save = () => fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
@@ -55,8 +55,11 @@ async function dive(row) {
     const r = await live.buy(row.token, row.fee, CFG.sizeUsdg, CFG.slippage);
     return { qty: r.qty, qtyRaw: r.qtyRaw, cost: CFG.sizeUsdg, tx: r.tx, entry: CFG.sizeUsdg / r.qty };
   }
-  const qty = CFG.sizeUsdg / row.dex;
-  return { qty, cost: CFG.sizeUsdg, entry: row.dex, tx: null };
+  // paper fill: pay the pool fee on the way in, like a real swap would
+  const feeRate = (row.fee || 3000) / 1e6;
+  const fill = row.dex * (1 + feeRate);
+  const qty = CFG.sizeUsdg / fill;
+  return { qty, cost: CFG.sizeUsdg, entry: fill, tx: null };
 }
 
 async function climbOut(pos, row) {
@@ -64,12 +67,18 @@ async function climbOut(pos, row) {
     const r = await live.sell(pos.token, pos.fee, pos.qtyRaw, CFG.slippage);
     return { proceeds: r.usdg, tx: r.tx };
   }
-  return { proceeds: pos.qty * row.dex, tx: null };
+  const feeRate = (pos.fee || 3000) / 1e6;
+  return { proceeds: pos.qty * row.dex * (1 - feeRate), tx: null };
 }
 
 async function tick() {
   const snap = await scan({ entryGap: CFG.entryGap });
   const bySym = Object.fromEntries(snap.rows.map((r) => [r.symbol, r]));
+  const priced = snap.rows.filter((r) => r.gap != null && !r.thin).sort((x, y) => x.gap - y.gap);
+  state.lastScan = {
+    at: snap.at, session: snap.session.label, tokens: priced.length,
+    deepest: priced[0] ? { symbol: priced[0].symbol, gap: priced[0].gap } : null,
+  };
   const now = Date.now();
 
   // 1) manage open positions
@@ -132,4 +141,13 @@ async function loop() {
   }
 }
 
-loop();
+if (process.env.ONCE === "1") {
+  // one hunt and exit: used by the public paper-mode run in GitHub Actions
+  try { await tick(); } catch (e) { console.error(`scan error: ${e.message}`); state.lastError = e.message; }
+  state.lastRun = new Date().toISOString();
+  state.runs = (state.runs || 0) + 1;
+  save();
+  console.log(`\nopen ${Object.keys(state.positions).length} | realized ${state.realizedUsdg.toFixed(2)} USDG`);
+} else {
+  loop();
+}
