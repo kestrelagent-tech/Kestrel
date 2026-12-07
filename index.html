@@ -5,25 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kestrel - stock token gap hunter on Robinhood Chain</title>
 <meta name="description" content="Kestrel watches every Robinhood Stock Token on Robinhood Chain and dives when the on-chain price slips below the real market price.">
-<meta name="theme-color" content="#E6ECF1">
+<meta name="theme-color" content="#F4EFE3" id="themeColor">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("kestrel-theme"); } catch (e) {}
+    if (t !== "dark" && t !== "light") t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -20 128 56'><path d='M-60,-4 C-40,-14 -18,-12 -6,-6 L-3,-12 L0,-14 L3,-12 L6,-6 C18,-12 40,-14 60,-4 C40,-6 22,-2 8,4 L6,18 L10,30 L0,27 L-10,30 L-6,18 L-8,4 C-22,-2 -40,-6 -60,-4 Z' fill='%231F5A3D'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
   /* Written for old iOS Safari too: no flex gap, no clamp() without fallback, no replaceAll. */
+  /* light: cream and deep green */
   :root{
-    --sky:#E6ECF1;      /* morning sky: page */
-    --cloud:#F6F8FA;    /* rows and panels */
-    --haze:#B7C6D3;     /* lines, quiet marks */
-    --wing:#4A6178;     /* blue-grey of a kestrel's head: secondary text, above reference */
-    --ink:#17212B;      /* text */
-    --moss:#1F5A3D;     /* deep green: dives, below reference */
-    --moss-soft:#DCE9E1;
+    --sky:#F4EFE3;      /* page */
+    --cloud:#FBF8F0;    /* rows and panels */
+    --haze:#D8D0BD;     /* lines, quiet marks */
+    --wing:#5F6B60;     /* secondary text, above reference */
+    --ink:#18231C;      /* text */
+    --moss:#1F5A3D;     /* dives, below reference */
+    --moss-soft:#DDE8DD;
+    --deep:#17211B; --deep-text:#FBF8F0; --deep-mute:#B9C4B9; --deep-line:#34443A;
+    --code-bg:#0F1712; --code-text:#E3EAE4; --code-mute:#7F948A;
+    --err-bg:#F6E3DC; --err-text:#8A2E1A;
+    --warn-text:#8A5A12; --warn-line:#D9B77A;
+    --shadow:rgba(24,35,28,.14);
     --font:"Schibsted Grotesk", -apple-system, "Segoe UI", Roboto, sans-serif;
   }
+  /* dark: near-black and green */
+  :root[data-theme="dark"]{
+    --sky:#0A0F0C;
+    --cloud:#131A16;
+    --haze:#26332B;
+    --wing:#8EA195;
+    --ink:#E7EEE9;
+    --moss:#3DB37A;
+    --moss-soft:#173022;
+    --deep:#111814; --deep-text:#E7EEE9; --deep-mute:#8EA195; --deep-line:#2C3A31;
+    --code-bg:#0A100C; --code-text:#DCE6DF; --code-mute:#6F8579;
+    --err-bg:#2A1714; --err-text:#F0A592;
+    --warn-text:#E0B565; --warn-line:#6B5326;
+    --shadow:rgba(0,0,0,.45);
+  }
   *{box-sizing:border-box}
-  html{background:var(--sky);color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html{background:var(--sky);transition:background-color .3s;color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%;text-size-adjust:100%}
   body{margin:0;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
   a{color:inherit}
   img{display:block}
@@ -37,7 +66,13 @@
   .top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
   .mark{display:flex;align-items:center;text-decoration:none;font-weight:900;font-size:22px;letter-spacing:-.02em}
   .mark svg{width:44px;height:20px;margin-right:10px;fill:var(--moss)}
-  .live{display:flex;align-items:center;background:var(--cloud);border:1px solid var(--haze);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--wing);white-space:nowrap;max-width:62%;overflow:hidden}
+  .top-right{display:flex;align-items:center;max-width:70%}
+  .theme{flex:none;width:36px;height:36px;margin-left:8px;border-radius:50%;border:1px solid var(--haze);background:var(--cloud);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .theme svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+  .theme .moon{display:none}
+  :root[data-theme="dark"] .theme .sun{display:none}
+  :root[data-theme="dark"] .theme .moon{display:block}
+  .live{display:flex;align-items:center;background:var(--cloud);border:1px solid var(--haze);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--wing);white-space:nowrap;min-width:0;overflow:hidden}
   .live span:last-child{overflow:hidden;text-overflow:ellipsis}
   .pulse{flex:none;width:8px;height:8px;border-radius:50%;background:var(--haze);margin-right:8px}
   .pulse.on{background:var(--moss)}
@@ -59,13 +94,13 @@
   .orbit.o1{-webkit-transform:rotateX(74deg);transform:rotateX(74deg)}
   .orbit.o2{-webkit-transform:rotateX(74deg) rotateY(58deg);transform:rotateX(74deg) rotateY(58deg);border-style:dashed;opacity:.7}
   .core{position:absolute;left:50%;top:50%;width:88px;height:40px;margin:-20px 0 0 -44px;fill:var(--moss);pointer-events:none}
-  .chip{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:var(--cloud);border:2px solid var(--cloud);box-shadow:0 6px 18px rgba(23,33,43,.14);will-change:transform,opacity;padding:0;cursor:pointer}
+  .chip{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:var(--cloud);border:2px solid var(--cloud);box-shadow:0 6px 18px var(--shadow);will-change:transform,opacity;padding:0;cursor:pointer}
   .chip img{width:100%;height:100%;border-radius:50%;object-fit:cover;pointer-events:none}
   .chip.dive{border-color:var(--moss)}
   .chip.prem{border-color:var(--wing)}
   .chip b{position:absolute;left:50%;top:100%;margin-top:4px;-webkit-transform:translateX(-50%);transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap;color:var(--ink)}
   .chip.dive b{color:var(--moss)}
-  .chip.sel{box-shadow:0 0 0 4px var(--moss-soft),0 6px 18px rgba(23,33,43,.2)}
+  .chip.sel{box-shadow:0 0 0 4px var(--moss-soft),0 6px 18px var(--shadow)}
   .globe-cap{margin:0;text-align:center;font-size:14px;color:var(--wing);min-height:1.5em}
   .globe-cap b{color:var(--ink)}
   .globe-cap .below{color:var(--moss);font-weight:700}
@@ -134,11 +169,11 @@
   .st{justify-self:end;font-size:13px;padding:3px 10px;border-radius:999px;color:var(--wing);border:1px solid var(--haze);white-space:nowrap}
   .st.dive{background:var(--moss);color:var(--cloud);border-color:var(--moss)}
   .st.prem{background:var(--wing);color:var(--cloud);border-color:var(--wing)}
-  .st.closed{color:#8A5A12;border-color:#D9B77A}
+  .st.closed{color:var(--warn-text);border-color:var(--warn-line)}
   .tk div > span.pair{display:none}
   .empty{padding:28px 18px;color:var(--wing)}
   .more{display:block;width:100%;font-size:15px;background:none;border:0;border-top:1px solid var(--sky);color:var(--ink);padding:15px;cursor:pointer;font-weight:700}
-  .err{display:none;margin:18px 0 0;padding:12px 16px;border-radius:10px;background:#F6E3DC;color:#8A2E1A;font-size:15px}
+  .err{display:none;margin:18px 0 0;padding:12px 16px;border-radius:10px;background:var(--err-bg);color:var(--err-text);font-size:15px}
 
   /* log + method */
   .split{display:grid;grid-template-columns:1fr 1fr;grid-gap:48px;padding:72px 0 0}
@@ -155,14 +190,14 @@
   .steps p{margin:2px 0 0;color:var(--wing);max-width:56ch}
 
   /* agent */
-  .agent{margin:72px 0 0;background:var(--ink);color:var(--cloud);border-radius:18px;padding:36px;display:grid;grid-template-columns:1fr 1.3fr;grid-gap:36px}
-  .agent h2{color:var(--cloud)}
-  .agent p{color:#AFC0CF;margin:12px 0 0;max-width:46ch}
-  .agent a.link{display:inline-block;margin-top:20px;color:var(--cloud);font-weight:700}
+  .agent{margin:72px 0 0;background:var(--deep);color:var(--deep-text);border:1px solid var(--deep-line);border-radius:18px;padding:36px;display:grid;grid-template-columns:1fr 1.3fr;grid-gap:36px}
+  .agent h2{color:var(--deep-text)}
+  .agent p{color:var(--deep-mute);margin:12px 0 0;max-width:46ch}
+  .agent a.link{display:inline-block;margin-top:20px;color:var(--deep-text);font-weight:700}
   .agent .code{min-width:0}
-  pre{margin:0;background:#0F171F;border-radius:12px;padding:18px;overflow:auto;-webkit-overflow-scrolling:touch;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#DCE5EC}
-  pre .c{color:#7E93A6}
-  .copy{font-size:14px;margin-top:12px;background:none;border:1px solid #3A4B5C;color:var(--cloud);border-radius:999px;padding:8px 16px;cursor:pointer}
+  pre{margin:0;background:var(--code-bg);border-radius:12px;padding:18px;overflow:auto;-webkit-overflow-scrolling:touch;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--code-text)}
+  pre .c{color:var(--code-mute)}
+  .copy{font-size:14px;margin-top:12px;background:none;border:1px solid var(--deep-line);color:var(--deep-text);border-radius:999px;padding:8px 16px;cursor:pointer}
 
   footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:56px;padding:20px 0 28px;padding-bottom:max(28px,env(safe-area-inset-bottom));border-top:1px solid var(--haze);font-size:14px;color:var(--wing)}
   footer .brand{display:flex;align-items:center;font-weight:700;color:var(--ink);margin:4px 24px 4px 0}
@@ -214,7 +249,13 @@
 <div class="wrap">
   <header class="top">
     <a class="mark" href="/" aria-label="Kestrel home"><svg aria-hidden="true"><use xlink:href="#bird" href="#bird"/></svg>Kestrel</a>
-    <div class="live" aria-live="polite"><span class="pulse" id="pulse"></span><span id="session">Connecting</span></div>
+    <div class="top-right">
+      <div class="live" aria-live="polite"><span class="pulse" id="pulse"></span><span id="session">Connecting</span></div>
+      <button class="theme" id="theme" type="button" aria-label="Switch to dark mode">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg>
+      </button>
+    </div>
   </header>
 
   <section class="hero">
@@ -655,6 +696,19 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre>
     if (window.IntersectionObserver) new IntersectionObserver(function (en) { globe.visible = en[0].isIntersecting; }).observe(box);
     loopGlobe();
   }
+
+  function applyThemeUi() {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    $("theme").setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    $("themeColor").setAttribute("content", dark ? "#0A0F0C" : "#F4EFE3");
+  }
+  $("theme").onclick = function () {
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("kestrel-theme", next); } catch (e) {}
+    applyThemeUi();
+  };
+  applyThemeUi();
 
   bindGlobe();
   bindTips();
