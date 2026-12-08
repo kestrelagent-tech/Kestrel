@@ -68,8 +68,10 @@ that token on the dashboard.
 ## Official links
 
 - Site: https://www.kestrelfi.xyz
-- X: https://x.com/kestrellfi
+- X: https://x.com/kestrellfi (double L; @kestrelfi with one L belongs to someone else)
 - Code: https://github.com/kestrelagent-tech/Kestrel
+
+Any other account or contract is not ours.
 
 ## $KESTREL
 

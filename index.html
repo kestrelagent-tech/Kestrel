@@ -784,6 +784,11 @@
   .vcard code{font-size:12px;background:var(--sky);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
   @media (max-width:1000px){ .vgrid{grid-template-columns:repeat(2,1fr)} }
   @media (max-width:520px){ .vgrid{grid-template-columns:1fr} .vcard{margin-right:0} }
+  .official{display:flex;align-items:center;margin:14px 0 0;font-size:14px;color:var(--wing)}
+  .official svg{flex:none;width:18px;height:18px;margin-right:8px;fill:none;stroke:var(--moss);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+  .official a{color:var(--moss);font-weight:700}
+  .official.foot{display:block;width:100%;margin:12px 0 0;font-size:13px;flex-basis:100%}
+  footer{flex-wrap:wrap}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -931,6 +936,7 @@
       <code id="tokenCa">No contract yet. Any $KESTREL contract not listed here is not ours.</code>
       <button type="button" id="tokenCopy" hidden>Copy</button>
     </div>
+    <p class="official"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>Our only X account is <a href="https://x.com/kestrellfi" target="_blank" rel="noopener me">@kestrellfi</a>, with a double L. Any other account is not ours.</p>
   </section>
 
   <section class="reveal agent" aria-labelledby="agentTitle">
@@ -983,6 +989,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
       <a href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener">Gap history</a>
       <a id="build" href="https://github.com/kestrelagent-tech/Kestrel/commits/main" target="_blank" rel="noopener">Build</a>
     </nav>
+    <p class="official foot">Official links: kestrelfi.xyz, <a href="https://x.com/kestrellfi" target="_blank" rel="noopener me">x.com/kestrellfi</a> (double L) and <a href="https://github.com/kestrelagent-tech/Kestrel">github.com/kestrelagent-tech/Kestrel</a>. Any other account is not ours.</p>
   </footer>
 </div>
 
