@@ -24,6 +24,10 @@
     {
       "source": "/transparency",
       "destination": "/transparency.html"
+    },
+    {
+      "source": "/stats",
+      "destination": "/stats.html"
     }
   ]
 }

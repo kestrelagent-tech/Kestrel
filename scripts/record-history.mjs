@@ -29,7 +29,6 @@ if (!snap) {
   console.log("::warning::RPC unavailable, history left unchanged this run");
   if (!fs.existsSync(file)) fs.writeFileSync(file, JSON.stringify(hist));
   if (!fs.existsSync(poolsFile)) fs.writeFileSync(poolsFile, JSON.stringify(exportPoolHints()));
-fs.writeFileSync(file.replace(/history\.json$/, "scan.json"), JSON.stringify(snap));
   process.exit(0);
 }
 const now = Date.parse(snap.at);
@@ -46,6 +45,39 @@ for (const sym of Object.keys(hist.points)) {
   if (!hist.points[sym].length) delete hist.points[sym];
 }
 hist.updated = snap.at;
+
+// Long-running statistics, kept forever (the 48-hour history above is trimmed).
+// A discount "episode" starts when a token shows a valid discount signal (every guard passed)
+// and ends when its gap is back above -0.3% while the market is open.
+const statsFile = file.replace(/history\.json$/, "stats.json");
+let st = null;
+try { st = JSON.parse(fs.readFileSync(statsFile, "utf8")); } catch (_) { /* first run */ }
+if (!st || !st.tokens) st = { since: snap.at, runs: 0, openRuns: 0, tokens: {}, episodes: [] };
+st.runs++;
+if (snap.session.open) st.openRuns++;
+const CLOSE = -0.003;
+for (const r of snap.rows) {
+  if (r.gap == null) continue;
+  const k = st.tokens[r.symbol] || (st.tokens[r.symbol] = { samples: 0, openSamples: 0, rawDips: 0, flagged: 0, deepest: null, deepestAt: null, lastFlagged: null, open: null });
+  k.samples++;
+  if (!snap.session.open) continue;
+  k.openSamples++;
+  if (r.gap <= -0.02) k.rawDips++; // below -2% before the guards: includes bad quotes and thin pools
+  if (r.signal === "discount") {
+    k.flagged++;
+    k.lastFlagged = snap.at;
+    if (k.deepest == null || r.gap < k.deepest) { k.deepest = Math.round(r.gap * 10000) / 10000; k.deepestAt = snap.at; }
+    if (!k.open) k.open = { start: snap.at, deepest: r.gap };
+    else k.open.deepest = Math.min(k.open.deepest, r.gap);
+  } else if (k.open && r.gap >= CLOSE) {
+    const min = Math.round((now - Date.parse(k.open.start)) / 60000);
+    st.episodes.push({ s: r.symbol, start: k.open.start, end: snap.at, min, deepest: Math.round(k.open.deepest * 10000) / 10000 });
+    k.open = null;
+  }
+}
+st.episodes = st.episodes.slice(-200);
+st.updated = snap.at;
+fs.writeFileSync(statsFile, JSON.stringify(st));
 fs.writeFileSync(file, JSON.stringify(hist));
 fs.writeFileSync(poolsFile, JSON.stringify(exportPoolHints()));
 fs.writeFileSync(file.replace(/history\.json$/, "scan.json"), JSON.stringify(snap));

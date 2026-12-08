@@ -74,19 +74,25 @@ quote is too wide to trust.
 
 Exits are checked each time the Action runs. GitHub starts scheduled runs late, so a stop can fill past -4%.
 
-## Dive alerts on Telegram and X
+## Posts to X
 
-The 15-minute workflow runs `scripts/notify.mjs` after each snapshot. It posts a token at most once
-every 6 hours, only when it is a real dive (2% or more below reference, deep enough pool, market open).
-It stays silent until you add these repository secrets (Settings > Secrets and variables > Actions):
+After each scheduled run, `scripts/notify.mjs` posts to X:
 
-| Channel | Secrets |
-|---|---|
-| Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
-| X | `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_SECRET` (an app with read and write access) |
+- **every live trade**, buy or sell, with a link to its transaction (the first one is marked "First live trade");
+- **new valid discounts** (every guard passed, market open): at most 4 a day and the same token at most once
+  every 6 hours. These carry no link, because the X API bills a post with a link at a higher rate.
 
-Each post links to `/s/<TICKER>?g=<gap>`, which shows a share card drawn by `api/og.js` and then opens
-that token on the dashboard.
+It stays silent until these repository secrets are set (Settings > Secrets and variables > Actions):
+`X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_SECRET`, from an X developer app with read and
+write access, signed in as the account that should post. Optional variables: `X_DIVES=0` posts trades only,
+`X_MAX_DIVES_PER_DAY` changes the daily cap.
+
+## Agent stats
+
+[kestrelfi.xyz/stats](https://www.kestrelfi.xyz/stats) is built from the `data` branch alone: how many
+snapshots sat below -2%, how many of those passed every guard, how long each valid discount took to close,
+and the paper and live record. The long-running counts live in `stats.json`, which `scripts/record-history.mjs`
+updates on every run and never trims.
 
 ## Guards against bad quotes
 
@@ -110,6 +116,7 @@ traded. Both limits can be changed with `MAX_SPREAD` and `MAX_GAP`.
 - Code: https://github.com/kestrelagent-tech/Kestrel
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - Transparency: https://www.kestrelfi.xyz/transparency
+- Agent stats: https://www.kestrelfi.xyz/stats
 
 Any other account or contract is not ours.
 

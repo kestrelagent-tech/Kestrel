@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent stats - Kestrel</title>
+<meta name="description" content="How often Robinhood Stock Tokens trade below their market price on Robinhood Chain, how many of those gaps pass Kestrel's guards, how long they take to close, and how the agent has done. Built from the public data branch.">
+<meta property="og:title" content="Kestrel agent stats">
+<meta property="og:description" content="How often stock tokens slip below market on Robinhood Chain, and what the agent does about it.">
+<meta property="og:image" content="https://www.kestrelfi.xyz/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F4EFE3">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("kestrel-theme"); } catch (e) {}
+    if (t !== "dark" && t !== "light") t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--sky:#F4EFE3;--cloud:#FBF8F0;--haze:#D8D0BD;--wing:#5F6B60;--ink:#18231C;--moss:#1F5A3D;--moss-soft:#DDE8DD;--err-text:#8A2E1A;--font:"Schibsted Grotesk",-apple-system,"Segoe UI",Roboto,sans-serif}
+  :root[data-theme="dark"]{--sky:#0A0F0C;--cloud:#131A16;--haze:#26332B;--wing:#8EA195;--ink:#E7EEE9;--moss:#3DB37A;--moss-soft:#173022;--err-text:#F0A592}
+  *{box-sizing:border-box}
+  html{background:var(--sky);color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%}
+  body{margin:0;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:var(--moss)}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 22px 80px}
+  .top{display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;color:var(--ink);text-decoration:none;font-weight:900;font-size:20px;letter-spacing:-.02em}
+  .brand img{width:34px;height:34px;border-radius:10px;margin-right:10px}
+  .back{font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--haze);border-radius:999px;padding:7px 14px;color:var(--ink);background:var(--cloud)}
+  .kicker{margin:56px 0 0;color:var(--moss);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+  h1{font-size:46px;line-height:1.02;letter-spacing:-.035em;margin:8px 0 0;font-weight:900}
+  .lede{color:var(--wing);max-width:68ch;margin:14px 0 0}
+  h2{font-size:24px;letter-spacing:-.02em;margin:48px 0 4px;font-weight:900}
+  h2 + p{color:var(--wing);margin:0 0 14px;font-size:15px;max-width:72ch}
+  .stats{display:flex;flex-wrap:wrap;margin:0 -10px 0 0}
+  .stats div{flex:1 1 170px;margin:0 10px 10px 0;background:var(--cloud);border:1px solid var(--haze);border-radius:14px;padding:12px 14px;min-width:0}
+  .stats small{display:block;color:var(--wing);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .stats b{display:block;font-size:24px;font-weight:900;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stats span{display:block;color:var(--wing);font-size:13px}
+  .card{background:var(--cloud);border:1px solid var(--haze);border-radius:18px;padding:18px 20px}
+  .chart{width:100%;height:220px;display:block}
+  .legend{display:flex;flex-wrap:wrap;font-size:13px;color:var(--wing);margin-top:8px}
+  .legend span{display:flex;align-items:center;margin-right:18px}
+  .legend i{width:12px;height:12px;border-radius:3px;margin-right:6px;display:inline-block}
+  .funnel{display:flex;align-items:stretch;flex-wrap:wrap}
+  .fstep{flex:1 1 200px;margin:0 10px 10px 0;background:var(--cloud);border:1px solid var(--haze);border-radius:14px;padding:14px 16px}
+  .fstep b{display:block;font-size:30px;font-weight:900}
+  .fstep small{display:block;color:var(--wing);font-size:14px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{text-align:left;color:var(--wing);font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;padding:0 8px 8px}
+  td{padding:10px 8px;border-top:1px solid var(--haze);white-space:nowrap}
+  td.n,th.n{text-align:right}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .muted{color:var(--wing)}
+  .up{color:var(--moss)} .dn{color:var(--err-text)}
+  .asof{margin:40px 0 0;font-size:13px;color:var(--wing)}
+  @media (max-width:560px){ h1{font-size:36px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/"><img src="/brand/icon-512.png" alt="">Kestrel</a>
+    <a class="back" href="/">&larr; Back to the board</a>
+  </div>
+
+  <p class="kicker">Agent stats</p>
+  <h1>How often the gap opens, and what the agent does</h1>
+  <p class="lede">Built only from the public <a href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener">data branch</a>, which every scheduled run of the agent writes. Nothing on this page is typed by hand.</p>
+
+  <h2>From raw gap to trade</h2>
+  <p>Most gaps below -2% are not real discounts: the market quote is too wide, the pool is too thin, or the gap is too deep to trust. The guards in <a href="https://github.com/kestrelagent-tech/Kestrel/blob/main/lib/core.js" target="_blank" rel="noopener">lib/core.js</a> throw those out. Counted per snapshot while the market is open, since tracking started.</p>
+  <div class="funnel">
+    <div class="fstep"><small>Snapshots below -2%</small><b id="fRaw">-</b><small>before any guard</small></div>
+    <div class="fstep"><small>Passed every guard</small><b id="fValid">-</b><small id="fValidPct">valid discount signals</small></div>
+    <div class="fstep"><small>Traded by the agent</small><b id="fTraded">-</b><small>paper and live entries</small></div>
+  </div>
+
+  <h2>Last 48 hours</h2>
+  <p>Each bar is one snapshot: how many tokens sat below -2% of their market price, before the guards. The line is the median gap across all tokens.</p>
+  <div class="card">
+    <svg class="chart" id="chart" viewBox="0 0 960 220" preserveAspectRatio="none" role="img" aria-label="Tokens below -2% over the last 48 hours"></svg>
+    <div class="legend"><span><i style="background:var(--moss)"></i>Tokens below -2%</span><span><i style="background:var(--wing);height:3px"></i>Median gap</span><span id="cMax"></span></div>
+  </div>
+
+  <h2>Discounts that closed</h2>
+  <p>An episode starts when a token passes every guard and ends when its gap is back above -0.3% during market hours.</p>
+  <div class="stats">
+    <div><small>Episodes closed</small><b id="eCount">-</b></div>
+    <div><small>Median time to close</small><b id="eMedian">-</b></div>
+    <div><small>Deepest valid gap</small><b id="eDeep">-</b><span id="eDeepSym"></span></div>
+    <div><small>Tokens ever flagged</small><b id="eTokens">-</b></div>
+  </div>
+  <div class="card scroll" style="margin-top:4px"><table><thead><tr><th>Token</th><th class="n">Deepest</th><th class="n">Lasted</th><th>Closed</th></tr></thead><tbody id="episodes"><tr><td colspan="4" class="muted">Loading</td></tr></tbody></table></div>
+
+  <h2>By token</h2>
+  <p>Tokens that dipped below -2% at least once while the market was open.</p>
+  <div class="card scroll"><table><thead><tr><th>Token</th><th class="n">Below -2%</th><th class="n">Valid</th><th class="n">Deepest valid</th><th>Last valid</th></tr></thead><tbody id="tokens"><tr><td colspan="5" class="muted">Loading</td></tr></tbody></table></div>
+
+  <h2>The agent's record</h2>
+  <p>The paper run trades every valid signal with 25 simulated USDG. The live wallet trades the same signals with real USDG, after also checking the real fill.</p>
+  <div class="stats">
+    <div><small>Paper trades closed</small><b id="pClosed">-</b><span id="pWins"></span></div>
+    <div><small>Paper realized</small><b id="pPnl">-</b><span>USDG, pool fees included</span></div>
+    <div><small>Live swaps</small><b id="lSwaps">-</b><span><a href="/transparency">wallet and balances</a></span></div>
+    <div><small>Runs recorded</small><b id="sRuns">-</b><span id="sSince"></span></div>
+  </div>
+
+  <p class="asof" id="asof"></p>
+</div>
+<script>
+(function () {
+  var RAW = "https://raw.githubusercontent.com/kestrelagent-tech/Kestrel/data/", bust = "?t=" + Math.floor(Date.now() / 120000);
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function get(name, cb, text) { var x = new XMLHttpRequest(); x.open("GET", RAW + name + bust); x.onload = function () { if (x.status !== 200) return cb(null); if (text) return cb(x.responseText); try { cb(JSON.parse(x.responseText)); } catch (e) { cb(null); } }; x.onerror = function () { cb(null); }; x.send(); }
+  function pct(g) { return g == null ? "-" : (g * 100).toFixed(2) + "%"; }
+  function utc(iso) { return iso ? new Date(iso).toISOString().slice(0, 16).replace("T", " ") + " UTC" : "-"; }
+  function dur(m) { if (m == null) return "-"; if (m < 60) return m + " min"; var h = m / 60; return h < 48 ? h.toFixed(1) + " h" : (h / 24).toFixed(1) + " days"; }
+  function lines(t) { return String(t || "").split("\n").filter(Boolean).map(function (l) { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean); }
+  var entries = { paper: null, live: null };
+  function traded() { if (entries.paper == null || entries.live == null) return; $("fTraded").textContent = (entries.paper + entries.live).toLocaleString("en-US"); }
+
+  get("stats.json", function (st) {
+    if (!st || !st.tokens) {
+      ["fRaw", "fValid", "eCount", "eMedian", "eDeep", "eTokens"].forEach(function (id) { $(id).textContent = "-"; });
+      $("episodes").innerHTML = $("tokens").innerHTML = '<tr><td colspan="5" class="muted">Tracking starts with the next scheduled run.</td></tr>';
+      return;
+    }
+    var T = st.tokens, raw = 0, valid = 0, deep = null, deepSym = "", rows = [];
+    Object.keys(T).forEach(function (s) {
+      var k = T[s]; raw += k.rawDips; valid += k.flagged;
+      if (k.deepest != null && (deep == null || k.deepest < deep)) { deep = k.deepest; deepSym = s; }
+      if (k.rawDips || k.flagged) rows.push([s, k]);
+    });
+    $("fRaw").textContent = raw.toLocaleString("en-US");
+    $("fValid").textContent = valid.toLocaleString("en-US");
+    $("fValidPct").textContent = raw ? Math.round(valid / raw * 100) + "% of the raw dips" : "valid discount signals";
+    var ep = st.episodes || [], mins = ep.map(function (e) { return e.min; }).sort(function (a, b) { return a - b; });
+    $("eCount").textContent = ep.length;
+    $("eMedian").textContent = mins.length ? dur(mins[Math.floor(mins.length / 2)]) : "None yet";
+    $("eDeep").textContent = deep == null ? "None yet" : pct(deep);
+    $("eDeepSym").textContent = deep == null ? "" : "$" + deepSym;
+    $("eTokens").textContent = Object.keys(T).filter(function (s) { return T[s].flagged; }).length;
+    $("episodes").innerHTML = ep.length ? ep.slice(-15).reverse().map(function (e) {
+      return "<tr><td><b>$" + esc(e.s) + '</b></td><td class="n up">' + pct(e.deepest) + '</td><td class="n">' + dur(e.min) + "</td><td>" + esc(utc(e.end)) + "</td></tr>";
+    }).join("") : '<tr><td colspan="4" class="muted">No discount has opened and closed since tracking began.</td></tr>';
+    rows.sort(function (a, b) { return (b[1].flagged - a[1].flagged) || (b[1].rawDips - a[1].rawDips); });
+    $("tokens").innerHTML = rows.length ? rows.slice(0, 40).map(function (r) {
+      var k = r[1];
+      return "<tr><td><b>$" + esc(r[0]) + '</b></td><td class="n">' + k.rawDips + '</td><td class="n">' + k.flagged + '</td><td class="n ' + (k.deepest != null ? "up" : "muted") + '">' + pct(k.deepest) + "</td><td>" + (k.lastFlagged ? esc(utc(k.lastFlagged)) : '<span class="muted">never</span>') + "</td></tr>";
+    }).join("") : '<tr><td colspan="5" class="muted">No token has dipped below -2% during market hours yet.</td></tr>';
+    $("sRuns").textContent = st.runs.toLocaleString("en-US");
+    $("sSince").textContent = "since " + utc(st.since);
+    $("asof").textContent = "Last run " + utc(st.updated) + ". Runs are scheduled every 15 minutes and usually land 30 to 60 minutes apart.";
+  });
+
+  get("history.json", function (h) {
+    if (!h || !h.points) return;
+    var byT = {};
+    Object.keys(h.points).forEach(function (s) { h.points[s].forEach(function (p) { (byT[p[0]] = byT[p[0]] || []).push(p[1]); }); });
+    var ts = Object.keys(byT).map(Number).sort(function (a, b) { return a - b; });
+    if (!ts.length) return;
+    var W = 960, H = 220, pad = 10, t0 = ts[0], t1 = ts[ts.length - 1] || t0 + 1;
+    var counts = ts.map(function (t) { return byT[t].filter(function (g) { return g <= -0.02; }).length; });
+    var meds = ts.map(function (t) { var a = byT[t].slice().sort(function (x, y) { return x - y; }); return a[Math.floor(a.length / 2)]; });
+    var maxC = Math.max(1, Math.max.apply(null, counts));
+    var bw = Math.max(2, (W - 2 * pad) / ts.length - 1), svg = "";
+    ts.forEach(function (t, i) {
+      var x = pad + (t - t0) / Math.max(1, t1 - t0) * (W - 2 * pad - bw), bh = counts[i] / maxC * (H - 2 * pad);
+      svg += '<rect x="' + x.toFixed(1) + '" y="' + (H - pad - bh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="1.5" fill="var(--moss)" opacity=".8"/>';
+    });
+    var lo = Math.min.apply(null, meds), hi = Math.max.apply(null, meds); if (hi - lo < 0.002) { lo -= 0.001; hi += 0.001; }
+    var path = ts.map(function (t, i) { var x = pad + (t - t0) / Math.max(1, t1 - t0) * (W - 2 * pad), y = pad + (hi - meds[i]) / (hi - lo) * (H - 2 * pad); return (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1); }).join(" ");
+    svg += '<path d="' + path + '" fill="none" stroke="var(--wing)" stroke-width="2" vector-effect="non-scaling-stroke"/>';
+    $("chart").innerHTML = svg;
+    $("cMax").textContent = "Peak: " + maxC + " token" + (maxC === 1 ? "" : "s") + " below -2% in one snapshot";
+  });
+
+  get("state.json", function (s) {
+    var c = (s && s.closed) || [];
+    $("pClosed").textContent = c.length;
+    var wins = c.filter(function (t) { return t.pnl > 0; }).length;
+    $("pWins").textContent = c.length ? wins + " in profit, " + (c.length - wins) + " at a loss" : "";
+    var p = (s && s.realizedUsdg) || 0;
+    $("pPnl").textContent = (p > 0 ? "+" : "") + p.toFixed(2);
+    $("pPnl").className = p > 0 ? "up" : p < 0 ? "dn" : "";
+  });
+  get("dives.jsonl", function (t) { entries.paper = lines(t).filter(function (e) { return e.type === "dive"; }).length; traded(); }, true);
+  get("live-trades.jsonl", function (t) {
+    var all = lines(t), sw = all.filter(function (e) { return (e.type === "dive" || e.type === "climb") && e.tx; });
+    entries.live = all.filter(function (e) { return e.type === "dive" && e.tx; }).length;
+    $("lSwaps").textContent = sw.length ? sw.length : "None yet";
+    traded();
+  }, true);
+})();
+</script>
+</body>
+</html>

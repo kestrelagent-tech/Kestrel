@@ -102,6 +102,10 @@
   .hero h1{font-size:46px;font-size:clamp(34px,6.2vw,78px);line-height:.98;letter-spacing:-.035em;font-weight:900;margin:0;max-width:15ch}
   .hero h1 .n{color:var(--moss)}
   .hero p{max-width:60ch;color:var(--wing);font-size:18px;margin:18px 0 0}
+  .tbanner{display:inline-flex;align-items:center;max-width:100%;margin:16px 0 0;padding:8px 16px;border-radius:999px;background:var(--moss-soft);border:1px solid var(--moss);color:var(--ink);font-size:14px;font-weight:700;text-decoration:none}
+  .tbanner[hidden]{display:none}
+  .tbanner span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .tb-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--moss);margin-right:10px;box-shadow:0 0 0 4px rgba(61,179,122,.18)}
 
   /* hero grid + 3D globe */
   .hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-gap:24px;align-items:center}
@@ -1211,6 +1215,7 @@
       <div class="hero-copy">
         <h1>Watching <span class="num" id="hWatch">--</span> stock tokens. <span class="n num" id="hDive">--</span> below market now.</h1>
         <p>Every 15 seconds Kestrel checks each Robinhood Stock Token's on-chain price against its real market price, and flags the ones trading at a discount. The open-source agent runs on paper, and since 8 Dec 2026 also from a small funded public wallet that buys only on a valid discount. <span id="heroSwaps">On-chain swaps so far: checking.</span> <a href="#live" style="color:var(--moss);font-weight:700">See the wallet</a></p>
+        <a class="tbanner" id="tradeBanner" href="#live" hidden><span class="tb-dot" aria-hidden="true"></span><span id="tradeBannerText"></span></a>
         <div class="hstats" aria-live="polite">
           <div><small>Above market</small><b class="num" id="sAbove">--</b></div>
           <div><small>Widest gap</small><b class="num" id="sWide">--</b></div>
@@ -1424,7 +1429,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
         </div>
       </div>
       <nav class="foot-cols" aria-label="Footer">
-        <div><h4>Explore</h4><a href="#board">Live board</a><a href="#gaplog">Gap log</a><a href="#method">Method</a><a href="#paper">Paper agent</a><a href="#live">Live wallet</a><a href="#play">Kestrel Dive</a><a href="#verify">Proof</a><a href="/transparency">Transparency</a><a href="https://github.com/kestrelagent-tech/Kestrel/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></div>
+        <div><h4>Explore</h4><a href="#board">Live board</a><a href="#gaplog">Gap log</a><a href="#method">Method</a><a href="#paper">Paper agent</a><a href="#live">Live wallet</a><a href="#play">Kestrel Dive</a><a href="#verify">Proof</a><a href="/transparency">Transparency</a><a href="/stats">Agent stats</a><a href="https://github.com/kestrelagent-tech/Kestrel/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></div>
         <div><h4>Data</h4><a href="/api/scan" target="_blank" rel="noopener">Live feed</a><a href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener">Gap history</a><a href="https://github.com/kestrelagent-tech/Kestrel/actions/workflows/history.yml" target="_blank" rel="noopener">Agent runs</a><a href="/llms.txt" target="_blank" rel="noopener">llms.txt</a></div>
         <div><h4>Build</h4><a href="https://github.com/kestrelagent-tech/Kestrel" target="_blank" rel="noopener">Source code</a><a href="/agent/README.md">Agent guide</a><a href="#agent">Run it yourself</a><a href="https://github.com/kestrelagent-tech/Kestrel/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a></div>
       </nav>
@@ -2606,7 +2611,15 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
       x.onload = function () {
         var all = [], ev = [];
         if (x.status === 200) String(x.responseText || "").split("\n").filter(Boolean).forEach(function (l) { try { all.push(JSON.parse(l)); } catch (e) {} });
-        swapCount(all.filter(function (e) { return (e.type === "dive" || e.type === "climb") && e.tx; }).length);
+        var swaps = all.filter(function (e) { return (e.type === "dive" || e.type === "climb") && e.tx; });
+        swapCount(swaps.length);
+        if (swaps.length) {
+          var last = swaps[swaps.length - 1], hrs = (Date.now() - new Date(last.t).getTime()) / 3600e3;
+          var label = swaps.length === 1 ? "First live trade" : "Latest live trade";
+          var ago = hrs < 1 ? Math.max(1, Math.round(hrs * 60)) + " min ago" : hrs < 48 ? Math.round(hrs) + " h ago" : Math.round(hrs / 24) + " days ago";
+          $("tradeBannerText").textContent = label + ": " + (last.type === "dive" ? "bought" : "sold") + " $" + (last.symbol || "") + ", " + ago + ". Open the transaction";
+          var tb = $("tradeBanner"); tb.href = "https://robinhoodchain.blockscout.com/tx/" + last.tx; tb.target = "_blank"; tb.rel = "noopener"; tb.hidden = false;
+        }
         ev = all.slice(-20).reverse();
         if (!ev.length) return;
         $("lLog").innerHTML = ev.map(function (e) {

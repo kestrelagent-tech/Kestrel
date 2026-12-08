@@ -4,6 +4,13 @@ What shipped, by date (UTC). Every entry links to code in this repository or to 
 
 ## 2026-12-08
 
+### Later the same day
+- **Agent stats page** at [kestrelfi.xyz/stats](https://www.kestrelfi.xyz/stats) ([`stats.html`](stats.html)), fed by a new
+  never-trimmed `stats.json` on the data branch ([`scripts/record-history.mjs`](scripts/record-history.mjs)).
+- **Posts to X** for every live trade, with its transaction link, and for new valid discounts
+  ([`scripts/notify.mjs`](scripts/notify.mjs)). Telegram support removed.
+- **Live trade banner** on the home page once the agent wallet has made a swap.
+
 ### Token
 - **$KESTREL launched on Pons** at 15:00 UTC. Contract `0x99eEbb870f2a7BBf81610596e92370e6868Cb4b4`,
   listed in [`token.json`](token.json) and on the site's token card.
