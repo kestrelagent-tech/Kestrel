@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:"S";font-weight:400;src:url(/fonts/schibsted-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"S";font-weight:500;src:url(/fonts/schibsted-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"S";font-weight:700;src:url(/fonts/schibsted-grotesk-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"S";font-weight:900;src:url(/fonts/schibsted-grotesk-latin-900-normal.woff2) format("woff2")}
+:root{--sky:#0A0F0C;--cloud:#131A16;--haze:#26332B;--wing:#8EA195;--ink:#E7EEE9;--moss:#3DB37A;--soft:#173022}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--sky);color:var(--ink);font-family:"S",sans-serif;-webkit-font-smoothing:antialiased}
+#stage{position:absolute;inset:0;overflow:hidden}
+.abs{position:absolute}
+.kicker{font-size:26px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--moss);display:flex;align-items:center}
+.kicker:before{content:"";width:44px;height:4px;border-radius:4px;background:var(--moss);margin-right:18px}
+.h{font-weight:900;letter-spacing:-.035em;line-height:.98}
+.sub{font-size:34px;line-height:1.35;color:var(--wing);font-weight:500}
+.tag{font-size:20px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--wing);border:2px solid var(--haze);border-radius:999px;padding:8px 18px}
+.word{display:inline-block;will-change:transform,opacity}
+.glow{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(61,179,122,.28),rgba(61,179,122,0) 65%)}
+.grain{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+.chip{position:absolute;width:196px;height:74px;border-radius:16px;background:var(--cloud);border:2px solid var(--haze);display:flex;flex-direction:column;justify-content:center;padding:0 18px}
+.chip b{font-size:24px;font-weight:900;letter-spacing:-.01em}
+.chip span{font-size:20px;font-weight:700;color:var(--wing)}
+.chip.neg span{color:var(--moss)}
+.frame{position:absolute;border-radius:22px;overflow:hidden;background:var(--cloud);border:2px solid var(--haze);box-shadow:0 60px 120px -40px rgba(0,0,0,.85)}
+.frame .bar{height:46px;background:#0F1512;border-bottom:2px solid var(--haze);display:flex;align-items:center;padding:0 20px}
+.frame .bar i{width:13px;height:13px;border-radius:50%;background:var(--haze);margin-right:9px}
+.frame .bar .url{margin-left:22px;font-size:18px;font-weight:700;color:var(--wing);background:var(--sky);border-radius:999px;padding:5px 18px}
+.frame .shot{position:absolute;left:0;top:46px;right:0;bottom:0;overflow:hidden}
+.frame .shot img{position:absolute;left:0;top:0;width:100%;transform-origin:0 0}
+.pill{display:inline-flex;align-items:center;font-size:30px;font-weight:900;border-radius:999px;padding:12px 26px;background:var(--moss);color:#06110B}
+.tile{position:absolute;width:470px;height:250px;border-radius:26px;background:var(--cloud);border:2px solid var(--haze);padding:34px}
+.tile .ic{width:64px;height:64px;border-radius:18px;background:var(--soft);display:flex;align-items:center;justify-content:center;margin-bottom:24px}
+.tile .ic svg{width:34px;height:34px;fill:none;stroke:var(--moss);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile b{display:block;font-size:40px;font-weight:900;letter-spacing:-.02em}
+.tile span{display:block;margin-top:8px;font-size:24px;color:var(--wing);font-weight:500}
+.label{font-size:18px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--wing)}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+var SCAN = null, ST = document.getElementById("stage");
+var WING = "M0,-1 C-7,-8 -20,-11 -38,-6 C-33,-5 -29,-3 -27,-1 C-18,0 -9,3 0,5 Z";
+var BODY = "M-3.2,1 C-3,-3 -1.5,-5 0,-5.4 C1.5,-5 3,-3 3.2,1 L2,9 L0,7.6 L-2,9 Z";
+var LOGO = "M-60,-4 C-40,-14 -18,-12 -6,-6 L-3,-12 L0,-14 L3,-12 L6,-6 C18,-12 40,-14 60,-4 C40,-6 22,-2 8,4 L6,18 L10,30 L0,27 L-10,30 L-6,18 L-8,4 C-22,-2 -40,-6 -60,-4 Z";
+
+function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+function prog(t, a, b) { return clamp((t - a) / (b - a), 0, 1); }
+function eo(x) { return 1 - Math.pow(1 - x, 3); }
+function eio(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+function back(x) { var c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); }
+function el(tag, cls, html, css) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (css) e.style.cssText = css; ST.appendChild(e); return e; }
+function into(parent, tag, cls, html, css) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (css) e.style.cssText = css; parent.appendChild(e); return e; }
+function pct(g) { return (g > 0 ? "+" : g < 0 ? "-" : "") + Math.abs(g * 100).toFixed(2) + "%"; }
+
+/* a flapping bird as inline svg; wing in degrees */
+function birdSVG(size, color) {
+  return '<svg viewBox="-42 -24 84 44" width="' + size + '" height="' + (size * 44 / 84) + '" style="overflow:visible"><g fill="' + color + '"><path class="wl" d="' + WING + '"/><g transform="scale(-1,1)"><path class="wr" d="' + WING + '"/></g><path d="' + BODY + '"/></g></svg>';
+}
+function setWing(svgHost, deg) {
+  var a = svgHost.querySelector(".wl"), b = svgHost.querySelector(".wr");
+  a.setAttribute("transform", "rotate(" + deg + ")"); b.setAttribute("transform", "rotate(" + deg + ")");
+}
+/* headline split into words that rise in one after another */
+function words(parent, text, cls, css) {
+  var h = into(parent || ST, "div", cls, null, css);
+  text.split(" ").forEach(function (w, i) {
+    var s = into(h, "span", "word", w.replace(/\{(.+?)\}/g, '<span style="color:var(--moss)">$1</span>'));
+    s.style.marginRight = "0.24em";
+  });
+  return h;
+}
+function riseWords(h, t, start, gap, dur) {
+  var ws = h.querySelectorAll(".word");
+  for (var i = 0; i < ws.length; i++) {
+    var p = eo(prog(t, start + i * gap, start + i * gap + dur));
+    ws[i].style.opacity = p; ws[i].style.transform = "translateY(" + ((1 - p) * 60) + "px)";
+  }
+}
+function fadeAll(t, D) {
+  var a = prog(t, 0, 0.35), b = 1 - prog(t, D - 0.3, D);
+  ST.style.opacity = Math.min(a, b);
+}
+function vignette() { el("div", "grain"); }
+
+/* ---------------- scenes ---------------- */
+var SCENES = [];
+
+/* 1. intro: a flock flies in, the name lands */
+SCENES.push({ d: 4.0, build: function () {
+  var s = {};
+  s.glow = el("div", "glow", null, "width:1400px;height:1400px;left:260px;top:-160px");
+  s.birds = [];
+  for (var i = 0; i < 7; i++) {
+    var b = el("div", "abs", birdSVG(60 + (i % 3) * 34, i % 3 === 0 ? "#3DB37A" : "#26332B"));
+    s.birds.push({ e: b, y: 180 + (i * 113) % 640, sp: 0.75 + (i % 4) * 0.12, ph: i * 0.9, off: i * 160 });
+  }
+  s.logo = el("div", "abs", '<svg viewBox="-64 -20 128 56" width="250" height="110"><path fill="#3DB37A" d="' + LOGO + '"/></svg>', "left:835px;top:250px");
+  s.name = words(null, "Kestrel", "abs h", "left:0;right:0;top:400px;text-align:center;font-size:220px");
+  s.tag = el("div", "abs sub", "The price-gap hunter for Robinhood Stock Tokens", "left:0;right:0;top:660px;text-align:center;font-size:40px");
+  vignette();
+  return s;
+}, draw: function (s, t) {
+  s.birds.forEach(function (b, i) {
+    var x = -260 + (t * 640 * b.sp) + b.off - 200;
+    b.e.style.transform = "translate(" + x + "px," + (b.y + Math.sin(t * 2 + b.ph) * 18) + "px)";
+    b.e.style.opacity = 1 - prog(t, 1.8, 2.6) * (i % 3 === 0 ? 0.4 : 0.85);
+    setWing(b.e, 26 * Math.sin(t * 11 + b.ph));
+  });
+  var lp = back(prog(t, 0.6, 1.4));
+  s.logo.style.opacity = prog(t, 0.6, 1.0);
+  s.logo.style.transform = "translateY(" + ((1 - lp) * 40) + "px) scale(" + (0.6 + 0.4 * lp) + ")";
+  var ws = s.name.querySelectorAll(".word");
+  var np = eo(prog(t, 1.0, 1.9));
+  ws[0].style.opacity = np; ws[0].style.transform = "translateY(" + ((1 - np) * 80) + "px)"; ws[0].style.letterSpacing = (-0.035 + (1 - np) * 0.08) + "em";
+  var tp = eo(prog(t, 1.7, 2.4));
+  s.tag.style.opacity = tp; s.tag.style.transform = "translateY(" + ((1 - tp) * 30) + "px)";
+  s.glow.style.opacity = 0.6 + 0.4 * Math.sin(t * 1.5);
+  fadeAll(t, this.d);
+} });
+
+/* 2. the gap: two prices drift apart */
+SCENES.push({ d: 5.0, build: function () {
+  var s = {};
+  el("div", "abs kicker", "The gap", "left:140px;top:140px");
+  s.h = words(null, "Stock tokens trade on-chain. Their price can {drift} from the real market.", "abs h", "left:140px;top:200px;width:820px;font-size:84px");
+  s.box = el("div", "abs", null, "left:1040px;top:190px;width:740px;height:700px;border-radius:28px;background:var(--cloud);border:2px solid var(--haze)");
+  s.svg = into(s.box, "div", "abs", null, "left:40px;top:90px;width:660px;height:520px");
+  into(s.box, "div", "abs label", "Illustration", "right:34px;top:34px");
+  into(s.box, "div", "abs", '<span style="display:inline-block;width:26px;height:5px;border-radius:3px;background:#8EA195;margin-right:12px;vertical-align:middle"></span>Market price', "left:40px;top:30px;font-size:22px;font-weight:700;color:var(--wing)");
+  into(s.box, "div", "abs", '<span style="display:inline-block;width:26px;height:5px;border-radius:3px;background:#3DB37A;margin-right:12px;vertical-align:middle"></span>On-chain price', "left:270px;top:30px;font-size:22px;font-weight:700;color:var(--moss)");
+  s.gap = into(s.box, "div", "abs", null, "left:470px;top:300px;font-size:66px;font-weight:900;color:var(--moss);letter-spacing:-.03em");
+  vignette();
+  return s;
+}, draw: function (s, t) {
+  riseWords(s.h, t, 0.2, 0.09, 0.6);
+  var bp = eo(prog(t, 0.3, 1.0));
+  s.box.style.opacity = bp; s.box.style.transform = "translateY(" + ((1 - bp) * 50) + "px)";
+  var W = 660, H = 520, n = 60, dp = prog(t, 0.7, 3.6), m = "", c = "";
+  for (var i = 0; i <= n; i++) {
+    var x = i / n; if (x > dp) break;
+    var base = 250 - 40 * Math.sin(x * 4.2) - 30 * x;
+    var drift = Math.max(0, x - 0.45) / 0.55;
+    m += (i ? "L" : "M") + (x * W).toFixed(1) + "," + base.toFixed(1);
+    c += (i ? "L" : "M") + (x * W).toFixed(1) + "," + (base + 150 * eio(drift) + 6 * Math.sin(x * 30)).toFixed(1);
+  }
+  var lastX = Math.min(dp, 1) * W;
+  var bx = 0.92 * W, by1 = 250 - 40 * Math.sin(0.92 * 4.2) - 30 * 0.92, by2 = by1 + 150 * eio((0.92 - 0.45) / 0.55);
+  var br = prog(t, 3.3, 3.9);
+  s.svg.innerHTML = '<svg width="' + W + '" height="' + H + '"><line x1="0" x2="' + W + '" y1="460" y2="460" stroke="#26332B" stroke-width="2"/>' +
+    '<path d="' + m + '" fill="none" stroke="#8EA195" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="' + c + '" fill="none" stroke="#3DB37A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    (br > 0 ? '<line x1="' + bx + '" x2="' + bx + '" y1="' + by1 + '" y2="' + (by1 + (by2 - by1) * eo(br)) + '" stroke="#E7EEE9" stroke-width="3" stroke-dasharray="8 8"/>' : "") + "</svg>";
+  var gp = eo(prog(t, 3.6, 4.2));
+  s.gap.style.opacity = gp; s.gap.style.transform = "translateY(" + ((1 - gp) * 20) + "px)";
+  s.gap.textContent = "-" + (2.4 * gp).toFixed(1) + "% gap";
+  s.gap.style.left = "40px"; s.gap.style.top = "600px";
+  fadeAll(t, this.d);
+} });
+
+/* 3. scale: the real 77 tickers, every 15 seconds */
+SCENES.push({ d: 5.0, build: function () {
+  var s = {};
+  el("div", "abs kicker", "The scan", "left:140px;top:120px");
+  s.h = words(null, "Kestrel checks all {77} of them.", "abs h", "left:140px;top:180px;font-size:96px");
+  s.h2 = words(null, "Every 15 seconds.", "abs h", "left:140px;top:290px;font-size:96px;color:var(--wing)");
+  var rows = SCAN.rows.filter(function (r) { return r.gap != null; }).sort(function (a, b) { return a.symbol < b.symbol ? -1 : 1; });
+  s.chips = [];
+  var cols = 8, rowsN = 4, i0 = 0;
+  for (var r = 0; r < rowsN; r++) for (var c = 0; c < cols; c++) {
+    var row = rows[(i0++ * 2 + r) % rows.length];
+    var e = el("div", "chip" + (row.gap < 0 ? " neg" : ""), "<b>" + row.symbol + "</b><span>" + pct(row.gap) + "</span>", "left:" + (140 + c * 210) + "px;top:" + (470 + r * 92) + "px");
+    s.chips.push({ e: e, c: c, r: r });
+  }
+  s.ring = el("div", "abs", null, "right:140px;top:150px;width:220px;height:220px");
+  s.count = el("div", "abs h", "0", "right:140px;top:232px;width:220px;text-align:center;font-size:60px");
+  el("div", "abs label", "tokens priced", "right:100px;top:384px;width:300px;text-align:center");
+  vignette();
+  return s;
+}, draw: function (s, t) {
+  riseWords(s.h, t, 0.15, 0.1, 0.55); riseWords(s.h2, t, 0.9, 0.1, 0.55);
+  var sweep = -200 + 2100 * prog(t, 1.2, 3.8);
+  s.chips.forEach(function (ch) {
+    var x = 140 + ch.c * 210, p = eo(prog(t, 0.35 + ch.c * 0.05 + ch.r * 0.04, 0.85 + ch.c * 0.05 + ch.r * 0.04));
+    ch.e.style.opacity = p; ch.e.style.transform = "translateY(" + ((1 - p) * 30) + "px)";
+    var lit = Math.max(0, 1 - Math.abs(sweep - x - 98) / 220);
+    ch.e.style.borderColor = lit > 0.05 ? "rgba(61,179,122," + (0.25 + lit * 0.75) + ")" : "#26332B";
+    ch.e.style.boxShadow = lit > 0.05 ? "0 0 " + (lit * 40) + "px rgba(61,179,122," + (lit * 0.45) + ")" : "none";
+  });
+  var cp = eo(prog(t, 0.6, 3.6));
+  s.count.textContent = Math.round(77 * cp);
+  var ang = 360 * prog(t, 0.6, 4.6);
+  s.ring.innerHTML = '<svg width="220" height="220" viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" fill="none" stroke="#26332B" stroke-width="10"/>' +
+    '<circle cx="110" cy="110" r="96" fill="none" stroke="#3DB37A" stroke-width="10" stroke-linecap="round" stroke-dasharray="603" stroke-dashoffset="' + (603 * (1 - ang / 360)).toFixed(1) + '" transform="rotate(-90 110 110)"/></svg>';
+  fadeAll(t, this.d);
+} });
+
+/* 4. the real page, filmed */
+SCENES.push({ d: 6.5, build: function () {
+  var s = {};
+  s.glow = el("div", "glow", null, "width:1600px;height:1600px;left:160px;top:-300px;opacity:.5");
+  s.cap = words(null, "Every gap, {live,} on one page.", "abs h", "left:0;right:0;top:70px;text-align:center;font-size:72px");
+  s.f = el("div", "frame", '<div class="bar"><i></i><i></i><i></i><span class="url">kestrelfi.xyz</span></div><div class="shot"><img id="a" src="/shots/hero.jpg"><img id="b" src="/shots/gapmap.jpg" style="opacity:0"></div>', "left:210px;top:200px;width:1500px;height:880px");
+  s.note = el("div", "abs label", "Live data, 8 Dec 2026", "right:210px;top:150px");
+  return s;
+}, draw: function (s, t) {
+  riseWords(s.cap, t, 0.1, 0.09, 0.55);
+  var fp = eo(prog(t, 0.15, 1.0));
+  s.f.style.opacity = fp; s.f.style.transform = "translateY(" + ((1 - fp) * 120) + "px) scale(" + (0.94 + 0.06 * fp) + ")";
+  s.note.style.opacity = prog(t, 0.8, 1.3);
+  var a = s.f.querySelector("#a"), b = s.f.querySelector("#b");
+  var z = 1 + 0.08 * eio(prog(t, 0.5, 3.6));
+  a.style.transform = "translate(" + (-60 * eio(prog(t, 0.5, 3.6))) + "px," + (-20 * eio(prog(t, 0.5, 3.6))) + "px) scale(" + z + ")";
+  var x = prog(t, 3.4, 4.0);
+  b.style.opacity = x; a.style.opacity = 1 - x;
+  b.style.transform = "translate(" + (-80 * eio(prog(t, 3.4, 6.5))) + "px," + (-60 * eio(prog(t, 3.4, 6.5))) + "px) scale(" + (1.04 + 0.06 * eio(prog(t, 3.4, 6.5))) + ")";
+  fadeAll(t, this.d);
+} });
+
+/* 5. one token, opened */
+SCENES.push({ d: 5.0, build: function () {
+  var s = {};
+  s.cap = words(null, "Tap any token for its {48-hour} story.", "abs h", "left:140px;top:130px;width:620px;font-size:76px");
+  s.sub = el("div", "abs sub", "Reference price, on-chain price, pool depth and every recorded check.", "left:140px;top:470px;width:600px");
+  s.f = el("div", "frame", '<div class="bar"><i></i><i></i><i></i><span class="url">kestrelfi.xyz/?t=GLXY</span></div><div class="shot"><img src="/shots/sheet.jpg"></div>', "left:820px;top:120px;width:1500px;height:880px");
+  vignette();
+  return s;
+}, draw: function (s, t) {
+  riseWords(s.cap, t, 0.15, 0.09, 0.55);
+  var sp = eo(prog(t, 0.9, 1.5));
+  s.sub.style.opacity = sp; s.sub.style.transform = "translateY(" + ((1 - sp) * 24) + "px)";
+  var fp = eo(prog(t, 0.1, 1.0));
+  s.f.style.opacity = fp;
+  var img = s.f.querySelector("img"), zp = eio(prog(t, 0.6, 4.6));
+  img.style.transform = "translate(" + (-560 * zp) + "px," + (-170 * zp) + "px) scale(" + (1.0 + 0.32 * zp) + ")";
+  s.f.style.transform = "translateX(" + ((1 - fp) * 160) + "px)";
+  fadeAll(t, this.d);
+} });
+
+/* 6. the rule: past the 2% line, a discount */
+SCENES.push({ d: 5.0, build: function () {
+  var s = {};
+  el("div", "abs kicker", "The rule", "left:140px;top:150px");
+  s.h = words(null, "Slip {2%} below the market,", "abs h", "left:140px;top:210px;width:900px;font-size:92px");
+  s.h2 = words(null, "and Kestrel flags a discount.", "abs h", "left:140px;top:410px;width:900px;font-size:92px;color:var(--wing)");
+  s.box = el("div", "abs", null, "left:1120px;top:170px;width:660px;height:740px;border-radius:28px;background:var(--cloud);border:2px solid var(--haze)");
+  into(s.box, "div", "abs label", "Illustration", "right:34px;top:34px");
+  s.num = into(s.box, "div", "abs h", "", "left:44px;top:84px;font-size:110px");
+  s.track = into(s.box, "div", "abs", null, "left:44px;right:44px;top:300px;height:340px");
+  s.pill = into(s.box, "div", "abs pill", "Discount", "left:44px;top:650px;opacity:0");
+  s.bird = el("div", "abs", birdSVG(150, "#3DB37A"), "left:0;top:0");
+  vignette();
+  return s;
+}, draw: function (s, t) {
+  riseWords(s.h, t, 0.15, 0.09, 0.55); riseWords(s.h2, t, 0.8, 0.09, 0.55);
+  var bp = eo(prog(t, 0.2, 0.9));
+  s.box.style.opacity = bp; s.box.style.transform = "translateY(" + ((1 - bp) * 50) + "px)";
+  var g = -0.004 - 0.019 * eio(prog(t, 0.9, 3.0));
+  var dive = g <= -0.02;
+  s.num.textContent = pct(g);
+  s.num.style.color = dive ? "#3DB37A" : "#E7EEE9";
+  var W = 572, H = 340, zero = 40, scaleY = 260 / 0.03, y = zero + (-g) * scaleY, line = zero + 0.02 * scaleY;
+  s.track.innerHTML = '<svg width="' + W + '" height="' + H + '">' +
+    '<rect x="0" y="' + line + '" width="' + W + '" height="' + (H - line) + '" rx="12" fill="#173022"/>' +
+    '<line x1="0" x2="' + W + '" y1="' + zero + '" y2="' + zero + '" stroke="#8EA195" stroke-width="2"/>' +
+    '<line x1="0" x2="' + W + '" y1="' + line + '" y2="' + line + '" stroke="#3DB37A" stroke-width="3" stroke-dasharray="12 10"/>' +
+    '<text x="' + (W - 8) + '" y="' + (line - 12) + '" text-anchor="end" fill="#3DB37A" font-size="22" font-weight="700" font-family="S">-2% LINE</text>' +
+    '<text x="0" y="' + (zero - 12) + '" fill="#8EA195" font-size="22" font-weight="700" font-family="S">MARKET PRICE</text>' +
+    '<rect x="' + (W / 2 - 40) + '" y="' + zero + '" width="80" height="' + Math.max(0, y - zero) + '" rx="10" fill="' + (dive ? "#3DB37A" : "#8EA195") + '"/>' +
+    '<circle cx="' + (W / 2) + '" cy="' + y + '" r="20" fill="#131A16" stroke="' + (dive ? "#3DB37A" : "#8EA195") + '" stroke-width="6"/></svg>';
+  var pp = back(prog(t, 3.05, 3.55));
+  s.pill.style.opacity = prog(t, 3.05, 3.2); s.pill.style.transform = "scale(" + (0.6 + 0.4 * pp) + ")";
+  var dp = eio(prog(t, 2.6, 3.4));
+  var bx = 1120 + 44 + W / 2 + 70 + (1 - dp) * 260, by = 170 + 300 + y - 175 - (1 - dp) * 380;
+  s.bird.style.transform = "translate(" + bx + "px," + by + "px) rotate(" + ((1 - dp) * 30 + dp * 8) + "deg)";
+  s.bird.style.opacity = prog(t, 2.4, 2.8);
+  setWing(s.bird, dp < 1 ? -18 + 30 * dp : 14 * Math.sin(t * 12));
+  fadeAll(t, this.d);
+} });
+
+/* 7. proof */
+SCENES.push({ d: 4.5, build: function () {
+  var s = {};
+  s.h = words(null, "Nothing to trust. {Everything} to check.", "abs h", "left:0;right:0;top:150px;text-align:center;font-size:88px");
+  var T = [
+    ['<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>', "Open source", "MIT, every line on GitHub"],
+    ['<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>', "Public prices", "Robinhood API and Uniswap pools"],
+    ['<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>', "No wallet, no funds", "The site only reads prices"]
+  ];
+  s.tiles = T.map(function (x, i) {
+    return el("div", "tile", '<div class="ic"><svg viewBox="0 0 24 24">' + x[0] + "</svg></div><b>" + x[1] + "</b><span>" + x[2] + "</span>", "left:" + (195 + i * 520) + "px;top:430px");
+  });
+  s.sub = el("div", "abs sub", "The agent's public run trades on paper, and every run is logged.", "left:0;right:0;top:760px;text-align:center");
+  vignette();
+  return s;
+}, draw: function (s, t) {
+  riseWords(s.h, t, 0.1, 0.08, 0.5);
+  s.tiles.forEach(function (e, i) {
+    var p = back(prog(t, 0.6 + i * 0.18, 1.2 + i * 0.18));
+    e.style.opacity = prog(t, 0.6 + i * 0.18, 0.9 + i * 0.18);
+    e.style.transform = "translateY(" + ((1 - p) * 60) + "px)";
+  });
+  var sp = eo(prog(t, 1.6, 2.2));
+  s.sub.style.opacity = sp;
+  fadeAll(t, this.d);
+} });
+
+/* 8. end card */
+SCENES.push({ d: 4.5, build: function () {
+  var s = {};
+  s.glow = el("div", "glow", null, "width:1300px;height:1300px;left:310px;top:-110px");
+  s.bird = el("div", "abs", birdSVG(230, "#3DB37A"), "left:845px;top:250px");
+  s.url = el("div", "abs h", "kestrelfi.xyz", "left:0;right:0;top:420px;text-align:center;font-size:150px");
+  s.row = el("div", "abs", '<span class="tag">X @kestrellfi</span><span class="tag" style="margin-left:18px">github.com/kestrelagent-tech/Kestrel</span>', "left:0;right:0;top:640px;text-align:center");
+  s.line = el("div", "abs sub", "Watch the gap.", "left:0;right:0;top:760px;text-align:center;color:var(--moss);font-weight:700");
+  vignette();
+  return s;
+}, draw: function (s, t) {
+  var bp = eo(prog(t, 0.0, 0.9));
+  s.bird.style.transform = "translate(" + ((1 - bp) * -500) + "px," + ((1 - bp) * 120 + Math.sin(t * 2.2) * 8) + "px)";
+  s.bird.style.opacity = prog(t, 0, 0.3);
+  setWing(s.bird, 22 * Math.sin(t * 7));
+  var up = eo(prog(t, 0.4, 1.1));
+  s.url.style.opacity = up; s.url.style.transform = "scale(" + (0.92 + 0.08 * up) + ")";
+  var rp = eo(prog(t, 0.9, 1.5));
+  s.row.style.opacity = rp; s.row.style.transform = "translateY(" + ((1 - rp) * 20) + "px)";
+  s.line.style.opacity = eo(prog(t, 1.4, 2.0));
+  s.glow.style.opacity = 0.7 + 0.3 * Math.sin(t * 1.6);
+  var a = prog(t, 0, 0.35), b = 1 - prog(t, this.d - 0.8, this.d);
+  ST.style.opacity = Math.min(a, b);
+} });
+
+var cur = null, curIdx = -1;
+window.scene = function (i) { ST.innerHTML = ""; ST.style.opacity = 1; curIdx = i; cur = SCENES[i].build(); return SCENES[i].d; };
+window.frame = function (t) { SCENES[curIdx].draw(cur, t); };
+window.durations = function () { return SCENES.map(function (s) { return s.d; }); };
+window.ready = fetch("/scan.json").then(function (r) { return r.json(); }).then(function (j) { SCAN = j; return document.fonts.ready; });
+</script>
+</body>
+</html>
