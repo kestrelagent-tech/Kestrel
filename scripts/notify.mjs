@@ -1,6 +1,6 @@
 // Posts to X from the scheduled workflow, after the snapshot and the agent runs.
 //   node scripts/notify.mjs <scan.json> <notify.json>
-// Needs the secrets X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET; without them it does nothing.
+// Needs X_CLIENT_ID, X_CLIENT_SECRET and X_REFRESH_TOKEN (OAuth 2.0); without X secrets it does nothing.
 //
 // What it posts:
 //   1. Every new live trade (buy or sell) from LIVE_TRADES, with its transaction link. Always posted.
@@ -20,7 +20,6 @@ const MAX_DIVES = Number(env.X_MAX_DIVES_PER_DAY || 4);
 const DIVES_ON = env.X_DIVES !== "0";
 const DIVE_LINK = env.X_DIVE_LINK === "1";
 const tradesFile = env.LIVE_TRADES || "/tmp/live-trades.jsonl";
-const x = env.X_API_KEY && env.X_API_SECRET && env.X_ACCESS_TOKEN && env.X_ACCESS_SECRET;
 const now = Date.now();
 const today = new Date(now).toISOString().slice(0, 10);
 
@@ -30,10 +29,57 @@ state.sent = state.sent || {};
 if (state.day !== today) { state.day = today; state.divesToday = 0; }
 const save = () => fs.writeFileSync(stateFile, JSON.stringify(state, null, 2));
 
-// ---- X API v2, OAuth 1.0a user context (a JSON body is not part of the signature) ----
+// ---- X API v2 authentication ----
+// Apps created from December 2026 on must post with OAuth 2.0. Its access tokens last two hours, and
+// every refresh returns a new refresh token while the old one stops working. So the newest refresh
+// token is kept between runs in x-token.enc on the data branch, encrypted (AES-256-GCM) with a key
+// derived from X_CLIENT_SECRET, which only the workflow knows. X_REFRESH_TOKEN seeds it once; put a
+// new one there at any time and the next run starts from it.
+// Older apps can still use OAuth 1.0a with X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET.
+const TOKEN_FILE = env.X_TOKEN_FILE || "/tmp/x-token.enc";
+const oauth2 = env.X_CLIENT_ID && env.X_CLIENT_SECRET;
+const oauth1 = env.X_API_KEY && env.X_API_SECRET && env.X_ACCESS_TOKEN && env.X_ACCESS_SECRET;
+const sha = (s) => crypto.createHash("sha256").update(s).digest();
+const tokenKey = () => crypto.createHash("sha256").update("kestrel-x-token|" + env.X_CLIENT_SECRET).digest();
+function seal(obj) {
+  const iv = crypto.randomBytes(12), c = crypto.createCipheriv("aes-256-gcm", tokenKey(), iv);
+  const body = Buffer.concat([c.update(JSON.stringify(obj), "utf8"), c.final()]);
+  fs.writeFileSync(TOKEN_FILE, Buffer.concat([iv, c.getAuthTag(), body]).toString("base64"));
+}
+function unseal() {
+  try {
+    const buf = Buffer.from(fs.readFileSync(TOKEN_FILE, "utf8"), "base64");
+    const d = crypto.createDecipheriv("aes-256-gcm", tokenKey(), buf.subarray(0, 12));
+    d.setAuthTag(buf.subarray(12, 28));
+    return JSON.parse(Buffer.concat([d.update(buf.subarray(28)), d.final()]).toString("utf8"));
+  } catch (_) { return null; }
+}
+let bearer = null;
+async function accessToken() {
+  if (bearer) return bearer;
+  const kept = unseal();
+  const seed = env.X_REFRESH_TOKEN ? sha(env.X_REFRESH_TOKEN).toString("hex") : null;
+  // a new seed in the secret wins over the kept token; otherwise keep rotating the stored one
+  const refresh = kept && (!seed || kept.seed === seed) ? kept.refresh : env.X_REFRESH_TOKEN;
+  if (!refresh) throw new Error("no X refresh token: set the X_REFRESH_TOKEN secret");
+  const r = await fetch("https://api.x.com/2/oauth2/token", {
+    method: "POST",
+    headers: {
+      "content-type": "application/x-www-form-urlencoded",
+      authorization: "Basic " + Buffer.from(`${env.X_CLIENT_ID}:${env.X_CLIENT_SECRET}`).toString("base64"),
+    },
+    body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: refresh, client_id: env.X_CLIENT_ID }).toString(),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new Error(`X token refresh failed, HTTP ${r.status}: ${JSON.stringify(j).slice(0, 200)}`);
+  // save the rotated refresh token at once, so a later failure in this run cannot lose it
+  seal({ refresh: j.refresh_token || refresh, seed, at: new Date().toISOString() });
+  bearer = j.access_token;
+  return bearer;
+}
+
 const enc = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
-async function post(text) {
-  const url = "https://api.x.com/2/tweets";
+function oauth1Header(url) {
   const o = {
     oauth_consumer_key: env.X_API_KEY,
     oauth_nonce: crypto.randomBytes(16).toString("hex"),
@@ -44,9 +90,12 @@ async function post(text) {
   };
   const params = Object.keys(o).sort().map((k) => `${enc(k)}=${enc(o[k])}`).join("&");
   const base = ["POST", enc(url), enc(params)].join("&");
-  const key = `${enc(env.X_API_SECRET)}&${enc(env.X_ACCESS_SECRET)}`;
-  o.oauth_signature = crypto.createHmac("sha1", key).update(base).digest("base64");
-  const auth = "OAuth " + Object.keys(o).sort().map((k) => `${enc(k)}="${enc(o[k])}"`).join(", ");
+  o.oauth_signature = crypto.createHmac("sha1", `${enc(env.X_API_SECRET)}&${enc(env.X_ACCESS_SECRET)}`).update(base).digest("base64");
+  return "OAuth " + Object.keys(o).sort().map((k) => `${enc(k)}="${enc(o[k])}"`).join(", ");
+}
+async function post(text) {
+  const url = "https://api.x.com/2/tweets";
+  const auth = oauth2 ? "Bearer " + (await accessToken()) : oauth1Header(url);
   const r = await fetch(url, { method: "POST", headers: { authorization: auth, "content-type": "application/json" }, body: JSON.stringify({ text }) });
   if (!r.ok) throw new Error(`X HTTP ${r.status}: ${(await r.text()).slice(0, 200)}`);
 }
@@ -91,6 +140,7 @@ function diveText(r) {
     (DIVE_LINK ? `\n${SITE}/s/${encodeURIComponent(r.symbol)}` : "\nLive board on our site.");
 }
 
+const x = oauth2 || oauth1;
 if (!x) {
   console.log(`${newTrades.length} new live trade(s), ${dives.length} new discount(s); X secrets not set, nothing posted`);
   if (newTrades.length) state.lastTrade = newTrades[newTrades.length - 1].t;

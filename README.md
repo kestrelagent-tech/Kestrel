@@ -82,9 +82,17 @@ After each scheduled run, `scripts/notify.mjs` posts to X:
 - **new valid discounts** (every guard passed, market open): at most 4 a day and the same token at most once
   every 6 hours. These carry no link, because the X API bills a post with a link at a higher rate.
 
-It stays silent until these repository secrets are set (Settings > Secrets and variables > Actions):
-`X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_SECRET`, from an X developer app with read and
-write access, signed in as the account that should post. Optional variables: `X_DIVES=0` posts trades only,
+It stays silent until these repository secrets are set (Settings > Secrets and variables > Actions),
+from an X developer app owned by the account that should post:
+
+- `X_CLIENT_ID` and `X_CLIENT_SECRET`: the app's OAuth 2.0 client credentials.
+- `X_REFRESH_TOKEN`: from "Generate OAuth 2.0 Access Token" in the console, with the scopes `tweet.read`,
+  `users.read`, `tweet.write` and `offline.access` (include refresh token).
+
+X rotates the refresh token on every use, so the newest one is kept between runs in `x-token.enc` on the
+`data` branch, encrypted with a key derived from `X_CLIENT_SECRET`. To start over, put a fresh refresh
+token in `X_REFRESH_TOKEN`. Apps created before December 2026 can use OAuth 1.0a instead, with
+`X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN` and `X_ACCESS_SECRET`. Optional variables: `X_DIVES=0` posts trades only,
 `X_MAX_DIVES_PER_DAY` changes the daily cap.
 
 ## Agent stats
