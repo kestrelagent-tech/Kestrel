@@ -48,9 +48,9 @@ Every number on the dashboard can be checked without trusting this site:
   `data` branch. Every run is listed under the repo's Actions tab.
 - **Deployed code:** the footer of the site links the exact commit that is live.
 
-The dashboard only reads public prices and never asks visitors for a wallet. The agent trades the dives
-for real from one small public wallet, [`0x6d5f670b6d124718674432d04c6a53c97792b599`](https://robinhoodchain.blockscout.com/address/0x6d5f670b6d124718674432d04c6a53c97792b599),
-alongside a paper run of the same code.
+The dashboard only reads public prices and never asks visitors for a wallet. Since 8 Dec 2026 the agent
+also runs from one small funded public wallet, which buys only when a discount passes every guard: [`0x6d5f670b6d124718674432d04c6a53c97792b599`](https://robinhoodchain.blockscout.com/address/0x6d5f670b6d124718674432d04c6a53c97792b599),
+(it had made no swap yet when switched on), alongside a paper run of the same code.
 
 ## Live run (real money)
 

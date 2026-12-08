@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kestrel - stock token gap hunter on Robinhood Chain</title>
-<meta name="description" content="Kestrel watches every Robinhood Stock Token on Robinhood Chain and flags when the on-chain price slips below the real market price. Its open-source agent trades the dives from a small public wallet, every swap on chain.">
+<meta name="description" content="Kestrel watches every Robinhood Stock Token on Robinhood Chain and flags when the on-chain price slips below the real market price. Its open-source agent runs on paper and from a small funded public wallet that buys only on a valid discount.">
 <meta name="theme-color" content="#F4EFE3" id="themeColor">
 <script>
   (function () {
@@ -23,7 +23,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kestrel">
 <meta property="og:title" content="Kestrel - stock token gap hunter on Robinhood Chain">
-<meta property="og:description" content="Live gaps between every Robinhood Stock Token's on-chain price and its real market price, plus an open-source agent that trades them from a public wallet, every swap verifiable on chain.">
+<meta property="og:description" content="Live gaps between every Robinhood Stock Token's on-chain price and its real market price, plus an open-source agent that runs on paper and from a small public wallet.">
 <meta property="og:url" content="https://www.kestrelfi.xyz/">
 <meta property="og:image" content="https://www.kestrelfi.xyz/brand/og.png">
 <meta property="og:image:width" content="1200">
@@ -1199,7 +1199,7 @@
     <div class="hero-grid">
       <div class="hero-copy">
         <h1>Watching <span class="num" id="hWatch">--</span> stock tokens. <span class="n num" id="hDive">--</span> below market now.</h1>
-        <p>Every 15 seconds Kestrel checks each Robinhood Stock Token's on-chain price against its real market price, and flags the ones trading at a discount. An open-source agent trades those dives from a small public wallet, so every buy and sell is a transaction anyone can open. <a href="#live" style="color:var(--moss);font-weight:700">See the live wallet</a></p>
+        <p>Every 15 seconds Kestrel checks each Robinhood Stock Token's on-chain price against its real market price, and flags the ones trading at a discount. The open-source agent runs on paper, and since 8 Dec 2026 also from a small funded public wallet that buys only on a valid discount. <span id="heroSwaps">On-chain swaps so far: checking.</span> <a href="#live" style="color:var(--moss);font-weight:700">See the wallet</a></p>
         <div class="hstats" aria-live="polite">
           <div><small>Above market</small><b class="num" id="sAbove">--</b></div>
           <div><small>Widest gap</small><b class="num" id="sWide">--</b></div>
@@ -1301,7 +1301,7 @@
   <section class="reveal live-run" id="live" aria-labelledby="liveTitle" hidden>
     <p class="kicker">Real money, on chain</p>
     <h2 id="liveTitle">The agent, trading for real</h2>
-    <p class="lede">A separate wallet runs the same code with <code>LIVE=1</code>. Every buy and sell below is an on-chain transaction you can open. Exits are checked each time the GitHub Action runs, often 30 to 60 minutes apart, so a stop can fill past -4%.</p>
+    <p class="lede">A separate wallet runs the same code with <code>LIVE=1</code>, switched on 8 Dec 2026. <b id="lSwaps">Checking its swaps.</b> Every buy and sell below is an on-chain transaction you can open. Exits are checked each time the GitHub Action runs, often 30 to 60 minutes apart, so a stop can fill past -4%.</p>
     <div class="lw">
       <div class="lw-addr"><small>Wallet</small><a id="lAddr" class="num" href="#" target="_blank" rel="noopener">-</a><button type="button" id="lCopy">Copy</button></div>
       <div class="lw-stats">
@@ -1365,7 +1365,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     <div class="vgrid">
       <a class="vcard" href="https://api.robinhood.com/rhj/assets" target="_blank" rel="noopener"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span><small>Reference price</small><b>Robinhood public API</b><span>Bid and ask from <code>api.robinhood.com/rhj/prices</code>, times each token's <code>currentMultiplier</code>.</span></a>
       <a class="vcard" href="https://robinhoodchain.blockscout.com/address/0x1f7d7550b1b028f7571e69a784071f0205fd2efa" target="_blank" rel="noopener"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l3-3 3 3M12 4v9M6 13l-3 3 3 3M3 16h7M18 13l3 3-3 3M21 16h-7"/></svg></span><small>On-chain price</small><b>Uniswap v3 factory</b><span>Pools of each token against USDG (<code>0x5fc5…d168</code>) on Robinhood Chain (4663). Factory <code>0x1f7d…2efa</code>.</span></a>
-      <a class="vcard" href="https://robinhoodchain.blockscout.com/address/0x6d5f670b6d124718674432d04c6a53c97792b599" target="_blank" rel="noopener"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="12" rx="3"/><path d="M15.5 12.5h2M3.5 9.5h17"/></svg></span><small>Live wallet</small><b>Real swaps, on chain</b><span>The agent's own wallet, <code>0x6d5f…b599</code>. Every buy and sell is a transaction you can open.</span></a>
+      <a class="vcard" href="https://robinhoodchain.blockscout.com/address/0x6d5f670b6d124718674432d04c6a53c97792b599" target="_blank" rel="noopener"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="12" rx="3"/><path d="M15.5 12.5h2M3.5 9.5h17"/></svg></span><small>Live wallet</small><b>Funded, on chain</b><span>The agent's own wallet, <code>0x6d5f…b599</code>. <span id="vSwaps">Its swaps are listed on the explorer.</span></span></a>
       <a class="vcard" href="/api/scan" target="_blank" rel="noopener"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 8-8M4 12a8 8 0 0 0 8 8M20 12a8 8 0 0 0-8-8M20 12a8 8 0 0 1-8 8"/><circle cx="12" cy="12" r="2.5"/></svg></span><small>Live feed</small><b>/api/scan</b><span>The exact JSON this page draws, with the commit it was built from.</span></a>
       <a class="vcard" href="https://github.com/kestrelagent-tech/Kestrel/actions/workflows/history.yml" target="_blank" rel="noopener"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3.2"/><path d="M12 4.5V8M9.3 13h.01M14.7 13h.01M9.8 16.2h4.4"/></svg></span><small>Agent runs</small><b>Every run, logged</b><span>Each GitHub Actions run, paper and live, with its full output.</span></a>
       <a class="vcard" href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6"/></svg></span><small>Raw data</small><b>data branch</b><span><code>history.json</code>, paper <code>dives.jsonl</code> and live <code>live-trades.jsonl</code>, committed by those runs.</span></a>
@@ -1397,7 +1397,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     <div class="foot-top">
       <div class="foot-brand">
         <a class="foot-mark" href="/" aria-label="Kestrel home"><svg aria-hidden="true"><use xlink:href="#bird" href="#bird"/></svg>Kestrel</a>
-        <p>Price-gap hunter for Robinhood Stock Tokens. Reads public prices, and trades the dives from one small public wallet.</p>
+        <p>Price-gap hunter for Robinhood Stock Tokens. Reads public prices. Its agent runs on paper and from one small public wallet.</p>
         <div class="foot-status"><span class="fdot" aria-hidden="true"></span><span id="footSession">Connecting</span><span class="sep">&middot;</span><a id="build" href="https://github.com/kestrelagent-tech/Kestrel/commits/main" target="_blank" rel="noopener">Build</a></div>
         <div class="foot-social">
           <a class="icon-btn" href="https://x.com/kestrellfi" target="_blank" rel="noopener me" aria-label="Kestrel on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 3h3.1l-6.8 7.8L22 21h-6.3l-4.9-6.4L5.2 21H2.1l7.3-8.3L1.8 3h6.4l4.4 5.9L17.7 3zm-1.1 16.2h1.7L7.3 4.7H5.5l11.1 14.5z"/></svg></a>
@@ -2558,13 +2558,21 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
       });
       var x = new XMLHttpRequest();
       x.open("GET", base + "live-trades.jsonl" + bust);
+      function swapCount(n) {
+        var t = n === 0 ? "No on-chain swap yet: it waits for a discount that passes every guard." : n + " on-chain swap" + (n === 1 ? "" : "s") + " so far, each linked below.";
+        $("lSwaps").textContent = t;
+        $("heroSwaps").textContent = n === 0 ? "On-chain swaps so far: none yet." : "On-chain swaps so far: " + n + ".";
+        $("vSwaps").textContent = n === 0 ? "No swap yet; any it makes shows up on the explorer." : n + " swap" + (n === 1 ? "" : "s") + " so far, all on the explorer.";
+      }
+      x.onerror = function () { };
       x.onload = function () {
-        if (x.status !== 200) return;
-        var ev = [];
-        String(x.responseText || "").split("\n").filter(Boolean).slice(-20).reverse().forEach(function (l) { try { ev.push(JSON.parse(l)); } catch (e) {} });
+        var all = [], ev = [];
+        if (x.status === 200) String(x.responseText || "").split("\n").filter(Boolean).forEach(function (l) { try { all.push(JSON.parse(l)); } catch (e) {} });
+        swapCount(all.filter(function (e) { return (e.type === "dive" || e.type === "climb") && e.tx; }).length);
+        ev = all.slice(-20).reverse();
         if (!ev.length) return;
         $("lLog").innerHTML = ev.map(function (e) {
-          var kind = e.type === "dive" ? "Buy" : e.type === "climb" ? "Sell" : "Error";
+          var kind = e.type === "dive" ? "Buy" : e.type === "climb" ? "Sell" : e.type === "halt" ? "Paused" : "Error";
           var tx = e.tx ? '<a class="tx" href="https://robinhoodchain.blockscout.com/tx/' + esc(e.tx) + '" target="_blank" rel="noopener">tx ' + esc(String(e.tx).slice(0, 10)) + "</a>" : "";
           return '<li><time class="num" datetime="' + esc(e.t) + '">' + when(e.t) + "</time><span><b>" + kind + " " + esc(e.symbol || "") + '</b> <span class="muted">' + esc(e.note || "") + "</span>" + tx + "</span><span></span></li>";
         }).join("");
