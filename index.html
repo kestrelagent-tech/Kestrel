@@ -2016,6 +2016,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
       '<div class="f-meter"><div class="f-track"><i style="width:' + depth.toFixed(1) + '%"></i><span class="f-line" style="left:' + linePos.toFixed(1) + '%"><em>-2% line</em></span></div>' +
         '<p class="num">' + (diving ? Math.abs(need).toFixed(2) + "% past the 2% line" : need.toFixed(2) + "% more to reach the 2% line") + "</p></div>" +
       '<div class="f-acts">' +
+        '<a class="btn ghost sm" href="/t/' + encodeURIComponent(p.symbol) + '">Full page</a>' +
         (p.pool ? '<a class="btn ghost sm" href="https://robinhoodchain.blockscout.com/address/' + p.pool + '" target="_blank" rel="noopener">View pool</a>' : "") +
         (diving ? '<a class="btn main sm" href="' + shareLink(p.symbol, p.gap) + '" target="_blank" rel="noopener">Share on X</a>' : "") + "</div>";
   }
@@ -2183,6 +2184,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
       '<div class="sh-sec"><div class="sh-h"><b>Last 48 hours</b><span class="num">' + (pts.length ? "low " + pct(lo) + ", high " + pct(hi) + ", " + dives + " checks at 2%+ below" : "") + "</span></div>" + bigSpark(p.symbol) + "</div>" +
       '<div class="sh-acts">' +
         (p.gap != null ? '<a class="btn main sm" href="' + shareLink(p.symbol, p.gap) + '" target="_blank" rel="noopener">Share on X</a>' : "") +
+        '<a class="btn ghost sm" href="/t/' + encodeURIComponent(p.symbol) + '">Full page</a>' +
         (p.pool ? '<a class="btn ghost sm" href="https://robinhoodchain.blockscout.com/address/' + p.pool + '" target="_blank" rel="noopener">View pool</a>' : "") +
         (p.token ? '<a class="btn ghost sm" href="https://robinhoodchain.blockscout.com/token/' + p.token + '" target="_blank" rel="noopener">Token contract</a>' : "") +
         '<button class="btn ghost sm" type="button" id="shCopy">Copy link</button></div>';

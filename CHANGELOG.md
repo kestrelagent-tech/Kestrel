@@ -2,6 +2,16 @@
 
 What shipped, by date (UTC). Every entry links to code in this repository or to something on chain.
 
+## 2026-12-09
+
+- **A page for every stock token** at `/t/<TICKER>`, e.g. [kestrelfi.xyz/t/NVDA](https://www.kestrelfi.xyz/t/NVDA): current gap,
+  signal and what it means, 48-hour chart, long-run stats and the agent's trades for that token ([`api/t.js`](api/t.js)).
+  Listed in a new [sitemap](https://www.kestrelfi.xyz/sitemap.xml).
+- **Docs** at [kestrelfi.xyz/docs](https://www.kestrelfi.xyz/docs): every rule with the numbers from the code, $KESTREL facts, risks, FAQ.
+- **Faster agent:** Vercel Cron starts the agent's GitHub workflow every 5 minutes ([`api/cron-agent.js`](api/cron-agent.js));
+  the key stays in GitHub.
+- The latest snapshot is now published to the data branch as `scan.json`.
+
 ## 2026-12-08
 
 ### Later the same day
