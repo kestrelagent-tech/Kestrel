@@ -124,7 +124,7 @@ SCENES.push({ d: 4.0, build: function () {
   var s = {};
   s.glow = el("div", "glow", null, "width:1500px;height:1500px;left:210px;top:-300px");
   s.ring = el("div", "abs", null, "left:810px;top:90px;width:300px;height:300px;border-radius:50%;border:4px dashed #3DB37A");
-  s.logo = el("div", "abs", '<img src="/logo.png" style="width:240px;height:240px;border-radius:60px;display:block">', "left:840px;top:120px");
+  s.logo = el("div", "abs", '<svg viewBox="-80 -80 160 160" width="240" height="240" style="display:block;overflow:visible"><defs><radialGradient id="bg240" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#1E3A2A"/><stop offset="1" stop-color="#0F1A14"/></radialGradient></defs><circle r="76" fill="url(#bg240)" stroke="#3DB37A" stroke-width="3"/><g transform="translate(0 -6) scale(.95)" fill="#3DB37A"><path d="' + LOGO + '"/></g></svg>', "left:840px;top:120px");
   s.name = el("div", "abs h", "$KESTREL", "left:0;right:0;top:430px;text-align:center;font-size:220px");
   s.live = el("div", "abs", '<span class="pill" style="font-size:64px;padding:18px 48px;letter-spacing:.04em"><span id="dot" style="width:26px;height:26px;border-radius:50%;background:#06110B;margin-right:22px;display:inline-block"></span>IS LIVE</span>', "left:0;right:0;top:700px;text-align:center");
   vignette(); return s;
@@ -194,7 +194,7 @@ SCENES.push({ d: 4.5, build: function () {
 SCENES.push({ d: 4.5, build: function () {
   var s = {};
   s.glow = el("div", "glow", null, "width:1300px;height:1300px;left:310px;top:-150px");
-  s.logo = el("div", "abs", '<img src="/logo.png" style="width:170px;height:170px;border-radius:44px;display:block">', "left:875px;top:140px");
+  s.logo = el("div", "abs", '<svg viewBox="-80 -80 160 160" width="170" height="170" style="display:block;overflow:visible"><defs><radialGradient id="bg170" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#1E3A2A"/><stop offset="1" stop-color="#0F1A14"/></radialGradient></defs><circle r="76" fill="url(#bg170)" stroke="#3DB37A" stroke-width="3"/><g transform="translate(0 -6) scale(.95)" fill="#3DB37A"><path d="' + LOGO + '"/></g></svg>', "left:875px;top:140px");
   s.name = el("div", "abs h", "$KESTREL", "left:0;right:0;top:350px;text-align:center;font-size:150px");
   s.when = el("div", "abs h", "Live now on Pons", "left:0;right:0;top:540px;text-align:center;font-size:72px;color:var(--moss)");
   s.row = el("div", "abs", '<span class="tag">kestrelfi.xyz</span><span class="tag" style="margin-left:18px">X @kestrellfi</span>', "left:0;right:0;top:680px;text-align:center");
