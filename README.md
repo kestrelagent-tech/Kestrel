@@ -61,7 +61,15 @@ until these are set:
    It is only read inside the Actions run and never written to the repo or the logs.
 3. Put the wallet's public address in `live.json`. The site then shows the wallet, its balances, and every
    buy and sell with a link to the transaction.
-4. Optional repository variables: `LIVE_SIZE_USDG` (default 10 USDG per entry) and `LIVE_MAX_POSITIONS` (default 2).
+4. Set the repository variable `LIVE_ENABLED` to `true` (Settings > Secrets and variables > Actions > Variables).
+   This is the on/off switch: set it to anything else and the live run stops at the next run.
+5. Optional repository variables: `LIVE_SIZE_USDG` (default 10 USDG per entry), `LIVE_MAX_POSITIONS` (default 2)
+   and `LIVE_MAX_LOSS_USDG` (default 10: once realized losses reach it, the agent opens nothing new).
+
+Before every buy the agent asks the pool what the trade would really get, after the pool fee and price impact,
+and skips it unless that fill is still at least 1% under the reference. Swaps are simulated before they are
+sent, approvals cover only the amount being swapped, and a "gap closed" exit is ignored while the reference
+quote is too wide to trust.
 
 Exits are checked each time the Action runs. GitHub starts scheduled runs late, so a stop can fill past -4%.
 

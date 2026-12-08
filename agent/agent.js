@@ -26,6 +26,8 @@ const CFG = {
   sizeUsdg: num("SIZE_USDG", 25),      // USDG per dive
   maxPos: num("MAX_POSITIONS", 3),
   slippage: num("SLIPPAGE", 0.01),
+  minFillGap: num("MIN_FILL_GAP", -0.01), // after fee and price impact the fill must still be 1% under reference
+  maxLossUsdg: num("MAX_LOSS_USDG", 10),  // once realized losses reach this, open nothing new
   only: (process.env.ONLY || "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean),
 };
 
@@ -92,7 +94,8 @@ async function tick() {
     const ageH = (now - pos.openedAt) / 3.6e6;
     const fromEntry = (row.dex - pos.entry) / pos.entry;
     let why = null;
-    if (row.gap != null && row.gap >= CFG.exitGap && snap.session.open) why = "gap closed";
+    const quoteOk = row.spread == null || row.spread <= snap.config.maxSpread;
+    if (row.gap != null && row.gap >= CFG.exitGap && snap.session.open && quoteOk) why = "gap closed";
     else if (fromEntry <= CFG.stop) why = "stop hit";
     else if (ageH >= CFG.timeoutH) why = "time out";
     if (!why) continue;
@@ -111,12 +114,23 @@ async function tick() {
 
   // 2) look for new dives
   if (!snap.session.open) return;
+  if (state.realizedUsdg <= -CFG.maxLossUsdg) {
+    if (!state.halted) { state.halted = new Date().toISOString(); save(); log({ type: "halt", note: `realized loss ${state.realizedUsdg.toFixed(2)} USDG reached the ${CFG.maxLossUsdg} USDG limit: no new entries` }); }
+    return;
+  }
   const candidates = snap.rows
     .filter((r) => r.signal === "discount" && !state.positions[r.symbol])
     .filter((r) => !CFG.only.length || CFG.only.includes(r.symbol.toUpperCase()))
     .sort((a, b) => a.gap - b.gap);
   for (const row of candidates) {
     if (Object.keys(state.positions).length >= CFG.maxPos) break;
+    // check the price the trade would really get, not just the pool's mid price
+    try {
+      const feeRate = (row.fee || 3000) / 1e6;
+      const fill = CFG.live ? CFG.sizeUsdg / (await live.quoteBuy(row.token, row.fee, CFG.sizeUsdg)).qty : row.dex * (1 + feeRate);
+      const fillGap = (fill - row.ref) / row.ref;
+      if (fillGap > CFG.minFillGap) { console.log(`skip ${row.symbol}: fill would be ${(fillGap * 100).toFixed(2)}% from reference`); continue; }
+    } catch (e) { console.log(`skip ${row.symbol}: quote failed: ${e.message}`); continue; }
     try {
       const r = await dive(row);
       state.positions[row.symbol] = {

@@ -1,6 +1,6 @@
 // Live trading for Kestrel: swaps USDG <-> stock tokens on Uniswap v3 (SwapRouter02) on Robinhood Chain.
 // Only loaded when LIVE=1. Requires `npm install` (viem).
-import { createPublicClient, createWalletClient, http, parseUnits, formatUnits, defineChain, maxUint256 } from "viem";
+import { createPublicClient, createWalletClient, http, parseUnits, formatUnits, defineChain } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { CHAIN, ADDR } from "./lib/core.js";
 
@@ -50,26 +50,35 @@ export async function init() {
   const usdgBal = await pub.readContract({ address: ADDR.USDG, abi: erc20, functionName: "balanceOf", args: [account.address] });
   console.log(`USDG balance: ${formatUnits(usdgBal, usdgDec)}`);
 
+  // approve only what this swap spends, never an unlimited allowance
   async function ensureAllowance(token, amount) {
     const cur = await pub.readContract({ address: token, abi: erc20, functionName: "allowance", args: [account.address, ADDR.SWAP_ROUTER02] });
     if (cur >= amount) return;
-    const hash = await wallet.writeContract({ address: token, abi: erc20, functionName: "approve", args: [ADDR.SWAP_ROUTER02, maxUint256] });
-    await pub.waitForTransactionReceipt({ hash });
+    const hash = await wallet.writeContract({ address: token, abi: erc20, functionName: "approve", args: [ADDR.SWAP_ROUTER02, amount] });
+    const r = await pub.waitForTransactionReceipt({ hash });
+    if (r.status !== "success") throw new Error(`approve reverted ${hash}`);
   }
 
-  async function swap(tokenIn, tokenOut, fee, amountIn, slippage) {
-    await ensureAllowance(tokenIn, amountIn);
+  async function quote(tokenIn, tokenOut, fee, amountIn) {
     const { result } = await pub.simulateContract({
       address: ADDR.QUOTER_V2, abi: quoterV2, functionName: "quoteExactInputSingle",
       args: [{ tokenIn, tokenOut, amountIn, fee, sqrtPriceLimitX96: 0n }], account: account.address,
     });
-    const quoted = result[0];
+    return result[0];
+  }
+
+  async function swap(tokenIn, tokenOut, fee, amountIn, slippage) {
+    await ensureAllowance(tokenIn, amountIn);
+    const quoted = await quote(tokenIn, tokenOut, fee, amountIn);
     const minOut = (quoted * BigInt(Math.floor((1 - slippage) * 10000))) / 10000n;
     const before = await pub.readContract({ address: tokenOut, abi: erc20, functionName: "balanceOf", args: [account.address] });
-    const hash = await wallet.writeContract({
+    // simulate first: a swap that would revert is never sent, so it costs no gas
+    const { request } = await pub.simulateContract({
       address: ADDR.SWAP_ROUTER02, abi: router02, functionName: "exactInputSingle",
       args: [{ tokenIn, tokenOut, fee, recipient: account.address, amountIn, amountOutMinimum: minOut, sqrtPriceLimitX96: 0n }],
+      account,
     });
+    const hash = await wallet.writeContract(request);
     const rcpt = await pub.waitForTransactionReceipt({ hash });
     if (rcpt.status !== "success") throw new Error(`swap reverted ${hash}`);
     const after = await pub.readContract({ address: tokenOut, abi: erc20, functionName: "balanceOf", args: [account.address] });
@@ -78,6 +87,12 @@ export async function init() {
 
   return {
     address: account.address,
+    // what sizeUsdg would buy right now, after pool fee and price impact
+    async quoteBuy(token, fee, sizeUsdg) {
+      const tokDec = await pub.readContract({ address: token, abi: erc20, functionName: "decimals" });
+      const out = await quote(ADDR.USDG, token, fee, parseUnits(String(sizeUsdg), usdgDec));
+      return { qty: Number(formatUnits(out, tokDec)) };
+    },
     async buy(token, fee, sizeUsdg, slippage) {
       const tokDec = await pub.readContract({ address: token, abi: erc20, functionName: "decimals" });
       const r = await swap(ADDR.USDG, token, fee, parseUnits(String(sizeUsdg), usdgDec), slippage);

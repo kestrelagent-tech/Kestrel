@@ -58,8 +58,8 @@ jobs:
           RPC_GAP_MS: "350"
         run: node agent/agent.js
 
-      - name: Run the agent live (only when the LIVE_PRIVATE_KEY secret is set)
-        if: env.HAS_LIVE == 'true'
+      - name: Run the agent live (needs the LIVE_PRIVATE_KEY secret and LIVE_ENABLED=true)
+        if: env.HAS_LIVE == 'true' && vars.LIVE_ENABLED == 'true'
         continue-on-error: true
         working-directory: agent
         env:
@@ -71,6 +71,7 @@ jobs:
           POOL_HINTS: /tmp/pools.json
           SIZE_USDG: ${{ vars.LIVE_SIZE_USDG || '10' }}
           MAX_POSITIONS: ${{ vars.LIVE_MAX_POSITIONS || '2' }}
+          MAX_LOSS_USDG: ${{ vars.LIVE_MAX_LOSS_USDG || '10' }}
           RPC_CHUNK: "25"
           RPC_GAP_MS: "350"
         run: |
