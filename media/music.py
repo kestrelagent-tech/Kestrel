@@ -10,8 +10,16 @@ import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
 
-SR = 44100; DUR = 39.5; BEAT = 0.5; N = int(SR * DUR)
-CUTS = [4.0, 9.0, 14.0, 20.5, 25.5, 30.5, 35.0]
+import os
+SR = 44100; BEAT = 0.5
+# Length and scene cuts can be set per video, e.g.
+#   KESTREL_DUR=49.5 KESTREL_CUTS=4,11,18,24.5,32,39,45 python3 media/music.py dark
+# The first cut is the drop, the second to last starts the breakdown, the last is the final hit.
+DUR = float(os.environ.get("KESTREL_DUR", 39.5))
+CUTS = [float(c) for c in os.environ.get("KESTREL_CUTS", "4,9,14,20.5,25.5,30.5,35").split(",")]
+N = int(SR * DUR)
+DROP, BREAK, FINAL = CUTS[0], CUTS[-2], CUTS[-1]
+OUTDIR = os.environ.get("KESTREL_OUT", "/tmp/vid")
 
 def t_arr(d): return np.arange(int(SR * d)) / SR
 def midi(m): return 440.0 * 2 ** ((m - 69) / 12)
@@ -185,23 +193,23 @@ def dark(path):
     step = BEAT / 4; i = 0
     while i * step < DUR:
         at = i * step
-        if 4.0 <= at < 30.5 or 35.0 <= at < 36.5:
+        if DROP <= at < BREAK or FINAL <= at < FINAL + 1.5:
             b = int(at // 2.0) % 4; f = midi(ROOT[b] + (12 if i % 8 in (3, 7) else 0))
             t = t_arr(step * 0.9)
-            cut = 300 + 1500 * min(1, (at - 4) / 26) if at < 31 else 900
+            cut = 300 + 1500 * min(1, (at - DROP) / (BREAK - DROP - 0.5)) if at < BREAK + 0.5 else 900
             s = lp(saw(f, t) + 0.6 * sq(f * 0.5, t), cut) * np.exp(-t * 9) * 0.26
             place(bass, s, at)
         i += 1
     # gated chord stabs (sidechain-like pumping)
     stab = m.bus()
-    for k in range(20):
+    for k in range(int(DUR / 2) + 1):
         at = k * 2.0; t = t_arr(2.0)
         gate = (np.sin(np.pi * ((t / 0.25) % 1)) ** 0.6)
         for note in CH[k % 4]:
             for det in (-8, 8):
                 place(stab, lp(saw(midi(note + 12) * 2 ** (det / 1200), t), 2200) * gate * 0.025, at)
     stab = reverb(stab, 1.5, 0.3, rng)
-    lvl = np.interp(np.arange(N) / SR, [0, 3.9, 4, 30.5, 31, 35, 39.5], [0.5, 0.5, 1, 1, 0.35, 1, 0.6])
+    lvl = np.interp(np.arange(N) / SR, [0, DROP - 0.1, DROP, BREAK, BREAK + 0.5, FINAL, DUR], [0.5, 0.5, 1, 1, 0.35, 1, 0.6])
     m.L += stab * lvl; m.R += np.roll(stab, int(0.008 * SR)) * lvl
     # drums: tight kick, rimshot-clap, toms fill before cuts, 16th hats
     def kick():
@@ -219,23 +227,24 @@ def dark(path):
     b = 0
     while b * BEAT < DUR:
         at = b * BEAT
-        if 4.0 <= at < 30.5 or 35.0 <= at < 36.0:
+        if DROP <= at < BREAK or FINAL <= at < FINAL + 1.0:
             m.add(kick(), at, 0, 0.85)
             if b % 2 == 1: m.add(clap(), at, 0.08, 1.0)
             for h in range(4): m.add(hat(0.08 if h == 2 else 0.035), at + h * BEAT / 4, -0.35 if h % 2 else 0.35, 1.0)
         b += 1
-    for c in (9.0, 14.0, 20.5, 25.5, 30.5):
+    for c in CUTS[1:-1]:
         for j, f0 in enumerate((180, 140, 110, 85)):
             m.add(tom(f0), c - 0.5 + j * 0.125, -0.4 + j * 0.27, 0.8)
     # drone and risers
     t = t_arr(DUR); drone = lp(saw(midi(26), t) + saw(midi(26) * 1.004, t), 180) * 0.06
     m.L += drone; m.R += drone
     m.L += bass; m.R += bass
-    m.add(whoosh(rng, 3.8), 0.2, 0, 1.0); m.add(whoosh(rng, 4.3), 30.7, 0, 1.0)
-    for c in (4.0, 35.0): m.add(impact(rng, 3.0, 28), c, 0, 1.0)
+    m.add(whoosh(rng, DROP - 0.2), 0.2, 0, 1.0); m.add(whoosh(rng, FINAL - BREAK - 0.2), BREAK + 0.2, 0, 1.0)
+    for c in (DROP, FINAL): m.add(impact(rng, 3.0, 28), c, 0, 1.0)
     master(m, path, drive=1.5)
 
 if __name__ == "__main__":
     for name in sys.argv[1:]:
-        {"cinematic": cinematic, "lofi": lofi, "dark": dark}[name](f"/tmp/vid/music_{name}.wav")
+        os.makedirs(OUTDIR, exist_ok=True)
+        {"cinematic": cinematic, "lofi": lofi, "dark": dark}[name](f"{OUTDIR}/music_{name}.wav")
         print("wrote", name, flush=True)

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:"S";font-weight:400;src:url(/fonts/schibsted-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"S";font-weight:500;src:url(/fonts/schibsted-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"S";font-weight:700;src:url(/fonts/schibsted-grotesk-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"S";font-weight:900;src:url(/fonts/schibsted-grotesk-latin-900-normal.woff2) format("woff2")}
+:root{--sky:#0A0F0C;--cloud:#131A16;--haze:#26332B;--wing:#8EA195;--ink:#E7EEE9;--moss:#3DB37A;--soft:#173022}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--sky);color:var(--ink);font-family:"S",sans-serif;-webkit-font-smoothing:antialiased}
+#stage{position:absolute;inset:0;overflow:hidden}
+.abs{position:absolute}
+.kicker{font-size:26px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--moss);display:flex;align-items:center}
+.kicker:before{content:"";width:44px;height:4px;border-radius:4px;background:var(--moss);margin-right:18px}
+.h{font-weight:900;letter-spacing:-.035em;line-height:.98}
+.sub{font-size:34px;line-height:1.35;color:var(--wing);font-weight:500}
+.tag{font-size:20px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--wing);border:2px solid var(--haze);border-radius:999px;padding:8px 18px}
+.word{display:inline-block;will-change:transform,opacity}
+.glow{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(61,179,122,.28),rgba(61,179,122,0) 65%)}
+.grain{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+.chip{position:absolute;width:196px;height:74px;border-radius:16px;background:var(--cloud);border:2px solid var(--haze);display:flex;flex-direction:column;justify-content:center;padding:0 18px}
+.chip b{font-size:24px;font-weight:900;letter-spacing:-.01em}
+.chip span{font-size:20px;font-weight:700;color:var(--wing)}
+.chip.neg span{color:var(--moss)}
+.frame{position:absolute;border-radius:22px;overflow:hidden;background:var(--cloud);border:2px solid var(--haze);box-shadow:0 60px 120px -40px rgba(0,0,0,.85)}
+.frame .bar{height:46px;background:#0F1512;border-bottom:2px solid var(--haze);display:flex;align-items:center;padding:0 20px}
+.frame .bar i{width:13px;height:13px;border-radius:50%;background:var(--haze);margin-right:9px}
+.frame .bar .url{margin-left:22px;font-size:18px;font-weight:700;color:var(--wing);background:var(--sky);border-radius:999px;padding:5px 18px}
+.frame .shot{position:absolute;left:0;top:46px;right:0;bottom:0;overflow:hidden}
+.frame .shot img{position:absolute;left:0;top:0;width:100%;transform-origin:0 0}
+.pill{display:inline-flex;align-items:center;font-size:30px;font-weight:900;border-radius:999px;padding:12px 26px;background:var(--moss);color:#06110B}
+.tile{position:absolute;width:470px;height:250px;border-radius:26px;background:var(--cloud);border:2px solid var(--haze);padding:34px}
+.tile .ic{width:64px;height:64px;border-radius:18px;background:var(--soft);display:flex;align-items:center;justify-content:center;margin-bottom:24px}
+.tile .ic svg{width:34px;height:34px;fill:none;stroke:var(--moss);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile b{display:block;font-size:40px;font-weight:900;letter-spacing:-.02em}
+.tile span{display:block;margin-top:8px;font-size:24px;color:var(--wing);font-weight:500}
+.label{font-size:18px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--wing)}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+var SCAN = null, ST = document.getElementById("stage");
+var WING = "M0,-1 C-7,-8 -20,-11 -38,-6 C-33,-5 -29,-3 -27,-1 C-18,0 -9,3 0,5 Z";
+var BODY = "M-3.2,1 C-3,-3 -1.5,-5 0,-5.4 C1.5,-5 3,-3 3.2,1 L2,9 L0,7.6 L-2,9 Z";
+var LOGO = "M-60,-4 C-40,-14 -18,-12 -6,-6 L-3,-12 L0,-14 L3,-12 L6,-6 C18,-12 40,-14 60,-4 C40,-6 22,-2 8,4 L6,18 L10,30 L0,27 L-10,30 L-6,18 L-8,4 C-22,-2 -40,-6 -60,-4 Z";
+
+function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+function prog(t, a, b) { return clamp((t - a) / (b - a), 0, 1); }
+function eo(x) { return 1 - Math.pow(1 - x, 3); }
+function eio(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+function back(x) { var c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); }
+function el(tag, cls, html, css) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (css) e.style.cssText = css; ST.appendChild(e); return e; }
+function into(parent, tag, cls, html, css) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (css) e.style.cssText = css; parent.appendChild(e); return e; }
+function pct(g) { return (g > 0 ? "+" : g < 0 ? "-" : "") + Math.abs(g * 100).toFixed(2) + "%"; }
+
+/* a flapping bird as inline svg; wing in degrees */
+function birdSVG(size, color) {
+  return '<svg viewBox="-42 -24 84 44" width="' + size + '" height="' + (size * 44 / 84) + '" style="overflow:visible"><g fill="' + color + '"><path class="wl" d="' + WING + '"/><g transform="scale(-1,1)"><path class="wr" d="' + WING + '"/></g><path d="' + BODY + '"/></g></svg>';
+}
+function setWing(svgHost, deg) {
+  var a = svgHost.querySelector(".wl"), b = svgHost.querySelector(".wr");
+  a.setAttribute("transform", "rotate(" + deg + ")"); b.setAttribute("transform", "rotate(" + deg + ")");
+}
+/* headline split into words that rise in one after another */
+function words(parent, text, cls, css) {
+  var h = into(parent || ST, "div", cls, null, css);
+  text = text.replace(/\{([^}]+)\}/g, function (m, g) { return g.split(" ").map(function (w) { return "{" + w + "}"; }).join(" "); });
+  text.split(" ").forEach(function (w, i) {
+    var s = into(h, "span", "word", w.replace(/\{(.+?)\}/g, '<span style="color:var(--moss)">$1</span>'));
+    s.style.marginRight = "0.24em";
+  });
+  return h;
+}
+function riseWords(h, t, start, gap, dur) {
+  var ws = h.querySelectorAll(".word");
+  for (var i = 0; i < ws.length; i++) {
+    var p = eo(prog(t, start + i * gap, start + i * gap + dur));
+    ws[i].style.opacity = p; ws[i].style.transform = "translateY(" + ((1 - p) * 60) + "px)";
+  }
+}
+function fadeAll(t, D) {
+  var a = prog(t, 0, 0.35), b = 1 - prog(t, D - 0.3, D);
+  ST.style.opacity = Math.min(a, b);
+}
+function vignette() { el("div", "grain"); }
+
+/* ---------------- explainer: how Kestrel works ---------------- */
+var SCENES = [];
+var STEPS = ["Reference", "On-chain", "Gap", "Rule", "Agent", "Loop"];
+var G = { sym: "GLXY", ref: 10.195, dex: 10.058, gap: -0.0134, tvl: "$11.6k", fee: "0.30%" };
+
+/* the step tracker along the bottom: dots and names, no numbers */
+function steps(active) {
+  var w = el("div", "abs", null, "left:0;right:0;bottom:56px;display:flex;justify-content:center;align-items:center");
+  STEPS.forEach(function (n, i) {
+    var on = i === active, done = i < active;
+    into(w, "span", null, '<i style="display:inline-block;width:' + (on ? 30 : 10) + 'px;height:10px;border-radius:6px;margin-right:10px;vertical-align:middle;background:' + (on || done ? "#3DB37A" : "#26332B") + '"></i>' + n,
+      "margin:0 18px;font-size:19px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:" + (on ? "#E7EEE9" : done ? "#8EA195" : "#3a4a40"));
+  });
+  return w;
+}
+function card(css) { return el("div", "abs", null, "border-radius:28px;background:var(--cloud);border:2px solid var(--haze);" + css); }
+function pop(e, t, a, b, dy) { var p = eo(prog(t, a, b)); e.style.opacity = p; e.style.transform = "translateY(" + ((1 - p) * (dy || 30)) + "px)"; return p; }
+function popScale(e, t, a, b) { var p = back(prog(t, a, b)); e.style.opacity = prog(t, a, a + (b - a) * 0.5); e.style.transform = "scale(" + (0.7 + 0.3 * p) + ")"; }
+var CHECK = '<svg viewBox="0 0 24 24" width="40" height="40"><circle cx="12" cy="12" r="11" fill="#3DB37A"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#06110B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var CROSS = '<svg viewBox="0 0 24 24" width="40" height="40"><circle cx="12" cy="12" r="11" fill="#26332B"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" fill="none" stroke="#8EA195" stroke-width="2.6" stroke-linecap="round"/></svg>';
+
+/* title */
+SCENES.push({ d: 4.0, build: function () {
+  var s = {};
+  s.glow = el("div", "glow", null, "width:1400px;height:1400px;left:260px;top:-200px");
+  s.bird = el("div", "abs", birdSVG(150, "#3DB37A"), "left:0;top:0");
+  s.k = el("div", "abs kicker", "Explainer", "left:0;right:0;top:330px;justify-content:center");
+  s.h = words(null, "How {Kestrel} works", "abs h", "left:0;right:0;top:390px;text-align:center;font-size:150px");
+  s.sub = el("div", "abs sub", "Two prices, one gap, one rule. Under a minute.", "left:0;right:0;top:600px;text-align:center;font-size:40px");
+  vignette(); return s;
+}, draw: function (s, t) {
+  var bp = eio(prog(t, 0, 2.2));
+  s.bird.style.transform = "translate(" + (-200 + bp * 1120) + "px," + (250 - Math.sin(bp * Math.PI) * 90) + "px)";
+  s.bird.style.opacity = 1 - prog(t, 2.0, 2.6);
+  setWing(s.bird, 24 * Math.sin(t * 10));
+  pop(s.k, t, 0.5, 1.0); riseWords(s.h, t, 0.7, 0.12, 0.6); pop(s.sub, t, 1.5, 2.1);
+  s.glow.style.opacity = 0.6 + 0.3 * Math.sin(t * 1.5);
+  fadeAll(t, this.d);
+} });
+
+/* reference price */
+SCENES.push({ d: 7.0, build: function () {
+  var s = {};
+  el("div", "abs kicker", "The reference price", "left:140px;top:150px");
+  s.h = words(null, "First, the {real} market price.", "abs h", "left:140px;top:210px;width:760px;font-size:96px");
+  s.sub = el("div", "abs sub", "Kestrel reads every Robinhood Stock Token from Robinhood's public price API.", "left:140px;top:470px;width:700px");
+  s.c = card("left:980px;top:150px;width:800px;height:700px");
+  s.api = into(s.c, "div", "abs", '<span style="color:#3DB37A">GET</span>&nbsp; api.robinhood.com/rhj/prices', "left:40px;top:36px;font-size:24px;font-weight:700;color:var(--wing);font-family:ui-monospace,Menlo,monospace");
+  s.b1 = into(s.c, "div", "abs", "bid", "left:40px;top:150px;width:200px;height:110px;border-radius:20px;border:2px solid var(--haze);display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900");
+  s.b2 = into(s.c, "div", "abs", "ask", "left:300px;top:150px;width:200px;height:110px;border-radius:20px;border:2px solid var(--haze);display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900");
+  s.op1 = into(s.c, "div", "abs h", "&divide; 2", "left:540px;top:172px;font-size:56px;color:var(--wing)");
+  s.op2 = into(s.c, "div", "abs", "&times; token multiplier", "left:40px;top:300px;font-size:38px;font-weight:700;color:var(--wing)");
+  s.line = into(s.c, "div", "abs", null, "left:40px;top:388px;height:3px;width:720px;background:var(--haze);transform-origin:0 50%");
+  s.res = into(s.c, "div", "abs h", "10.195", "left:40px;top:430px;font-size:150px");
+  s.lab = into(s.c, "div", "abs label", G.sym + " reference, 8 Dec 2026", "left:44px;top:610px");
+  steps(0); vignette(); return s;
+}, draw: function (s, t) {
+  riseWords(s.h, t, 0.2, 0.09, 0.55); pop(s.sub, t, 0.9, 1.5);
+  pop(s.c, t, 0.3, 1.0, 50); pop(s.api, t, 0.8, 1.3);
+  popScale(s.b1, t, 1.3, 1.8); popScale(s.b2, t, 1.5, 2.0); pop(s.op1, t, 2.0, 2.4); pop(s.op2, t, 2.6, 3.1);
+  s.line.style.transform = "scaleX(" + eo(prog(t, 3.1, 3.6)) + ")";
+  var rp = eo(prog(t, 3.5, 4.6)); s.res.style.opacity = prog(t, 3.5, 3.8);
+  s.res.textContent = (10 + 0.195 * rp).toFixed(3); s.res.style.color = rp >= 1 ? "#E7EEE9" : "#8EA195";
+  pop(s.lab, t, 4.3, 4.8);
+  fadeAll(t, this.d);
+} });
+
+/* on-chain price */
+SCENES.push({ d: 7.0, build: function () {
+  var s = {};
+  el("div", "abs kicker", "The on-chain price", "left:140px;top:150px");
+  s.h = words(null, "Then, the price on {Robinhood Chain.}", "abs h", "left:140px;top:210px;width:760px;font-size:96px");
+  s.sub = el("div", "abs sub", "It checks the token's Uniswap v3 pools against USDG in every fee tier, and keeps the deepest.", "left:140px;top:560px;width:700px");
+  s.c = card("left:980px;top:150px;width:800px;height:700px");
+  into(s.c, "div", "abs label", G.sym + " / USDG pools", "left:40px;top:40px");
+  s.tiles = ["0.01%", "0.05%", "0.30%", "1.00%"].map(function (f, i) {
+    return into(s.c, "div", "abs", '<div style="font-size:40px;font-weight:900">' + f + '</div><div class="tsub" style="font-size:22px;font-weight:700;color:var(--wing);margin-top:6px">checking</div>',
+      "left:" + (40 + (i % 2) * 370) + "px;top:" + (100 + Math.floor(i / 2) * 150) + "px;width:350px;height:130px;border-radius:20px;border:2px solid var(--haze);padding:24px 28px");
+  });
+  s.res = into(s.c, "div", "abs h", "10.058", "left:40px;top:430px;font-size:150px");
+  s.unit = into(s.c, "div", "abs", "USDG", "left:560px;top:505px;font-size:44px;font-weight:900;color:var(--wing)");
+  s.lab = into(s.c, "div", "abs label", "Price from the pool's current tick (slot0)", "left:44px;top:610px");
+  steps(1); vignette(); return s;
+}, draw: function (s, t) {
+  riseWords(s.h, t, 0.2, 0.09, 0.55); pop(s.sub, t, 0.9, 1.5);
+  pop(s.c, t, 0.3, 1.0, 50);
+  var scan = prog(t, 1.2, 3.4);
+  s.tiles.forEach(function (e, i) {
+    popScale(e, t, 1.0 + i * 0.15, 1.5 + i * 0.15);
+    var lit = Math.abs(scan * 4 - i - 0.5) < 0.5 && scan < 1;
+    var win = i === 2 && t > 3.4;
+    e.style.borderColor = win ? "#3DB37A" : lit ? "#8EA195" : "#26332B";
+    e.style.background = win ? "#173022" : "transparent";
+    e.querySelector(".tsub").textContent = win ? "deepest, " + G.tvl : t > 3.4 ? "checked" : lit ? "reading…" : "checking";
+    e.querySelector(".tsub").style.color = win ? "#3DB37A" : "#8EA195";
+  });
+  var rp = eo(prog(t, 3.8, 4.8)); s.res.style.opacity = prog(t, 3.8, 4.1); s.unit.style.opacity = prog(t, 4.4, 4.8);
+  s.res.textContent = (10 + 0.058 * rp).toFixed(3);
+  pop(s.lab, t, 4.6, 5.1);
+  fadeAll(t, this.d);
+} });
+
+/* the gap */
+SCENES.push({ d: 6.5, build: function () {
+  var s = {};
+  el("div", "abs kicker", "The gap", "left:0;right:0;top:170px;justify-content:center");
+  s.h = words(null, "The gap is the {difference.}", "abs h", "left:0;right:0;top:230px;text-align:center;font-size:96px");
+  s.f = el("div", "abs", null, "left:0;right:0;top:470px;display:flex;justify-content:center;align-items:center;font-weight:900;letter-spacing:-.02em");
+  s.parts = [
+    ["(", "#8EA195", 84], ["10.058", "#3DB37A", 84], ["&minus;", "#8EA195", 84], ["10.195", "#E7EEE9", 84], [")", "#8EA195", 84],
+    ["&divide;", "#8EA195", 84], ["10.195", "#E7EEE9", 84], ["=", "#8EA195", 84], ["&minus;1.34%", "#E7EEE9", 104]
+  ].map(function (p) { return into(s.f, "span", null, p[0], "margin:0 10px;color:" + p[1] + ";font-size:" + p[2] + "px"); });
+  s.cap = el("div", "abs", '<span style="color:#3DB37A">on-chain</span> &nbsp;minus&nbsp; <span style="color:#E7EEE9">reference</span>, &nbsp;divided by the reference', "left:0;right:0;top:660px;text-align:center;font-size:32px;font-weight:700;color:var(--wing)");
+  s.lab = el("div", "abs label", G.sym + ", live data, 8 Dec 2026", "left:0;right:0;top:730px;text-align:center");
+  steps(2); vignette(); return s;
+}, draw: function (s, t) {
+  riseWords(s.h, t, 0.2, 0.1, 0.55);
+  s.parts.forEach(function (e, i) { var a = 0.9 + i * 0.22; var p = eo(prog(t, a, a + 0.4)); e.style.opacity = p; e.style.display = "inline-block"; e.style.transform = "translateY(" + ((1 - p) * 40) + "px)"; });
+  var last = s.parts[8]; var lp2 = back(prog(t, 2.7, 3.3)); last.style.transform = "scale(" + (0.7 + 0.3 * lp2) + ")";
+  pop(s.cap, t, 3.4, 3.9); pop(s.lab, t, 3.8, 4.3);
+  fadeAll(t, this.d);
+} });
+
+/* the rule */
+SCENES.push({ d: 7.5, build: function () {
+  var s = {};
+  el("div", "abs kicker", "The rule", "left:140px;top:150px");
+  s.h = words(null, "A discount needs {all three.}", "abs h", "left:140px;top:210px;width:700px;font-size:96px");
+  s.sub = el("div", "abs sub", "Checked for every token on every scan.", "left:140px;top:550px;width:640px");
+  s.c = card("left:900px;top:150px;width:880px;height:720px");
+  into(s.c, "div", "abs label", "Checking " + G.sym, "left:44px;top:40px");
+  var rows = [["Gap at -2% or deeper", "-1.34%", false], ["Pool holds $5,000 or more", G.tvl, true], ["Market feed is live, not the weekend", "Live", true]];
+  s.rows = rows.map(function (r, i) {
+    var e = into(s.c, "div", "abs", '<span class="ic" style="width:40px;height:40px;margin-right:22px;flex:none"></span><span style="flex:1;font-size:32px;font-weight:700">' + r[0] + '</span><span style="font-size:30px;font-weight:900;color:var(--wing)">' + r[1] + "</span>",
+      "left:44px;right:44px;top:" + (100 + i * 112) + "px;height:92px;display:flex;align-items:center;border-bottom:2px solid var(--haze)");
+    e._ok = r[2]; return e;
+  });
+  s.res = into(s.c, "div", "abs", '<span style="font-size:24px;font-weight:700;color:var(--wing);letter-spacing:.1em;text-transform:uppercase;margin-right:18px">Result</span><span class="pill" style="background:#26332B;color:#E7EEE9">Watching</span>', "left:44px;top:470px;display:flex;align-items:center");
+  s.alt = into(s.c, "div", "abs", 'At <b style="color:#3DB37A">-2.00%</b> or deeper, the same token would flag as&nbsp; <span class="pill" style="font-size:24px;padding:6px 16px;vertical-align:middle">Discount</span>', "left:44px;right:44px;top:590px;font-size:28px;font-weight:500;color:var(--wing);line-height:1.6");
+  steps(3); vignette(); return s;
+}, draw: function (s, t) {
+  riseWords(s.h, t, 0.2, 0.09, 0.55); pop(s.sub, t, 0.9, 1.5);
+  pop(s.c, t, 0.3, 1.0, 50);
+  s.rows.forEach(function (e, i) {
+    pop(e, t, 1.0 + i * 0.5, 1.4 + i * 0.5);
+    var ic = e.querySelector(".ic"), on = t > 1.6 + i * 0.5;
+    ic.innerHTML = on ? (e._ok ? CHECK : CROSS) : "";
+    if (on) { var p = back(prog(t, 1.6 + i * 0.5, 1.9 + i * 0.5)); ic.style.transform = "scale(" + (0.5 + 0.5 * p) + ")"; }
+  });
+  pop(s.res, t, 3.4, 3.9); pop(s.alt, t, 4.4, 5.0);
+  fadeAll(t, this.d);
+} });
+
+/* the paper agent */
+SCENES.push({ d: 7.0, build: function () {
+  var s = {};
+  el("div", "abs kicker", "The agent", "left:140px;top:130px");
+  s.h = words(null, "On a discount, the agent acts. {On paper.}", "abs h", "left:140px;top:190px;width:1640px;font-size:88px");
+  s.entry = card("left:140px;top:420px;width:480px;height:330px;padding:36px");
+  s.entry.innerHTML = '<div class="label" style="color:#3DB37A">Enter</div><div style="font-size:40px;font-weight:900;margin-top:14px;line-height:1.15">Paper buy,<br>25 USDG</div><div style="font-size:24px;color:var(--wing);margin-top:16px;line-height:1.4">Real prices, pool fee included, no wallet</div>';
+  s.arrow = el("div", "abs", '<svg width="120" height="40" viewBox="0 0 120 40"><path d="M4 20h104M92 6l16 14-16 14" fill="none" stroke="#3DB37A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>', "left:650px;top:565px");
+  var ex = [["Gap closes", "Back within 0.3% of the market"], ["Stop", "4% below the entry price"], ["Time out", "Never held longer than 6 hours"]];
+  s.ex = ex.map(function (x, i) {
+    var e = card("left:800px;top:" + (420 + i * 115) + "px;width:980px;height:100px;padding:0 32px;display:flex;align-items:center");
+    e.innerHTML = '<span class="label" style="color:#3DB37A;width:150px">Exit</span><b style="font-size:34px;font-weight:900;width:260px">' + x[0] + '</b><span style="font-size:28px;color:var(--wing)">' + x[1] + "</span>";
+    return e;
+  });
+  s.note = el("div", "abs sub", "The public run trades on paper. Every run is logged on GitHub Actions.", "left:140px;top:800px;font-size:30px");
+  steps(4); vignette(); return s;
+}, draw: function (s, t) {
+  riseWords(s.h, t, 0.2, 0.08, 0.5);
+  pop(s.entry, t, 1.0, 1.6, 50);
+  var ap = eo(prog(t, 1.8, 2.3)); s.arrow.style.opacity = ap; s.arrow.style.transform = "translateX(" + ((1 - ap) * -30) + "px)";
+  s.ex.forEach(function (e, i) { pop(e, t, 2.3 + i * 0.4, 2.8 + i * 0.4, 40); });
+  pop(s.note, t, 4.2, 4.8);
+  fadeAll(t, this.d);
+} });
+
+/* the loop */
+SCENES.push({ d: 6.0, build: function () {
+  var s = {};
+  s.ring = el("div", "abs", null, "left:760px;top:120px;width:400px;height:400px");
+  s.num = el("div", "abs h", "15s", "left:760px;top:262px;width:400px;text-align:center;font-size:120px");
+  s.h = words(null, "Then it does it all {again.}", "abs h", "left:0;right:0;top:560px;text-align:center;font-size:92px");
+  s.sub = el("div", "abs sub", "77 tokens, every 15 seconds. Every step is public: kestrelfi.xyz, Proof.", "left:0;right:0;top:690px;text-align:center");
+  steps(5); vignette(); return s;
+}, draw: function (s, t) {
+  var a = (t / 1.5) % 1;
+  s.ring.style.opacity = prog(t, 0.1, 0.5);
+  s.ring.innerHTML = '<svg width="400" height="400" viewBox="0 0 400 400"><circle cx="200" cy="200" r="180" fill="none" stroke="#26332B" stroke-width="14"/>' +
+    '<circle cx="200" cy="200" r="180" fill="none" stroke="#3DB37A" stroke-width="14" stroke-linecap="round" stroke-dasharray="1131" stroke-dashoffset="' + (1131 * (1 - a)).toFixed(1) + '" transform="rotate(-90 200 200)"/>' +
+    '<circle cx="' + (200 + 180 * Math.sin(a * 2 * Math.PI)).toFixed(1) + '" cy="' + (200 - 180 * Math.cos(a * 2 * Math.PI)).toFixed(1) + '" r="16" fill="#3DB37A"/></svg>';
+  pop(s.num, t, 0.2, 0.6);
+  riseWords(s.h, t, 0.6, 0.1, 0.55); pop(s.sub, t, 1.5, 2.1);
+  fadeAll(t, this.d);
+} });
+
+/* end card */
+SCENES.push({ d: 4.5, build: function () {
+  var s = {};
+  s.glow = el("div", "glow", null, "width:1300px;height:1300px;left:310px;top:-110px");
+  s.bird = el("div", "abs", birdSVG(230, "#3DB37A"), "left:845px;top:250px");
+  s.url = el("div", "abs h", "kestrelfi.xyz", "left:0;right:0;top:420px;text-align:center;font-size:150px");
+  s.row = el("div", "abs", '<span class="tag">X @kestrellfi</span><span class="tag" style="margin-left:18px">github.com/kestrelagent-tech/Kestrel</span>', "left:0;right:0;top:640px;text-align:center");
+  s.line = el("div", "abs sub", "Watch the gap.", "left:0;right:0;top:760px;text-align:center;color:var(--moss);font-weight:700");
+  vignette(); return s;
+}, draw: function (s, t) {
+  var bp = eo(prog(t, 0.0, 0.9));
+  s.bird.style.transform = "translate(" + ((1 - bp) * -500) + "px," + ((1 - bp) * 120 + Math.sin(t * 2.2) * 8) + "px)";
+  s.bird.style.opacity = prog(t, 0, 0.3);
+  setWing(s.bird, 22 * Math.sin(t * 7));
+  var up = eo(prog(t, 0.4, 1.1)); s.url.style.opacity = up; s.url.style.transform = "scale(" + (0.92 + 0.08 * up) + ")";
+  pop(s.row, t, 0.9, 1.5, 20); s.line.style.opacity = eo(prog(t, 1.4, 2.0));
+  s.glow.style.opacity = 0.7 + 0.3 * Math.sin(t * 1.6);
+  var a = prog(t, 0, 0.35), b = 1 - prog(t, this.d - 0.8, this.d); ST.style.opacity = Math.min(a, b);
+} });
+
+var cur = null, curIdx = -1;
+window.scene = function (i) { ST.innerHTML = ""; ST.style.opacity = 1; curIdx = i; cur = SCENES[i].build(); return SCENES[i].d; };
+window.frame = function (t) { SCENES[curIdx].draw(cur, t); };
+window.durations = function () { return SCENES.map(function (s) { return s.d; }); };
+window.ready = document.fonts.ready;
+</script>
+</body>
+</html>
