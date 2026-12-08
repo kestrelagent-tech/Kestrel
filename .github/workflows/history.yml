@@ -20,16 +20,14 @@ jobs:
     timeout-minutes: 8
     env:
       HAS_LIVE: ${{ secrets.LIVE_PRIVATE_KEY != '' }}
+      # live settings may be saved as repository variables or as secrets
+      LIVE_ON: ${{ vars.LIVE_ENABLED || secrets.LIVE_ENABLED }}
     steps:
       - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-
-      - name: Show the live settings (repository variables, not secrets)
-        run: |
-          echo "LIVE_ENABLED='${{ vars.LIVE_ENABLED }}' LIVE_SIZE_USDG='${{ vars.LIVE_SIZE_USDG }}' LIVE_MAX_POSITIONS='${{ vars.LIVE_MAX_POSITIONS }}' LIVE_MAX_LOSS_USDG='${{ vars.LIVE_MAX_LOSS_USDG }}'"
 
       - name: Fetch the current history
         run: |
@@ -63,7 +61,7 @@ jobs:
         run: node agent/agent.js
 
       - name: Run the agent live (needs the LIVE_PRIVATE_KEY secret and LIVE_ENABLED=true)
-        if: env.HAS_LIVE == 'true' && vars.LIVE_ENABLED == 'true'
+        if: env.HAS_LIVE == 'true' && env.LIVE_ON == 'true'
         continue-on-error: true
         working-directory: agent
         env:
@@ -73,9 +71,9 @@ jobs:
           STATE_FILE: /tmp/live-state.json
           LOG_FILE: /tmp/live-trades.jsonl
           POOL_HINTS: /tmp/pools.json
-          SIZE_USDG: ${{ vars.LIVE_SIZE_USDG || '10' }}
-          MAX_POSITIONS: ${{ vars.LIVE_MAX_POSITIONS || '2' }}
-          MAX_LOSS_USDG: ${{ vars.LIVE_MAX_LOSS_USDG || '10' }}
+          SIZE_USDG: ${{ vars.LIVE_SIZE_USDG || secrets.LIVE_SIZE_USDG || '10' }}
+          MAX_POSITIONS: ${{ vars.LIVE_MAX_POSITIONS || secrets.LIVE_MAX_POSITIONS || '2' }}
+          MAX_LOSS_USDG: ${{ vars.LIVE_MAX_LOSS_USDG || secrets.LIVE_MAX_LOSS_USDG || '10' }}
           RPC_CHUNK: "25"
           RPC_GAP_MS: "350"
         run: |
