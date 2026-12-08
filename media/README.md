@@ -40,3 +40,6 @@ Join the scenes with ffmpeg's concat demuxer and `-c copy`, then add the music w
 
 - `burn-stage.html` is the 11,701,141 $KESTREL burn video (21 s), music:
   `KESTREL_DUR=21 KESTREL_CUTS=3,8,12.5,16.5 python3 media/music.py dark`
+
+- `update-stage.html` is the 8 Dec 2026 update video (25.5 s), music:
+  `KESTREL_DUR=25.5 KESTREL_CUTS=3,7.5,12,17,21.5 python3 media/music.py dark`
