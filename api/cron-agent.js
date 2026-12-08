@@ -24,6 +24,8 @@ async function gh(path, init = {}) {
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  const send = res.json.bind(res);
+  res.json = (body) => { console.log("cron-agent", res.statusCode, JSON.stringify(body)); return send(body); };
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.authorization !== "Bearer " + secret) return res.status(401).json({ ok: false, error: "unauthorized" });
   if (!process.env.GH_DISPATCH_TOKEN) return res.status(200).json({ ok: false, skipped: "GH_DISPATCH_TOKEN is not set" });
