@@ -903,6 +903,90 @@
   .lw-log{margin-top:12px;background:var(--cloud);border:1px solid var(--haze);border-radius:18px;padding:4px 20px}
   .lw-log li:first-child{border-top:0}
   .lw-log .tx{margin-left:10px;font-size:12px;font-weight:700;color:var(--moss)}
+
+  /* ---------- navigation, round two ---------- */
+  .ni{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+  .mi{display:inline-flex;width:30px}
+  .mi .ni{width:22px;height:22px}
+  .side-card{display:none}
+  .rail{display:none}
+  @keyframes glide{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-3deg)}}
+  @-webkit-keyframes glide{0%,100%{-webkit-transform:translateY(0) rotate(0)}50%{-webkit-transform:translateY(-2px) rotate(-3deg)}}
+
+  @media (min-width:1100px){
+    .mark svg{-webkit-animation:glide 4s ease-in-out infinite;animation:glide 4s ease-in-out infinite}
+    .nav a{align-items:center;padding:10px 12px}
+    .nav a .ni{margin-right:12px;color:var(--wing)}
+    .nav a .nl{-webkit-flex:1;flex:1;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+    .nav a small{width:auto;margin-left:8px;font-size:10px}
+    .nav a:hover .ni{-webkit-transform:scale(1.15) rotate(-6deg);transform:scale(1.15) rotate(-6deg);color:var(--ink)}
+    .nav a:hover .nl{-webkit-transform:translateX(3px);transform:translateX(3px)}
+    .nav a.on{box-shadow:inset 0 0 0 1px var(--moss-soft),0 8px 20px -14px var(--moss)}
+    .nav a.on .ni{color:var(--moss)}
+    .nav-ind svg{filter:drop-shadow(0 0 6px var(--moss))}
+
+    .side-card{display:block;margin:22px 0 0;padding:14px;border:1px solid var(--haze);border-radius:16px;background:var(--cloud);box-shadow:0 1px 2px var(--shadow);position:relative;overflow:hidden}
+    .sc-top{display:flex;align-items:center}
+    .sc-ring{position:relative;width:46px;height:46px;flex:none;margin-right:12px}
+    .sc-ring svg{width:46px;height:46px;-webkit-transform:rotate(-90deg);transform:rotate(-90deg)}
+    .sc-ring circle{fill:none;stroke-width:3.5}
+    .sc-ring .bg{stroke:var(--haze)}
+    .sc-ring .fg{stroke:var(--moss);stroke-linecap:round;stroke-dasharray:119.4;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
+    .sc-ring b{position:absolute;left:0;top:0;width:46px;line-height:46px;text-align:center;font-size:12px;font-weight:900}
+    .sc-txt small,.sc-wide small{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--wing)}
+    .sc-txt b{display:block;font-size:17px;font-weight:900;line-height:1.2}
+    .sc-txt span{font-size:12px;color:var(--wing)}
+    .sc-txt b span{font-size:17px;color:var(--ink)}
+    .sc-txt b span:first-child{color:var(--moss)}
+    .sc-bars{display:block;width:100%;height:44px;margin:12px 0 0;border-radius:8px;background:var(--sky)}
+    .sc-bars rect{fill:var(--haze);transition:height .6s cubic-bezier(.2,.8,.2,1),y .6s cubic-bezier(.2,.8,.2,1)}
+    .sc-bars rect.d{fill:var(--moss)}
+    .sc-bars line{stroke:var(--wing);stroke-width:.6;opacity:.6}
+    .sc-wide{display:flex;align-items:baseline;justify-content:space-between;margin-top:10px;text-decoration:none;color:var(--ink)}
+    .sc-wide b{font-size:15px;font-weight:900}
+    .sc-wide b.below{color:var(--moss)}
+    .sc-wide:hover b{text-decoration:underline}
+    .top-right{padding-top:18px}
+  }
+  @media (min-width:1100px) and (max-height:860px){ .sc-bars{display:none} .mark{margin-bottom:26px} .nav a{padding:8px 12px} }
+  @media (min-width:1100px) and (max-height:740px){ .side-card{display:none} }
+
+  /* phone and tablet: a slim rail that is always on the left */
+  @media (max-width:1099px){
+    body{padding-left:64px}
+    .rail{display:flex;flex-direction:column;align-items:center;position:fixed;left:0;top:0;bottom:0;width:64px;z-index:31;padding:14px 0 12px;padding-bottom:max(12px,env(safe-area-inset-bottom));border-right:1px solid var(--haze);isolation:isolate}
+    .rail:before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;z-index:-1;background:var(--sky);opacity:.94;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+    .rail-logo{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-bottom:14px}
+    .rail-logo svg{width:34px;height:16px;fill:var(--moss);-webkit-animation:glide 4s ease-in-out infinite;animation:glide 4s ease-in-out infinite}
+    .rail a[data-s]{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;width:52px;padding:8px 0 6px;margin:2px 0;border-radius:14px;color:var(--wing);text-decoration:none;transition:color .25s,background-color .25s}
+    .rail a[data-s] .ni{width:20px;height:20px}
+    .rail a[data-s] span{margin-top:3px;font-size:9.5px;font-weight:700;letter-spacing:.02em}
+    .rail a[data-s].on{color:var(--moss);background:var(--moss-soft)}
+    .rail a[data-s].on .ni{-webkit-transform:scale(1.12);transform:scale(1.12)}
+    .rail a[data-s]:active .ni{-webkit-transform:scale(.9);transform:scale(.9)}
+    .rail-ind{position:absolute;left:0;top:0;width:3px;height:30px;border-radius:0 3px 3px 0;background:var(--moss);opacity:0;box-shadow:0 0 10px var(--moss);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+    .rail-ind.show{opacity:1}
+    .rail .burger{display:inline-block;margin:auto 0 0}
+    .top .burger{display:none}
+    .mark{margin-right:auto}
+    .mark svg{display:none}
+    .top{margin:0 -20px 0 -20px}
+    .menu{left:64px;width:calc(100% - 64px);max-width:360px;z-index:30}
+    .menu-bg{left:64px;z-index:29}
+  }
+  @media (max-width:420px){
+    body{padding-left:58px}
+    .rail{width:58px}
+    .rail a[data-s]{width:48px}
+    .menu{left:58px;width:calc(100% - 58px)}
+    .menu-bg{left:58px}
+    .wrap{padding-left:14px;padding-right:14px}
+    .hero h1{font-size:34px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .mark svg,.rail-logo svg{-webkit-animation:none;animation:none}
+    .rail-ind,.sc-ring .fg,.sc-bars rect{transition:none}
+  }
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -915,9 +999,16 @@
 <div class="wrap">
   <header class="top">
     <div class="scanbar" aria-hidden="true"><i id="scanbar"></i></div>
-    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><i></i><i></i></button>
     <a class="mark" href="/" aria-label="Kestrel home"><svg aria-hidden="true"><use xlink:href="#bird" href="#bird"/></svg>Kestrel</a>
-    <nav class="nav" id="nav" aria-label="Sections"><span class="nav-ind" id="navInd" aria-hidden="true"><svg><use xlink:href="#bird" href="#bird"/></svg></span><a href="#board" data-s="board"><small>01</small>Board</a><a href="#gaplog" data-s="gaplog"><small>02</small>Gap log</a><a href="#method" data-s="method"><small>03</small>Method</a><a href="#paper" data-s="paper"><small>04</small>Agent</a><a href="#token" data-s="token"><small>05</small>Token</a><a href="#verify" data-s="verify"><small>06</small>Proof</a></nav>
+    <nav class="nav" id="nav" aria-label="Sections"><span class="nav-ind" id="navInd" aria-hidden="true"><svg><use xlink:href="#bird" href="#bird"/></svg></span><a href="#board" data-s="board"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M9 9.5V20"/></svg><span class="nl">Board</span><small>01</small></a><a href="#gaplog" data-s="gaplog"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="nl">Gap log</span><small>02</small></a><a href="#method" data-s="method"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M4 12h16M4 18h6"/><circle cx="17" cy="6" r="2.2"/><circle cx="14" cy="18" r="2.2"/></svg><span class="nl">Method</span><small>03</small></a><a href="#paper" data-s="paper"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3.2"/><path d="M12 4.5V8M9.3 13h.01M14.7 13h.01M9.8 16.2h4.4"/></svg><span class="nl">Agent</span><small>04</small></a><a href="#token" data-s="token"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.4c-.4-1-1.5-1.6-2.8-1.6-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2.1 2.8 1 2.8 2.2-1.2 2.1-2.8 2.1c-1.4 0-2.5-.6-2.9-1.7M12 6v1.8M12 16.2V18"/></svg><span class="nl">Token</span><small>05</small></a><a href="#verify" data-s="verify"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="nl">Proof</span><small>06</small></a></nav>
+    <div class="side-card" id="sideCard" aria-live="off">
+      <div class="sc-top">
+        <div class="sc-ring"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" id="scRing" cx="22" cy="22" r="19"/></svg><b class="num" id="scSec">--</b></div>
+        <div class="sc-txt"><small>Next scan</small><b class="num"><span id="scBelow">--</span> of <span id="scTotal">--</span></b><span>2%+ below market</span></div>
+      </div>
+      <svg class="sc-bars" id="scBars" viewBox="0 0 180 44" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <a class="sc-wide" id="scWideLink" href="#board"><small>Widest discount</small><b class="num" id="scWide">--</b></a>
+    </div>
     <div class="top-right">
       <div class="live" aria-live="polite"><span class="pulse" id="pulse"></span><span id="session">Connecting</span></div>
       <button class="theme" id="theme" type="button" aria-label="Switch to dark mode">
@@ -929,9 +1020,20 @@
       <a class="cta wide-only" href="#agent">Run the agent<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
     </div>
   </header>
+  <nav class="rail" id="rail" aria-label="Sections">
+    <a class="rail-logo" href="/" aria-label="Kestrel home"><svg aria-hidden="true"><use xlink:href="#bird" href="#bird"/></svg></a>
+    <span class="rail-ind" id="railInd" aria-hidden="true"></span>
+    <a href="#board" data-s="board"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M9 9.5V20"/></svg><span>Board</span></a>
+    <a href="#gaplog" data-s="gaplog"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Log</span></a>
+    <a href="#method" data-s="method"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M4 12h16M4 18h6"/><circle cx="17" cy="6" r="2.2"/><circle cx="14" cy="18" r="2.2"/></svg><span>Method</span></a>
+    <a href="#paper" data-s="paper"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3.2"/><path d="M12 4.5V8M9.3 13h.01M14.7 13h.01M9.8 16.2h4.4"/></svg><span>Agent</span></a>
+    <a href="#token" data-s="token"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.4c-.4-1-1.5-1.6-2.8-1.6-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2.1 2.8 1 2.8 2.2-1.2 2.1-2.8 2.1c-1.4 0-2.5-.6-2.9-1.7M12 6v1.8M12 16.2V18"/></svg><span>Token</span></a>
+    <a href="#verify" data-s="verify"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span>Proof</span></a>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><i></i><i></i></button>
+  </nav>
   <div class="menu-bg" id="menuBg" hidden></div>
   <div class="menu" id="menu" hidden>
-    <nav class="menu-links" aria-label="Sections"><a href="#board" data-s="board" style="--i:0"><small>01</small>Board<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a><a href="#gaplog" data-s="gaplog" style="--i:1"><small>02</small>Gap log<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a><a href="#method" data-s="method" style="--i:2"><small>03</small>Method<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a><a href="#paper" data-s="paper" style="--i:3"><small>04</small>Agent<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a><a href="#token" data-s="token" style="--i:4"><small>05</small>Token<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a><a href="#verify" data-s="verify" style="--i:5"><small>06</small>Proof<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a></nav>
+    <nav class="menu-links" aria-label="Sections"><a href="#board" data-s="board" style="--i:0"><small>01</small><span class="mi"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M9 9.5V20"/></svg></span>Board<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a><a href="#gaplog" data-s="gaplog" style="--i:1"><small>02</small><span class="mi"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>Gap log<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a><a href="#method" data-s="method" style="--i:2"><small>03</small><span class="mi"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M4 12h16M4 18h6"/><circle cx="17" cy="6" r="2.2"/><circle cx="14" cy="18" r="2.2"/></svg></span>Method<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a><a href="#paper" data-s="paper" style="--i:3"><small>04</small><span class="mi"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3.2"/><path d="M12 4.5V8M9.3 13h.01M14.7 13h.01M9.8 16.2h4.4"/></svg></span>Agent<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a><a href="#token" data-s="token" style="--i:4"><small>05</small><span class="mi"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.4c-.4-1-1.5-1.6-2.8-1.6-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2.1 2.8 1 2.8 2.2-1.2 2.1-2.8 2.1c-1.4 0-2.5-.6-2.9-1.7M12 6v1.8M12 16.2V18"/></svg></span>Token<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a><a href="#verify" data-s="verify" style="--i:5"><small>06</small><span class="mi"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>Proof<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a></nav>
     <div class="menu-foot">
       <a class="cta big" href="#agent">Run the agent<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
       <div class="menu-social">
@@ -1192,6 +1294,12 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
   (function () {
     var nav = $("nav"), ind = $("navInd"), links = nav.querySelectorAll("a[data-s]");
     var mlinks = document.querySelectorAll(".menu-links a[data-s]");
+    var rlinks = document.querySelectorAll(".rail a[data-s]"), rind = $("railInd");
+    function placeRail(a) {
+      if (!a) { rind.className = "rail-ind"; return; }
+      rind.style.transform = rind.style.webkitTransform = "translateY(" + (a.offsetTop + a.offsetHeight / 2 - 15) + "px)";
+      rind.className = "rail-ind show";
+    }
     var current = null;
     function place(a) {
       if (!a) { ind.className = "nav-ind"; return; }
@@ -1206,6 +1314,9 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
       var hit = null;
       for (var i = 0; i < links.length; i++) { var on = links[i].getAttribute("data-s") === id; links[i].className = on ? "on" : ""; if (on) hit = links[i]; }
       for (var k = 0; k < mlinks.length; k++) mlinks[k].className = mlinks[k].getAttribute("data-s") === id ? "on" : "";
+      var rhit = null;
+      for (var r = 0; r < rlinks.length; r++) { var ron = rlinks[r].getAttribute("data-s") === id; rlinks[r].className = ron ? "on" : ""; if (ron) rhit = rlinks[r]; }
+      placeRail(rhit);
       place(hit);
     }
     var ids = ["board", "gaplog", "method", "paper", "live", "token", "agent", "verify"];
@@ -1222,7 +1333,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     }
     var raf = null;
     window.addEventListener("scroll", function () { if (raf) return; raf = (window.requestAnimationFrame || setTimeout)(function () { raf = null; check(); }); }, { passive: true });
-    window.addEventListener("resize", function () { var a = nav.querySelector("a.on"); place(a); });
+    window.addEventListener("resize", function () { place(nav.querySelector("a.on")); placeRail(document.querySelector(".rail a.on")); });
     check();
 
     var burger = $("burger"), menu = $("menu"), bg = $("menuBg");
@@ -1244,6 +1355,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     menu.addEventListener("click", function (e) { var t = e.target; while (t && t !== menu) { if (t.tagName === "A") { closeMenu(); return; } t = t.parentNode; } });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" || e.keyCode === 27) closeMenu(); });
     window.addEventListener("resize", function () { if (window.innerWidth >= 1100) closeMenu(); });
+    document.querySelector(".rail").addEventListener("click", function (e) { var t = e.target; while (t && t !== this) { if (t.tagName === "A") { closeMenu(); return; } t = t.parentNode; } });
   })();
 
   /* a loose flock crossing the sky behind the page */
@@ -1811,6 +1923,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
       }
       renderTicker();
       restartScanbar();
+      renderSideCard();
       $("rows").removeAttribute("aria-busy");
       lastScan = Date.now();
       if (j.build && $("vBuild").getAttribute("data-b") !== j.build) { $("vBuild").setAttribute("data-b", j.build); $("vBuild").textContent = "Commit " + j.build.slice(0, 7); $("vBuild").parentNode.href = "https://github.com/kestrelagent-tech/Kestrel/commit/" + j.build; }
@@ -1829,10 +1942,35 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     xhr.ontimeout = function () { fail("the request timed out"); };
     xhr.send();
   }
+  function renderSideCard() {
+    var rows = data.rows.filter(function (r) { return r.gap != null; });
+    countTo($("scTotal"), rows.length);
+    countTo($("scBelow"), rows.filter(function (r) { return r.signal === "discount"; }).length);
+    var deep = null;
+    rows.forEach(function (r) { if (!r.thin && (!deep || r.gap < deep.gap)) deep = r; });
+    if (deep) {
+      var w = $("scWide");
+      w.textContent = deep.symbol + " " + pct(deep.gap);
+      w.className = "num" + (deep.gap <= -0.02 ? " below" : "");
+      $("scWideLink").onclick = function (e) { e.preventDefault(); openSheet(deep.symbol); };
+    }
+    var svg = $("scBars"), sorted = rows.slice().sort(function (a, b) { return a.gap - b.gap; });
+    var n = sorted.length, W = 180, H = 44, mid = H * 0.42, lim = 0.03;
+    sorted.forEach(function (r) { lim = Math.max(lim, Math.abs(r.gap)); });
+    var bw = W / Math.max(n, 1), html = '<line x1="0" x2="' + W + '" y1="' + mid + '" y2="' + mid + '"/>';
+    sorted.forEach(function (r, i) {
+      var h = Math.max(1, Math.abs(r.gap) / lim * (r.gap < 0 ? H - mid - 2 : mid - 2));
+      var y = r.gap < 0 ? mid : mid - h;
+      html += '<rect class="' + (r.gap <= -0.02 && !r.thin ? "d" : "") + '" x="' + (i * bw + bw * 0.15).toFixed(2) + '" y="' + y.toFixed(1) + '" width="' + Math.max(bw * 0.7, 0.6).toFixed(2) + '" height="' + h.toFixed(1) + '" rx="0.6"/>';
+    });
+    svg.innerHTML = html;
+  }
   var lastScan = 0;
   setInterval(function () {
     if (!lastScan) return;
     var left = Math.max(0, 15 - Math.floor((Date.now() - lastScan) / 1000));
+    $("scSec").textContent = left ? left + "s" : "now";
+    $("scRing").style.strokeDashoffset = (119.4 * (1 - left / 15)).toFixed(1);
     $("sNext").textContent = left ? left + "s" : "now";
   }, 1000);
   function fail(msg) {
