@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:"S";font-weight:400;src:url(/fonts/schibsted-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"S";font-weight:500;src:url(/fonts/schibsted-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"S";font-weight:700;src:url(/fonts/schibsted-grotesk-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"S";font-weight:900;src:url(/fonts/schibsted-grotesk-latin-900-normal.woff2) format("woff2")}
+:root{--sky:#0A0F0C;--cloud:#131A16;--haze:#26332B;--wing:#8EA195;--ink:#E7EEE9;--moss:#3DB37A;--soft:#173022}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--sky);color:var(--ink);font-family:"S",sans-serif;-webkit-font-smoothing:antialiased}
+#stage{position:absolute;inset:0;overflow:hidden}
+.abs{position:absolute}
+.kicker{font-size:26px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--moss);display:flex;align-items:center}
+.kicker:before{content:"";width:44px;height:4px;border-radius:4px;background:var(--moss);margin-right:18px}
+.h{font-weight:900;letter-spacing:-.035em;line-height:.98}
+.sub{font-size:34px;line-height:1.35;color:var(--wing);font-weight:500}
+.tag{font-size:20px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--wing);border:2px solid var(--haze);border-radius:999px;padding:8px 18px}
+.word{display:inline-block;will-change:transform,opacity}
+.glow{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(61,179,122,.28),rgba(61,179,122,0) 65%)}
+.grain{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+.chip{position:absolute;width:196px;height:74px;border-radius:16px;background:var(--cloud);border:2px solid var(--haze);display:flex;flex-direction:column;justify-content:center;padding:0 18px}
+.chip b{font-size:24px;font-weight:900;letter-spacing:-.01em}
+.chip span{font-size:20px;font-weight:700;color:var(--wing)}
+.chip.neg span{color:var(--moss)}
+.frame{position:absolute;border-radius:22px;overflow:hidden;background:var(--cloud);border:2px solid var(--haze);box-shadow:0 60px 120px -40px rgba(0,0,0,.85)}
+.frame .bar{height:46px;background:#0F1512;border-bottom:2px solid var(--haze);display:flex;align-items:center;padding:0 20px}
+.frame .bar i{width:13px;height:13px;border-radius:50%;background:var(--haze);margin-right:9px}
+.frame .bar .url{margin-left:22px;font-size:18px;font-weight:700;color:var(--wing);background:var(--sky);border-radius:999px;padding:5px 18px}
+.frame .shot{position:absolute;left:0;top:46px;right:0;bottom:0;overflow:hidden}
+.frame .shot img{position:absolute;left:0;top:0;width:100%;transform-origin:0 0}
+.pill{display:inline-flex;align-items:center;font-size:30px;font-weight:900;border-radius:999px;padding:12px 26px;background:var(--moss);color:#06110B}
+.tile{position:absolute;width:470px;height:250px;border-radius:26px;background:var(--cloud);border:2px solid var(--haze);padding:34px}
+.tile .ic{width:64px;height:64px;border-radius:18px;background:var(--soft);display:flex;align-items:center;justify-content:center;margin-bottom:24px}
+.tile .ic svg{width:34px;height:34px;fill:none;stroke:var(--moss);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile b{display:block;font-size:40px;font-weight:900;letter-spacing:-.02em}
+.tile span{display:block;margin-top:8px;font-size:24px;color:var(--wing);font-weight:500}
+.label{font-size:18px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--wing)}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+var SCAN = null, ST = document.getElementById("stage");
+var WING = "M0,-1 C-7,-8 -20,-11 -38,-6 C-33,-5 -29,-3 -27,-1 C-18,0 -9,3 0,5 Z";
+var BODY = "M-3.2,1 C-3,-3 -1.5,-5 0,-5.4 C1.5,-5 3,-3 3.2,1 L2,9 L0,7.6 L-2,9 Z";
+var LOGO = "M-60,-4 C-40,-14 -18,-12 -6,-6 L-3,-12 L0,-14 L3,-12 L6,-6 C18,-12 40,-14 60,-4 C40,-6 22,-2 8,4 L6,18 L10,30 L0,27 L-10,30 L-6,18 L-8,4 C-22,-2 -40,-6 -60,-4 Z";
+
+function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+function prog(t, a, b) { return clamp((t - a) / (b - a), 0, 1); }
+function eo(x) { return 1 - Math.pow(1 - x, 3); }
+function eio(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+function back(x) { var c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); }
+function el(tag, cls, html, css) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (css) e.style.cssText = css; ST.appendChild(e); return e; }
+function into(parent, tag, cls, html, css) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (css) e.style.cssText = css; parent.appendChild(e); return e; }
+function pct(g) { return (g > 0 ? "+" : g < 0 ? "-" : "") + Math.abs(g * 100).toFixed(2) + "%"; }
+
+/* a flapping bird as inline svg; wing in degrees */
+function birdSVG(size, color) {
+  return '<svg viewBox="-42 -24 84 44" width="' + size + '" height="' + (size * 44 / 84) + '" style="overflow:visible"><g fill="' + color + '"><path class="wl" d="' + WING + '"/><g transform="scale(-1,1)"><path class="wr" d="' + WING + '"/></g><path d="' + BODY + '"/></g></svg>';
+}
+function setWing(svgHost, deg) {
+  var a = svgHost.querySelector(".wl"), b = svgHost.querySelector(".wr");
+  a.setAttribute("transform", "rotate(" + deg + ")"); b.setAttribute("transform", "rotate(" + deg + ")");
+}
+/* headline split into words that rise in one after another */
+function words(parent, text, cls, css) {
+  var h = into(parent || ST, "div", cls, null, css);
+  text = text.replace(/\{([^}]+)\}/g, function (m, g) { return g.split(" ").map(function (w) { return "{" + w + "}"; }).join(" "); });
+  text.split(" ").forEach(function (w, i) {
+    var s = into(h, "span", "word", w.replace(/\{(.+?)\}/g, '<span style="color:var(--moss)">$1</span>'));
+    s.style.marginRight = "0.24em";
+  });
+  return h;
+}
+function riseWords(h, t, start, gap, dur) {
+  var ws = h.querySelectorAll(".word");
+  for (var i = 0; i < ws.length; i++) {
+    var p = eo(prog(t, start + i * gap, start + i * gap + dur));
+    ws[i].style.opacity = p; ws[i].style.transform = "translateY(" + ((1 - p) * 60) + "px)";
+  }
+}
+function fadeAll(t, D) {
+  var a = prog(t, 0, 0.35), b = 1 - prog(t, D - 0.3, D);
+  ST.style.opacity = Math.min(a, b);
+}
+function vignette() { el("div", "grain"); }
+
+/* ---------------- launch teaser: $KESTREL on Pons, 8 Dec 2026, 15:00 UTC ---------------- */
+var SCENES = [];
+function pop(e, t, a, b, dy) { var p = eo(prog(t, a, b)); e.style.opacity = p; e.style.transform = "translateY(" + ((1 - p) * (dy || 30)) + "px)"; return p; }
+function flock(n, seed) {
+  var out = [];
+  for (var i = 0; i < n; i++) {
+    var b = el("div", "abs", birdSVG(50 + (i % 3) * 30, i % 3 === 0 ? "#3DB37A" : "#26332B"));
+    out.push({ e: b, y: 160 + ((i * 137 + seed) % 700), sp: 0.7 + (i % 4) * 0.14, ph: i * 1.1, off: i * 190 });
+  }
+  return out;
+}
+function flyFlock(f, t, fade) {
+  f.forEach(function (b, i) {
+    var x = -300 + t * 620 * b.sp + b.off - 300;
+    b.e.style.transform = "translate(" + x + "px," + (b.y + Math.sin(t * 2 + b.ph) * 16) + "px)";
+    b.e.style.opacity = fade;
+    setWing(b.e, 26 * Math.sin(t * 11 + b.ph));
+  });
+}
+
+/* tease */
+SCENES.push({ d: 3.5, build: function () {
+  var s = {};
+  s.f = flock(8, 40);
+  s.h = words(null, "Something is about to {take flight.}", "abs h", "left:0;right:0;top:430px;text-align:center;font-size:100px");
+  vignette(); return s;
+}, draw: function (s, t) {
+  flyFlock(s.f, t, 0.9);
+  riseWords(s.h, t, 0.4, 0.12, 0.6);
+  var a = prog(t, 0, 0.4); ST.style.opacity = a;  /* cut hard into the drop */
+} });
+
+/* the reveal */
+SCENES.push({ d: 4.0, build: function () {
+  var s = {};
+  s.glow = el("div", "glow", null, "width:1500px;height:1500px;left:210px;top:-250px");
+  s.ring = el("div", "abs", null, "left:810px;top:130px;width:300px;height:300px;border-radius:50%;border:4px dashed #3DB37A");
+  s.logo = el("div", "abs", '<img src="/logo.png" style="width:240px;height:240px;border-radius:50%;display:block">', "left:840px;top:160px");
+  s.name = el("div", "abs h", "$KESTREL", "left:0;right:0;top:500px;text-align:center;font-size:230px");
+  s.sub = el("div", "abs sub", "The Kestrel token", "left:0;right:0;top:760px;text-align:center;font-size:42px");
+  vignette(); return s;
+}, draw: function (s, t) {
+  var lp = back(prog(t, 0, 0.6));
+  s.logo.style.transform = "scale(" + (0.3 + 0.7 * lp) + ")"; s.logo.style.opacity = prog(t, 0, 0.2);
+  s.ring.style.opacity = prog(t, 0.3, 0.7); s.ring.style.transform = "rotate(" + (t * 40) + "deg) scale(" + (0.8 + 0.2 * eo(prog(t, 0.3, 0.8))) + ")";
+  var np = eo(prog(t, 0.25, 0.9));
+  s.name.style.opacity = np; s.name.style.letterSpacing = (-0.035 + (1 - np) * 0.12) + "em";
+  pop(s.sub, t, 0.9, 1.4);
+  s.glow.style.opacity = 0.7 + 0.3 * Math.sin(t * 3);
+  fadeAll(t, this.d);
+} });
+
+/* where */
+SCENES.push({ d: 5.0, build: function () {
+  var s = {};
+  el("div", "abs kicker", "Launching on", "left:0;right:0;top:300px;justify-content:center");
+  s.h = words(null, "Pons", "abs h", "left:0;right:0;top:360px;text-align:center;font-size:260px;color:var(--moss)");
+  s.sub = words(null, "on Robinhood Chain", "abs h", "left:0;right:0;top:650px;text-align:center;font-size:80px");
+  s.f = flock(5, 300);
+  vignette(); return s;
+}, draw: function (s, t) {
+  riseWords(s.h, t, 0.15, 0.1, 0.6);
+  var hp = s.h.querySelector(".word"); hp.style.transform += " scale(" + (1 + 0.03 * Math.sin(t * 4)) + ")";
+  riseWords(s.sub, t, 0.7, 0.1, 0.55);
+  flyFlock(s.f, t, 0.35);
+  fadeAll(t, this.d);
+} });
+
+/* when */
+SCENES.push({ d: 5.5, build: function () {
+  var s = {};
+  el("div", "abs kicker", "Today, 8 Dec 2026", "left:0;right:0;top:200px;justify-content:center");
+  s.digits = [];
+  var D = ["1", "5", ":", "0", "0"];
+  var row = el("div", "abs", null, "left:0;right:0;top:290px;display:flex;justify-content:center");
+  D.forEach(function (d) {
+    var box = into(row, "div", null, null, d === ":" ? "width:70px;display:flex;align-items:center;justify-content:center;font-size:200px;font-weight:900;color:#3DB37A" : "position:relative;width:200px;height:270px;margin:0 10px;border-radius:26px;background:var(--cloud);border:2px solid var(--haze);overflow:hidden");
+    if (d === ":") { box.textContent = ":"; return; }
+    var reel = into(box, "div", "abs", null, "left:0;right:0;top:0");
+    for (var k = 0; k <= 10; k++) into(reel, "div", null, String((Number(d) + 10 - (10 - k)) % 10), "height:270px;line-height:270px;text-align:center;font-size:210px;font-weight:900;letter-spacing:-.03em");
+    into(box, "div", "abs", null, "left:0;right:0;top:134px;height:2px;background:#0A0F0C");
+    s.digits.push(reel);
+  });
+  s.utc = el("div", "abs h", "UTC", "left:0;right:0;top:600px;text-align:center;font-size:96px;color:var(--moss)");
+  s.cet = el("div", "abs", '<span class="tag" style="font-size:30px;padding:12px 26px">16:00 CET</span>', "left:0;right:0;top:740px;text-align:center");
+  vignette(); return s;
+}, draw: function (s, t) {
+  s.digits.forEach(function (reel, i) {
+    var p = eio(prog(t, 0.2 + i * 0.18, 1.5 + i * 0.18));
+    reel.style.transform = "translateY(" + (-(1 - p) * 270 * 10) + "px)";
+    reel.parentNode.style.opacity = prog(t, 0.1 + i * 0.12, 0.4 + i * 0.12);
+  });
+  pop(s.utc, t, 1.9, 2.4); pop(s.cet, t, 2.4, 2.9, 20);
+  fadeAll(t, this.d);
+} });
+
+/* stay safe */
+SCENES.push({ d: 5.0, build: function () {
+  var s = {};
+  s.ic = el("div", "abs", '<svg viewBox="0 0 24 24" width="120" height="120" fill="none" stroke="#3DB37A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>', "left:900px;top:150px");
+  s.h = words(null, "The only contract is the one we post.", "abs h", "left:0;right:0;top:320px;text-align:center;font-size:84px");
+  s.where = el("div", "abs", '<span class="tag" style="font-size:30px;padding:12px 26px;color:#E7EEE9;border-color:#3DB37A">kestrelfi.xyz</span><span class="tag" style="font-size:30px;padding:12px 26px;margin-left:20px;color:#E7EEE9;border-color:#3DB37A">X @kestrellfi</span>', "left:0;right:0;top:480px;text-align:center");
+  s.sub = el("div", "abs sub", "No contract exists before launch. Any address shared earlier, or from any other account, is not ours.", "left:360px;right:360px;top:610px;text-align:center");
+  vignette(); return s;
+}, draw: function (s, t) {
+  var ip = back(prog(t, 0.1, 0.6)); s.ic.style.opacity = prog(t, 0.1, 0.3); s.ic.style.transform = "scale(" + (0.6 + 0.4 * ip) + ")";
+  riseWords(s.h, t, 0.4, 0.07, 0.5);
+  pop(s.where, t, 1.3, 1.8, 20); pop(s.sub, t, 1.9, 2.5, 20);
+  fadeAll(t, this.d);
+} });
+
+/* end card */
+SCENES.push({ d: 4.5, build: function () {
+  var s = {};
+  s.glow = el("div", "glow", null, "width:1300px;height:1300px;left:310px;top:-150px");
+  s.logo = el("div", "abs", '<img src="/logo.png" style="width:170px;height:170px;border-radius:50%;display:block">', "left:875px;top:140px");
+  s.name = el("div", "abs h", "$KESTREL", "left:0;right:0;top:350px;text-align:center;font-size:150px");
+  s.when = el("div", "abs h", "Today &middot; 15:00 UTC &middot; Pons", "left:0;right:0;top:540px;text-align:center;font-size:64px;color:var(--moss)");
+  s.row = el("div", "abs", '<span class="tag">kestrelfi.xyz</span><span class="tag" style="margin-left:18px">X @kestrellfi</span>', "left:0;right:0;top:680px;text-align:center");
+  s.f = flock(6, 520);
+  vignette(); return s;
+}, draw: function (s, t) {
+  var lp = back(prog(t, 0, 0.5)); s.logo.style.transform = "scale(" + (0.5 + 0.5 * lp) + ")"; s.logo.style.opacity = prog(t, 0, 0.2);
+  var np = eo(prog(t, 0.2, 0.8)); s.name.style.opacity = np; s.name.style.transform = "scale(" + (0.92 + 0.08 * np) + ")";
+  pop(s.when, t, 0.6, 1.1, 20); pop(s.row, t, 1.0, 1.5, 20);
+  flyFlock(s.f, t + 1, 0.3);
+  s.glow.style.opacity = 0.7 + 0.3 * Math.sin(t * 1.6);
+  var a = prog(t, 0, 0.2), b = 1 - prog(t, this.d - 0.8, this.d); ST.style.opacity = Math.min(a, b);
+} });
+var cur = null, curIdx = -1;
+window.scene = function (i) { ST.innerHTML = ""; ST.style.opacity = 1; curIdx = i; cur = SCENES[i].build(); return SCENES[i].d; };
+window.frame = function (t) { SCENES[curIdx].draw(cur, t); };
+window.durations = function () { return SCENES.map(function (s) { return s.d; }); };
+window.ready = document.fonts.ready;
+</script>
+</body>
+</html>

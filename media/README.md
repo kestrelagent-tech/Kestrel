@@ -30,4 +30,7 @@ How the first promo (40 s, 1920x1080, 30 fps) was made:
 - `explainer-stage.html` holds the scenes of "How Kestrel works" (49.5 s). Its music was made with
   `KESTREL_DUR=49.5 KESTREL_CUTS=4,11,18,24.5,32,39,45 python3 media/music.py dark`
 
+- `launch-stage.html` is the $KESTREL launch teaser (27.5 s), music:
+  `KESTREL_DUR=27.5 KESTREL_CUTS=3.5,7.5,12.5,18,23 python3 media/music.py dark`
+
 Join the scenes with ffmpeg's concat demuxer and `-c copy`, then add the music with `-c:v copy`.
