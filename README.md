@@ -137,3 +137,8 @@ Kestrel is independent and not affiliated with Robinhood or Uniswap.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## License
+
+Code: MIT, see [LICENSE](LICENSE). The Schibsted Grotesk font files in `brand/fonts/` are under the
+SIL Open Font License 1.1, see [brand/fonts/OFL.txt](brand/fonts/OFL.txt).
