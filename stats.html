@@ -159,7 +159,7 @@
     }).join("") : '<tr><td colspan="5" class="muted">No token has dipped below -2% during market hours yet.</td></tr>';
     $("sRuns").textContent = st.runs.toLocaleString("en-US");
     $("sSince").textContent = "since " + utc(st.since);
-    $("asof").textContent = "Last run " + utc(st.updated) + ". Runs are scheduled every 15 minutes and usually land 30 to 60 minutes apart.";
+    $("asof").textContent = "Last run " + utc(st.updated) + ". Runs start about every 5 minutes.";
   });
 
   get("history.json", function (h) {

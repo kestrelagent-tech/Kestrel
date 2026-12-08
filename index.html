@@ -1296,7 +1296,7 @@
     <div class="paper-head">
       <p class="kicker">Paper mode, beside the live wallet</p>
       <h2 id="paperTitle">The agent, trading on paper in public</h2>
-      <p>A GitHub Action, scheduled every 15 minutes, runs the same <a href="https://github.com/kestrelagent-tech/Kestrel/tree/main/agent" target="_blank" rel="noopener">agent code</a> once in paper mode: real prices, simulated USDG, pool fees included, no wallet. GitHub starts scheduled runs late when it is busy, so runs often land 30 to 60 minutes apart; "Last run" shows the real time. Its state and every entry and exit are committed to the <a href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener">data branch</a>.</p>
+      <p>A GitHub Action, started about every 5 minutes, runs the same <a href="https://github.com/kestrelagent-tech/Kestrel/tree/main/agent" target="_blank" rel="noopener">agent code</a> once in paper mode: real prices, simulated USDG, pool fees included, no wallet. A run waits if the previous one is still going, so the gap between runs can stretch; "Last run" shows the real time. Its state and every entry and exit are committed to the <a href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener">data branch</a>.</p>
     </div>
     <div class="pstats">
       <div><small>Runs</small><b class="num" id="pRuns">-</b></div>
@@ -1317,7 +1317,7 @@
   <section class="reveal live-run" id="live" aria-labelledby="liveTitle" hidden>
     <p class="kicker">Real money, on chain</p>
     <h2 id="liveTitle">The agent, trading for real</h2>
-    <p class="lede">A separate wallet runs the same code with <code>LIVE=1</code>, switched on 8 Dec 2026. <b id="lSwaps">Checking its swaps.</b> Every buy and sell below is an on-chain transaction you can open. Exits are checked each time the GitHub Action runs, often 30 to 60 minutes apart, so a stop can fill past -4%.</p>
+    <p class="lede">A separate wallet runs the same code with <code>LIVE=1</code>, switched on 8 Dec 2026. <b id="lSwaps">Checking its swaps.</b> Every buy and sell below is an on-chain transaction you can open. Exits are checked each time the agent runs, about every 5 minutes, so a stop can fill a little past -4%.</p>
     <div class="lw">
       <div class="lw-addr"><small>Wallet</small><a id="lAddr" class="num" href="#" target="_blank" rel="noopener">-</a><button type="button" id="lCopy">Copy</button></div>
       <div class="lw-stats">
@@ -1824,7 +1824,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     return "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(shareUrl(sym, g));
   }
 
-  /* ---------- 48h gap history, recorded every 15 minutes by a GitHub Action ---------- */
+  /* ---------- 48h gap history, recorded on every agent run ---------- */
   var history = null;
   function loadHistory() {
     var x = new XMLHttpRequest();

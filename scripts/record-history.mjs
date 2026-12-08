@@ -1,5 +1,5 @@
 // Records one snapshot of every stock token's gap and appends it to a rolling 48-hour history.
-// Run by .github/workflows/history.yml every 15 minutes; the result lives on the `data` branch.
+// Run by .github/workflows/history.yml on every agent run; the result lives on the `data` branch.
 //   node scripts/record-history.mjs <path-to-history.json>
 import fs from "node:fs";
 import { scan, exportPoolHints, usePoolHints } from "../lib/core.js";

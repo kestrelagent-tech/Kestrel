@@ -147,7 +147,7 @@
       <li><b>Stop:</b> the on-chain price falls <b>4%</b> below the entry price.</li>
       <li><b>Time out:</b> the position has been open for <b>6 hours</b>.</li>
     </ul>
-    <p>Exits are checked each time the agent runs, so a stop can fill a little past -4% if the price moves fast between runs.</p>
+    <p>The agent runs about every 5 minutes, and exits are checked on each run, so a stop can fill a little past -4% if the price moves fast between runs.</p>
     <h3>How a live swap is sent</h3>
     <ul>
       <li>Every swap goes through Uniswap's SwapRouter02 with a minimum output set <b>1% under the quoted amount</b>, so the trade reverts instead of filling badly.</li>

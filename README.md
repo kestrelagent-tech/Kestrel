@@ -16,7 +16,7 @@ Live dashboard: https://www.kestrelfi.xyz
 | `api/scan.js` | Vercel function that returns the current gap of every stock token |
 | `lib/core.js` | The scanner, shared by the dashboard and the agent. No dependencies |
 | `api/og.js`, `api/share.js` | Share image and share page for one token (`/s/NVDA`) |
-| `scripts/` | The 15-minute snapshot and the Telegram/X dive alerts |
+| `scripts/` | The snapshot recorder and the posts to X |
 | `agent/` | The trading agent you run on your own machine |
 
 ## How a gap is measured
@@ -42,7 +42,8 @@ Every number on the dashboard can be checked without trusting this site:
   `currentMultiplier` from `https://api.robinhood.com/rhj/assets`.
 - **Gap history:** the [`data` branch](https://github.com/kestrelagent-tech/Kestrel/tree/data) holds
   `history.json`, written by the `Record gap history` GitHub Action in this repo. It is scheduled
-  every 15 minutes; GitHub often starts scheduled runs late, so in practice they land 30 to 60 minutes apart.
+  about every 5 minutes: Vercel Cron calls `api/cron-agent.js`, which starts the workflow on GitHub (the
+  agent's key never leaves GitHub). GitHub's own 15-minute schedule stays as a backup.
 - **Agent execution:** the same workflow runs `agent/agent.js` once in paper mode (real prices,
   simulated USDG, pool fees included, no wallet) and commits `state.json` and `dives.jsonl` to the
   `data` branch. Every run is listed under the repo's Actions tab.

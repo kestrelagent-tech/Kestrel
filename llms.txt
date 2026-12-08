@@ -20,7 +20,7 @@
 ## Paper agent
 
 - A GitHub Action runs agent/agent.js once per run in paper mode: real prices, simulated USDG, pool fees included, no wallet.
-- It is scheduled every 15 minutes. GitHub starts scheduled runs late when busy, so runs usually land 30 to 60 minutes apart.
+- It runs about every 5 minutes: Vercel Cron starts the GitHub workflow (api/cron-agent.js). GitHub's own 15-minute schedule stays as a backup.
 - Every run and its output: https://github.com/kestrelagent-tech/Kestrel/actions/workflows/history.yml
 - Its state, every entry and exit, and the 48 hour gap history are committed to https://github.com/kestrelagent-tech/Kestrel/tree/data
 
