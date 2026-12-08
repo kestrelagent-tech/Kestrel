@@ -1,0 +1,41 @@
+# Changelog
+
+What shipped, by date (UTC). Every entry links to code in this repository or to something on chain.
+
+## 2026-12-08
+
+### Token
+- **$KESTREL launched on Pons** at 15:00 UTC. Contract `0x99eEbb870f2a7BBf81610596e92370e6868Cb4b4`,
+  listed in [`token.json`](token.json) and on the site's token card.
+- **First burn:** 11,701,141 $KESTREL (1.17% of supply) sent to `0x000…dEaD`,
+  [tx 0x2996f7bc…](https://robinhoodchain.blockscout.com/tx/0x2996f7bc9392265ecc040ee3e9a32d78d38a2bc0ad294324b8a339de7ded7845).
+- **Transparency page** at [kestrelfi.xyz/transparency](https://www.kestrelfi.xyz/transparency): the contract, every
+  official wallet with its live balance, and every burn, each checked against its own receipt
+  ([`api/token.js`](api/token.js), [`transparency.html`](transparency.html)).
+- **Live token stats** on the token card: price, 24h change, liquidity and burned supply.
+
+### Agent
+- **Live wallet switched on:** the agent now also runs from a small funded public wallet,
+  [`0x6d5f…b599`](https://robinhoodchain.blockscout.com/address/0x6d5f670b6d124718674432d04c6a53c97792b599),
+  next to the paper run. It buys only when a discount passes every guard.
+- **Guards before real funds** ([`agent/agent.js`](agent/agent.js), [`agent/live.js`](agent/live.js)):
+  the real fill, after pool fee and price impact, must still be 1% under the reference; every swap is
+  simulated before it is sent; approvals cover only the amount swapped; a total-loss limit stops new entries;
+  a repository variable switches the live run on and off.
+- **Bad-quote filter** ([`lib/core.js`](lib/core.js)): gaps built on a reference quote wider than 1% bid to ask,
+  or deeper than 8% in a deep pool, are flagged instead of traded.
+
+### Site
+- Left-hand navigation with icons, a live side card and a phone rail that opens and closes.
+- Token detail sheet, a gap log with 48 hours of history, share cards and dive alerts.
+- Kestrel Dive, a small game built on the live tickers.
+- "What is real and what is simulated" stated on the site, in the README and in [`llms.txt`](llms.txt).
+
+## 2026-12-07
+
+- **First release:** the gap board for every Robinhood Stock Token on Robinhood Chain, comparing each
+  Uniswap v3 pool price with Robinhood's reference price ([`lib/core.js`](lib/core.js), [`api/scan.js`](api/scan.js)).
+- **Public agent run in paper mode**, every GitHub Actions run logged, state committed to the
+  [`data` branch](https://github.com/kestrelagent-tech/Kestrel/tree/data).
+- Thin-pool filter, pool caching and RPC back-off, so the board keeps serving during rate limits.
+- 3D token globe, light and dark themes, real company logos.

@@ -108,6 +108,8 @@ traded. Both limits can be changed with `MAX_SPREAD` and `MAX_GAP`.
 - Site: https://www.kestrelfi.xyz
 - X: https://x.com/kestrellfi (double L; @kestrelfi with one L belongs to someone else)
 - Code: https://github.com/kestrelagent-tech/Kestrel
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
+- Transparency: https://www.kestrelfi.xyz/transparency
 
 Any other account or contract is not ours.
 

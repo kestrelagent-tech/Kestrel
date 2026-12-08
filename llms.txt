@@ -46,4 +46,5 @@
 
 - Official X account: https://x.com/kestrellfi (double L; @kestrelfi with one L belongs to someone else). Any other account is not ours.
 - Code: https://github.com/kestrelagent-tech/Kestrel (MIT)
+- Changelog, dated: https://github.com/kestrelagent-tech/Kestrel/blob/main/CHANGELOG.md
 - Run it yourself: `git clone https://github.com/kestrelagent-tech/Kestrel kestrel && cd kestrel/agent && node agent.js`
