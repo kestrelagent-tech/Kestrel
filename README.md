@@ -113,8 +113,13 @@ Any other account or contract is not ours.
 
 ## $KESTREL
 
-No token contract has been published yet. The only valid contract will be the one listed on
-[kestrelfi.xyz](https://www.kestrelfi.xyz) and in `token.json` in this repo.
+Launched on Pons (Robinhood Chain) on 8 Dec 2026 at 15:00 UTC.
+
+- Contract: `0x99eEbb870f2a7BBf81610596e92370e6868Cb4b4`
+- Chart: [DexScreener](https://dexscreener.com/robinhood/0x662fff24ee9f012365a8cc38b203e976febdeffc44d6b759effcdb76e63c9dda)
+
+This is the only official contract; it is also listed on [kestrelfi.xyz](https://www.kestrelfi.xyz) and in
+`token.json`. The token gives no share of the agent's trades or profits.
 
 ## Run the agent
 
