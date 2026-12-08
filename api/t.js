@@ -36,7 +36,8 @@ export default async function handler(req, res) {
   const sym = String(req.query.s || "").toUpperCase().replace(/[^A-Z0-9.]/g, "").slice(0, 10);
   const snap = await snapshot();
   const rows = (snap && snap.rows) || [];
-  const row = rows.find((r) => r.symbol === sym);
+  const found = rows.find((r) => r.symbol === sym);
+  const row = found && { ...found, name: String(found.name || found.symbol).replace(/\s*[•·-]\s*Robinhood Token$/i, "").trim() };
   res.setHeader("Content-Type", "text/html; charset=utf-8");
 
   const others = rows.filter((r) => r.symbol !== sym && r.gap != null).sort((a, b) => a.gap - b.gap).slice(0, 24)
