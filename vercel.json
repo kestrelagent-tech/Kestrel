@@ -1,9 +1,21 @@
 {
   "functions": {
-    "api/scan.js": { "maxDuration": 30 },
-    "api/og.js": { "maxDuration": 15, "includeFiles": "brand/fonts/**" }
+    "api/scan.js": {
+      "maxDuration": 30
+    },
+    "api/og.js": {
+      "maxDuration": 15,
+      "includeFiles": "brand/fonts/**"
+    },
+    "api/wallet.js": {
+      "maxDuration": 10,
+      "includeFiles": "live.json"
+    }
   },
   "rewrites": [
-    { "source": "/s/:sym", "destination": "/api/share?s=:sym" }
+    {
+      "source": "/s/:sym",
+      "destination": "/api/share?s=:sym"
+    }
   ]
 }

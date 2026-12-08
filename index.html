@@ -884,6 +884,25 @@
     .cta.wide-only{width:100%;justify-content:center;margin:14px 0 0;padding:12px 16px}
     .burger{display:none}
   }
+
+  /* live run */
+  .live-run{margin-top:72px}
+  .live-run[hidden]{display:none}
+  .live-run .lede{max-width:680px;color:var(--wing);margin:10px 0 0}
+  .live-run code{font-size:13px;background:var(--sky);border:1px solid var(--haze);border-radius:5px;padding:0 5px}
+  .lw{margin-top:20px;background:var(--cloud);border:1px solid var(--haze);border-radius:18px;padding:18px 20px;box-shadow:0 1px 2px var(--shadow);position:relative;overflow:hidden}
+  .lw:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--moss)}
+  .lw-addr{display:flex;align-items:center;flex-wrap:wrap}
+  .lw-addr small,.lw-stats small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--wing)}
+  .lw-addr small{width:100%;margin-bottom:4px}
+  .lw-addr a{font-size:16px;font-weight:700;color:var(--moss);word-break:break-all;margin-right:10px}
+  .lw-addr button{border:1px solid var(--haze);background:var(--sky);color:var(--ink);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .lw-stats{display:flex;flex-wrap:wrap;margin-top:14px;border-top:1px solid var(--haze)}
+  .lw-stats div{flex:1 1 25%;min-width:140px;padding:12px 12px 0 0}
+  .lw-stats b{font-size:22px;font-weight:900}
+  .lw-log{margin-top:12px;background:var(--cloud);border:1px solid var(--haze);border-radius:18px;padding:4px 20px}
+  .lw-log li:first-child{border-top:0}
+  .lw-log .tx{margin-left:10px;font-size:12px;font-weight:700;color:var(--moss)}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -1031,6 +1050,22 @@
     <p class="plinks"><a href="https://github.com/kestrelagent-tech/Kestrel/actions/workflows/history.yml" target="_blank" rel="noopener">Every run on GitHub Actions</a> <a href="https://github.com/kestrelagent-tech/Kestrel/blob/data/dives.jsonl" target="_blank" rel="noopener">dives.jsonl</a> <a href="https://github.com/kestrelagent-tech/Kestrel/blob/data/state.json" target="_blank" rel="noopener">state.json</a></p>
   </section>
 
+  <section class="reveal live-run" id="live" aria-labelledby="liveTitle" hidden>
+    <p class="kicker"><span class="k-n">04b</span>Real money, on chain</p>
+    <h2 id="liveTitle">The agent, trading for real</h2>
+    <p class="lede">A separate wallet runs the same code with <code>LIVE=1</code>. Every buy and sell below is an on-chain transaction you can open. Exits are checked each time the GitHub Action runs, often 30 to 60 minutes apart, so a stop can fill past -4%.</p>
+    <div class="lw">
+      <div class="lw-addr"><small>Wallet</small><a id="lAddr" class="num" href="#" target="_blank" rel="noopener">-</a><button type="button" id="lCopy">Copy</button></div>
+      <div class="lw-stats">
+        <div><small>USDG balance</small><b class="num" id="lUsdg">-</b></div>
+        <div><small>ETH for gas</small><b class="num" id="lEth">-</b></div>
+        <div><small>Open positions</small><b class="num" id="lOpen">-</b></div>
+        <div><small>Realized, USDG</small><b class="num" id="lPnl">-</b></div>
+      </div>
+    </div>
+    <ol class="log lw-log" id="lLog"><li class="note">No live trade yet. The agent only buys when a token in a deep enough pool sits 2% or more below its market price.</li></ol>
+  </section>
+
   <section class="reveal token" id="token" aria-labelledby="tokenTitle">
     <span class="tring"><img class="tlogo" src="/brand/icon-512.png" alt="Kestrel logo" width="84" height="84"></span>
     <div>
@@ -1173,7 +1208,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
       for (var k = 0; k < mlinks.length; k++) mlinks[k].className = mlinks[k].getAttribute("data-s") === id ? "on" : "";
       place(hit);
     }
-    var ids = ["board", "gaplog", "method", "paper", "token", "agent", "verify"];
+    var ids = ["board", "gaplog", "method", "paper", "live", "token", "agent", "verify"];
     function check() {
       var mid = window.innerHeight * 0.35, best = null;
       for (var i = 0; i < ids.length; i++) {
@@ -1182,7 +1217,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
         var r = el.getBoundingClientRect();
         if (r.top <= mid && r.bottom > mid) best = ids[i];
       }
-      if (best === "agent") best = "paper";
+      if (best === "agent" || best === "live") best = "paper";
       setActive(best);
     }
     var raf = null;
@@ -1615,7 +1650,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     if (deep) $("hDeep").innerHTML = pct(deep.g) + "<em>" + esc(deep.s) + "</em>";
     $("hNear").innerHTML = near + "<em>checks at -1% to -2%</em>";
     if (best) $("hOften").innerHTML = esc(best.s) + "<em>" + Math.round(best.v * 100) + "% of checks</em>";
-    $("hChecks").innerHTML = checks.toLocaleString("en-US") + "<em>every 15 min</em>";
+    $("hChecks").innerHTML = checks.toLocaleString("en-US") + "<em>by the GitHub Action, last 48 h</em>";
   }
 
   /* ---------- token detail sheet ---------- */
@@ -2012,6 +2047,52 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
   }
   loadPaper();
   setInterval(loadPaper, 120000);
+  /* live run: shown only once live.json names a wallet */
+  function loadLive() {
+    getJSON("/live.json?t=" + Math.floor(Date.now() / 60000), function (cfg) {
+      if (!cfg || !/^0x[0-9a-fA-F]{40}$/.test(cfg.address || "")) return;
+      var addr = cfg.address, sec = $("live");
+      sec.hidden = false;
+      if (sec.className.indexOf(" in") < 0) sec.className += " in";
+      var a = $("lAddr"); a.textContent = addr; a.href = "https://robinhoodchain.blockscout.com/address/" + addr;
+      $("lCopy").onclick = function () { var b = this; if (navigator.clipboard) navigator.clipboard.writeText(addr).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1500); }); };
+      getJSON("/api/wallet", function (w) {
+        if (!w || w.usdg == null) return;
+        $("lUsdg").textContent = w.usdg.toFixed(2);
+        $("lEth").textContent = w.eth < 0.0001 ? w.eth.toExponential(1) : w.eth.toFixed(4);
+      });
+      var base = "https://raw.githubusercontent.com/kestrelagent-tech/Kestrel/data/", bust = "?t=" + Math.floor(Date.now() / 120000);
+      getJSON(base + "live-state.json" + bust, function (st) {
+        if (!st) return;
+        $("lOpen").textContent = st.positions ? Object.keys(st.positions).length : 0;
+        var p = st.realizedUsdg || 0; $("lPnl").textContent = (p > 0 ? "+" : "") + p.toFixed(2);
+      });
+      var x = new XMLHttpRequest();
+      x.open("GET", base + "live-trades.jsonl" + bust);
+      x.onload = function () {
+        if (x.status !== 200) return;
+        var ev = [];
+        String(x.responseText || "").split("\n").filter(Boolean).slice(-20).reverse().forEach(function (l) { try { ev.push(JSON.parse(l)); } catch (e) {} });
+        if (!ev.length) return;
+        $("lLog").innerHTML = ev.map(function (e) {
+          var kind = e.type === "dive" ? "Buy" : e.type === "climb" ? "Sell" : "Error";
+          var tx = e.tx ? '<a class="tx" href="https://robinhoodchain.blockscout.com/tx/' + esc(e.tx) + '" target="_blank" rel="noopener">tx ' + esc(String(e.tx).slice(0, 10)) + "</a>" : "";
+          return '<li><time class="num" datetime="' + esc(e.t) + '">' + when(e.t) + "</time><span><b>" + kind + " " + esc(e.symbol || "") + '</b> <span class="muted">' + esc(e.note || "") + "</span>" + tx + "</span><span></span></li>";
+        }).join("");
+      };
+      x.send();
+    });
+  }
+  function getJSON(url, cb) {
+    var x = new XMLHttpRequest();
+    x.open("GET", url);
+    x.onload = function () { var j = null; if (x.status === 200) { try { j = JSON.parse(x.responseText); } catch (e) {} } cb(j); };
+    x.onerror = function () { cb(null); };
+    x.send();
+  }
+  loadLive();
+  setInterval(loadLive, 120000);
+
   loadToken();
   loadHistory();
   setInterval(loadHistory, 300000);

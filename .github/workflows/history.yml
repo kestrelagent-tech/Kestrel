@@ -1,4 +1,4 @@
-name: Record gap history and run the paper agent
+name: Record gap history and run the agent
 
 on:
   schedule:
@@ -17,7 +17,9 @@ concurrency:
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
+    env:
+      HAS_LIVE: ${{ secrets.LIVE_PRIVATE_KEY != '' }}
     steps:
       - uses: actions/checkout@v5
 
@@ -35,6 +37,8 @@ jobs:
             git show FETCH_HEAD:dives.jsonl > /tmp/dives.jsonl 2>/dev/null || true
             git show FETCH_HEAD:pools.json > /tmp/pools.json 2>/dev/null || rm -f /tmp/pools.json
             git show FETCH_HEAD:notify.json > /tmp/notify.json 2>/dev/null || rm -f /tmp/notify.json
+            git show FETCH_HEAD:live-state.json > /tmp/live-state.json 2>/dev/null || rm -f /tmp/live-state.json
+            git show FETCH_HEAD:live-trades.jsonl > /tmp/live-trades.jsonl 2>/dev/null || rm -f /tmp/live-trades.jsonl
           fi
 
       - name: Record a snapshot
@@ -54,6 +58,25 @@ jobs:
           RPC_GAP_MS: "350"
         run: node agent/agent.js
 
+      - name: Run the agent live (only when the LIVE_PRIVATE_KEY secret is set)
+        if: env.HAS_LIVE == 'true'
+        continue-on-error: true
+        working-directory: agent
+        env:
+          ONCE: "1"
+          LIVE: "1"
+          PRIVATE_KEY: ${{ secrets.LIVE_PRIVATE_KEY }}
+          STATE_FILE: /tmp/live-state.json
+          LOG_FILE: /tmp/live-trades.jsonl
+          POOL_HINTS: /tmp/pools.json
+          SIZE_USDG: ${{ vars.LIVE_SIZE_USDG || '10' }}
+          MAX_POSITIONS: ${{ vars.LIVE_MAX_POSITIONS || '2' }}
+          RPC_CHUNK: "25"
+          RPC_GAP_MS: "350"
+        run: |
+          npm install --no-audit --no-fund --omit=dev --loglevel=error
+          node agent.js
+
       - name: Announce new dives (only when Telegram or X secrets are set)
         continue-on-error: true
         env:
@@ -66,6 +89,7 @@ jobs:
         run: node scripts/notify.mjs /tmp/scan.json /tmp/notify.json
 
       - name: Publish to the data branch
+        if: always()
         run: |
           mkdir -p /tmp/out && cd /tmp/out
           git init -q -b data
@@ -74,10 +98,13 @@ jobs:
           [ -f /tmp/pools.json ] || echo '{"pools":{}}' > /tmp/pools.json
           [ -f /tmp/notify.json ] || echo '{"sent":{}}' > /tmp/notify.json
           cp /tmp/history.json /tmp/pools.json /tmp/state.json /tmp/dives.jsonl /tmp/notify.json .
+          # live run files, kept only once a live run has written them
+          for f in live-state.json live-trades.jsonl; do [ -f /tmp/$f ] && cp /tmp/$f . && git add $f || true; done
           # this branch only holds data: tell Vercel not to build it
           echo '{"git":{"deploymentEnabled":false}}' > vercel.json
           git config user.name "kestrelagent-tech"
           git config user.email "kestrelagent-tech@users.noreply.github.com"
           git add history.json pools.json state.json dives.jsonl notify.json vercel.json
+          ls live-state.json live-trades.jsonl 2>/dev/null | xargs -r git add
           git commit -q -m "Gap history"
           git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data

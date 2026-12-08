@@ -51,6 +51,20 @@ Every number on the dashboard can be checked without trusting this site:
 The dashboard only reads public prices. It holds no funds, asks for no wallet and signs nothing.
 Trades happen only when someone runs the agent in `agent/` with their own key.
 
+## Live run (real money)
+
+The workflow can also run the agent with real funds, from a wallet used for nothing else. It stays off
+until these are set:
+
+1. Create a fresh wallet and fund it with a small amount of USDG plus a little ETH for gas on Robinhood Chain.
+2. Add its private key as the repository secret `LIVE_PRIVATE_KEY` (Settings > Secrets and variables > Actions).
+   It is only read inside the Actions run and never written to the repo or the logs.
+3. Put the wallet's public address in `live.json`. The site then shows the wallet, its balances, and every
+   buy and sell with a link to the transaction.
+4. Optional repository variables: `LIVE_SIZE_USDG` (default 10 USDG per entry) and `LIVE_MAX_POSITIONS` (default 2).
+
+Exits are checked each time the Action runs. GitHub starts scheduled runs late, so a stop can fill past -4%.
+
 ## Dive alerts on Telegram and X
 
 The 15-minute workflow runs `scripts/notify.mjs` after each snapshot. It posts a token at most once

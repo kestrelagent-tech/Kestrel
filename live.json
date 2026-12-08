@@ -1,0 +1,4 @@
+{
+  "address": "",
+  "note": "Public address of the wallet the live agent trades from. Empty until the live run starts. The private key is a GitHub Actions secret and never appears in this repo."
+}
