@@ -2116,7 +2116,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
   function rowOf(sym) { var p = null; if (data) data.rows.forEach(function (r) { if (r.symbol === sym) p = r; }); return p; }
   function bigSpark(sym) {
     var pts = history && history.points[sym];
-    if (!pts || pts.length < 2) return '<div class="sh-nochart">The 48 hour chart fills in as the GitHub Action records a check every 15 minutes.</div>';
+    if (!pts || pts.length < 2) return '<div class="sh-nochart">The 48 hour chart fills in as each run of the GitHub Action records a check.</div>';
     var W = 600, H = 170, pad = 8, n = pts.length;
     var lim = 0.03; pts.forEach(function (p) { lim = Math.max(lim, Math.abs(p[1]) * 1.2); });
     var t0 = pts[0][0], t1 = pts[n - 1][0] || t0 + 1;
