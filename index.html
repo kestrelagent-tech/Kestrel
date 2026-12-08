@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kestrel - stock token gap hunter on Robinhood Chain</title>
-<meta name="description" content="Kestrel watches every Robinhood Stock Token on Robinhood Chain and dives when the on-chain price slips below the real market price.">
+<meta name="description" content="Kestrel watches every Robinhood Stock Token on Robinhood Chain and flags when the on-chain price slips below the real market price. Read-only; its public agent run trades on paper.">
 <meta name="theme-color" content="#F4EFE3" id="themeColor">
 <script>
   (function () {
@@ -22,7 +22,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kestrel">
 <meta property="og:title" content="Kestrel - stock token gap hunter on Robinhood Chain">
-<meta property="og:description" content="Live gaps between every Robinhood Stock Token's on-chain price and its real market price, plus an open-source agent that dives on the discounts.">
+<meta property="og:description" content="Live gaps between every Robinhood Stock Token's on-chain price and its real market price, plus an open-source agent you can run yourself, shown here trading on paper.">
 <meta property="og:url" content="https://www.kestrelfi.xyz/">
 <meta property="og:image" content="https://www.kestrelfi.xyz/brand/og.png">
 <meta property="og:image:width" content="1200">
@@ -813,7 +813,7 @@
   <div class="ticker" id="ticker" aria-hidden="true"><div class="ticker-in" id="tickerIn"></div></div>
   <div class="closed" id="closed" hidden>
     <span class="closed-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg></span>
-    <div class="closed-tx"><b>Market feed closed for the weekend.</b> <span>Reference prices stay frozen until Sunday 8 pm New York time, so no new dives open. Gaps below are still live.</span></div>
+    <div class="closed-tx"><b>Market feed closed for the weekend.</b> <span>Reference prices stay frozen until Sunday 8 pm New York time, so the agent opens nothing new. Gaps below are still live.</span></div>
     <div class="closed-cd"><small>Reopens in</small><b class="num" id="closedCd">--</b></div>
   </div>
 
@@ -821,7 +821,7 @@
     <div class="hero-grid">
       <div class="hero-copy">
         <h1>Watching <span class="num" id="hWatch">--</span> stock tokens. <span class="n num" id="hDive">--</span> below market now.</h1>
-        <p>Every 15 seconds Kestrel checks each Robinhood Stock Token's on-chain price against its real market price, and flags the ones trading at a discount. Public prices only: no wallet, no funds.</p>
+        <p>Every 15 seconds Kestrel checks each Robinhood Stock Token's on-chain price against its real market price, and flags the ones trading at a discount. Public prices only: no wallet, no funds. The agent run shown on this page trades on paper.</p>
         <div class="hstats" aria-live="polite">
           <div><small>Above market</small><b class="num" id="sAbove">--</b></div>
           <div><small>Widest gap</small><b class="num" id="sWide">--</b></div>
@@ -847,7 +847,7 @@
         <div class="hz-tip" id="tip"></div>
       </div>
       <div class="hz-legend">
-        <span><i class="d"></i>2%+ below, a dive</span>
+        <span><i class="d"></i>2%+ below, a discount</span>
         <span><i class="p"></i>2%+ above</span>
         <span><i></i>Within 2%</span>
         <span class="hz-hint">Tap a bar for details</span>
@@ -856,7 +856,7 @@
 
     <div class="focus calm" id="focus" aria-live="polite">
       <span class="logo"></span>
-      <div class="what"><small>Deepest dive right now</small><b>Reading prices</b></div>
+      <div class="what"><small>Widest discount right now</small><b>Reading prices</b></div>
       <div class="big num"><small>Gap</small>--</div>
     </div>
   </section>
@@ -883,16 +883,16 @@
   <div class="reveal split">
     <section aria-labelledby="logTitle">
       <p class="kicker"><span class="k-n">02</span>Last 48 hours</p>
-      <h2 id="logTitle">Dive log</h2>
-      <div class="log-card"><ol class="log" id="log"><li class="note">Gaps of 2% or more from the recorded 48 hour history, plus any seen while this page is open.</li></ol></div>
+      <h2 id="logTitle">Gap log</h2>
+      <div class="log-card"><ol class="log" id="log"><li class="note">Price gaps of 2% or more from the recorded 48 hour history, plus any seen while this page is open. These are market readings, not trades; the paper agent's own entries and exits are in section 04.</li></ol></div>
     </section>
     <section aria-labelledby="howTitle">
       <p class="kicker"><span class="k-n">03</span>The method</p>
       <h2 id="howTitle">How it hunts</h2>
       <div class="steps-card"><ol class="steps">
         <li><span><b>Hover</b><p>Every 15 seconds it reads the Robinhood reference price (bid and ask midpoint, adjusted by the token multiplier) and the Uniswap v3 price against USDG.</p></span></li>
-        <li><span><b>Dive</b><p>When the on-chain price sits 2% or more below the reference while the market feed is live, the agent buys with USDG. A wallet cannot short, so premiums are only shown.</p></span></li>
-        <li><span><b>Climb out</b><p>It sells the same amount when the gap closes, when the price falls 4% under the entry, or after 6 hours.</p></span></li>
+        <li><span><b>Signal</b><p>When the on-chain price sits 2% or more below the reference while the market feed is live, that is a buy signal. The public run on this page only records a paper buy; an agent you run in live mode with your own key buys with USDG. A wallet cannot short, so premiums are only shown.</p></span></li>
+        <li><span><b>Climb out</b><p>The agent sells the same amount when the gap closes, when the price falls 4% under the entry, or after 6 hours.</p></span></li>
         <li><span><b>Wait out the weekend</b><p>From Friday 8 pm to Sunday 8 pm New York time the reference price is frozen, so it opens nothing new.</p></span></li>
       </ol></div>
     </section>
@@ -901,7 +901,7 @@
   <section class="reveal paper" aria-labelledby="paperTitle">
     <div class="paper-head">
       <p class="kicker"><span class="k-n">04</span>Paper mode, in the open</p>
-      <h2 id="paperTitle">The agent, running in public</h2>
+      <h2 id="paperTitle">The agent, trading on paper in public</h2>
       <p>A GitHub Action, scheduled every 15 minutes, runs the same <a href="https://github.com/kestrelagent-tech/Kestrel/tree/main/agent" target="_blank" rel="noopener">agent code</a> once in paper mode: real prices, simulated USDG, pool fees included, no wallet. GitHub starts scheduled runs late when it is busy, so runs often land 30 to 60 minutes apart; "Last run" shows the real time. Its state and every entry and exit are committed to the <a href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener">data branch</a>.</p>
     </div>
     <div class="pstats">
@@ -943,7 +943,7 @@
     <div>
       <p class="kicker">Open source</p>
       <h2 id="agentTitle">Run the agent on your machine</h2>
-      <p>Paper mode needs no wallet and no packages: it logs every dive and exit to a file. Live mode signs real swaps with your own key. Start with a fresh wallet and a small amount of USDG.</p>
+      <p>Paper mode needs no wallet and no packages: it logs every entry and exit to a file. Live mode signs real swaps with your own key. Start with a fresh wallet and a small amount of USDG.</p>
       <a class="link" href="https://github.com/kestrelagent-tech/Kestrel">Source on GitHub</a>
     </div>
     <div class="code">
@@ -1160,7 +1160,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     var c = 0; pts.forEach(function (p) { if (p[1] <= -0.02) c++; });
     return { hit: c, of: pts.length };
   }
-  var STATUS = { thin: ["Thin pool", "thin"], discount: ["Dive", "dive"], premium: ["Above", "prem"], "market-closed": ["Closed", "closed"], halted: ["Halted", "closed"], "no-ref": ["No reference", ""], none: ["Watching", ""] };
+  var STATUS = { thin: ["Thin pool", "thin"], discount: ["Discount", "dive"], premium: ["Above", "prem"], "market-closed": ["Closed", "closed"], halted: ["Halted", "closed"], "no-ref": ["No reference", ""], none: ["Watching", ""] };
 
   function logoUrl(r) { return "/api/logo?v=3&s=" + encodeURIComponent(r.symbol) + (r.logo ? "&u=" + encodeURIComponent(r.logo) : ""); }
   function logo(r, size) {
@@ -1217,7 +1217,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     var x0 = padL, x1 = W - padR, ax = narrow ? 2 : 6;
     var zTop = yOf(-0.02), zBot = yOf(-down);
     el("rect", { x: x0, y: zTop, width: Math.max(x1 - x0, 0), height: Math.max(zBot - zTop, 0), rx: 8, "class": "hz-zone" }, svg);
-    el("text", { x: x1 - 10, y: zBot - 10, "text-anchor": "end", "class": "hz-zone-l" }, svg).textContent = "Dive zone";
+    el("text", { x: x1 - 10, y: zBot - 10, "text-anchor": "end", "class": "hz-zone-l" }, svg).textContent = "Discount zone";
     el("line", { x1: x0, x2: x1, y1: zTop, y2: zTop, "class": "hz-diveline" }, svg);
     el("text", { x: ax, y: zTop + 4, "class": "hz-axis hz-axis-d num" }, svg).textContent = "-2%";
     [up, -down].forEach(function (g) {
@@ -1264,7 +1264,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     birdX = tx;
 
     var nd = pts.filter(function (p) { return p._cls === "dive"; }).length;
-    $("hzSub").textContent = pts.length + " tokens, sorted by gap. " + (nd ? nd + " in the dive zone." : "None in the dive zone right now.");
+    $("hzSub").textContent = pts.length + " tokens, sorted by gap. " + (nd ? nd + " at 2% or more below." : "None at 2% or more below right now.");
     $("hzScale").textContent = "+" + Math.round(up * 100) + "% / -" + Math.round(down * 100) + "%";
   }
 
@@ -1317,15 +1317,15 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     f.className = "focus v2" + (diving ? "" : " calm");
     f.innerHTML =
       '<div class="f-top">' + logo(p, 56) +
-        '<div class="what"><small><i class="f-dot"></i>' + (diving ? "Deepest dive right now" : "Closest to a dive") + "</small><b>" + esc(p.symbol) + "</b><span>" + esc(cleanName(p.name)) + "</span></div>" +
+        '<div class="what"><small><i class="f-dot"></i>' + (diving ? "Widest discount right now" : "Closest to the 2% line") + "</small><b>" + esc(p.symbol) + "</b><span>" + esc(cleanName(p.name)) + "</span></div>" +
         '<div class="big num"><small>Gap</small>' + pct(p.gap) + "</div></div>" +
       '<div class="f-stats num">' +
         "<div><small>Reference</small><b>" + fmt(p.ref) + "</b></div>" +
         "<div><small>On-chain</small><b>" + fmt(p.dex) + "</b></div>" +
         "<div><small>Pool</small><b>" + money(p.tvl) + "</b></div>" +
-        "<div><small>Dives, 48h</small><b>" + (dc ? dc.hit + "<em>/" + dc.of + "</em>" : "-") + "</b></div></div>" +
-      '<div class="f-meter"><div class="f-track"><i style="width:' + depth.toFixed(1) + '%"></i><span class="f-line" style="left:' + linePos.toFixed(1) + '%"><em>-2% dive line</em></span></div>' +
-        '<p class="num">' + (diving ? Math.abs(need).toFixed(2) + "% past the dive line" : need.toFixed(2) + "% more to reach a dive") + "</p></div>" +
+        "<div><small>2%+ below, 48h</small><b>" + (dc ? dc.hit + "<em>/" + dc.of + "</em>" : "-") + "</b></div></div>" +
+      '<div class="f-meter"><div class="f-track"><i style="width:' + depth.toFixed(1) + '%"></i><span class="f-line" style="left:' + linePos.toFixed(1) + '%"><em>-2% line</em></span></div>' +
+        '<p class="num">' + (diving ? Math.abs(need).toFixed(2) + "% past the 2% line" : need.toFixed(2) + "% more to reach the 2% line") + "</p></div>" +
       '<div class="f-acts">' +
         (p.pool ? '<a class="btn ghost sm" href="https://robinhoodchain.blockscout.com/address/' + p.pool + '" target="_blank" rel="noopener">View pool</a>' : "") +
         (diving ? '<a class="btn main sm" href="' + shareLink(p.symbol, p.gap) + '" target="_blank" rel="noopener">Share on X</a>' : "") + "</div>";
@@ -1468,7 +1468,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
       '<line class="dl" x1="0" x2="' + W + '" y1="' + Y(-0.02).toFixed(1) + '" y2="' + Y(-0.02).toFixed(1) + '"/>' +
       '<path class="a ' + (last[1] < 0 ? "below" : "") + '" d="' + area + '"/>' +
       '<path class="l ' + (last[1] < 0 ? "below" : "") + '" d="' + d + '" vector-effect="non-scaling-stroke"/></svg>' +
-      '<div class="sh-axis"><span>' + hours + " h ago</span><span>-2% dive line</span><span>now</span></div>";
+      '<div class="sh-axis"><span>' + hours + " h ago</span><span>-2% line</span><span>now</span></div>";
   }
   function renderSheet() {
     var p = rowOf(sheetSym);
@@ -1489,7 +1489,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
         "<div><small>On-chain</small><b>" + fmt(p.dex) + "</b></div>" +
         "<div><small>Pool size</small><b>" + money(p.tvl) + (p.thin ? ' <em>thin</em>' : "") + "</b></div>" +
         "<div><small>Fee tier</small><b>" + (p.fee ? (p.fee / 10000).toFixed(2) + "%" : "-") + "</b></div></div>" +
-      '<div class="sh-sec"><div class="sh-h"><b>Last 48 hours</b><span class="num">' + (pts.length ? "low " + pct(lo) + ", high " + pct(hi) + ", " + dives + " dive checks" : "") + "</span></div>" + bigSpark(p.symbol) + "</div>" +
+      '<div class="sh-sec"><div class="sh-h"><b>Last 48 hours</b><span class="num">' + (pts.length ? "low " + pct(lo) + ", high " + pct(hi) + ", " + dives + " checks at 2%+ below" : "") + "</span></div>" + bigSpark(p.symbol) + "</div>" +
       '<div class="sh-acts">' +
         (p.gap != null ? '<a class="btn main sm" href="' + shareLink(p.symbol, p.gap) + '" target="_blank" rel="noopener">Share on X</a>' : "") +
         (p.pool ? '<a class="btn ghost sm" href="https://robinhoodchain.blockscout.com/address/' + p.pool + '" target="_blank" rel="noopener">View pool</a>' : "") +

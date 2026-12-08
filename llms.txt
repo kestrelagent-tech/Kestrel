@@ -10,6 +10,13 @@
 - The live feed the page draws, including the commit it was built from: https://www.kestrelfi.xyz/api/scan
 - Deployed code: the footer of https://www.kestrelfi.xyz links the exact live commit
 
+## What is real and what is simulated
+
+- Real: every price on the page. Reference prices come live from Robinhood's API and on-chain prices from the Uniswap v3 pools; /api/scan returns both.
+- Real: the gap log. It lists price gaps of 2% or more seen in the recorded history. These are market readings, not trades.
+- Simulated: the public agent run. It trades on paper (simulated USDG, real prices, pool fees included). No wallet signs anything and no funds move.
+- Live trading only happens if someone runs agent/agent.js with LIVE=1 and their own key.
+
 ## Paper agent
 
 - A GitHub Action runs agent/agent.js once per run in paper mode: real prices, simulated USDG, pool fees included, no wallet.

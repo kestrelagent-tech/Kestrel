@@ -12,7 +12,7 @@ Live dashboard: https://www.kestrelfi.xyz
 
 | Path | What it does |
 |---|---|
-| `index.html` | The dashboard: horizon chart, live board and dive log |
+| `index.html` | The dashboard: gap map, live board and gap log |
 | `api/scan.js` | Vercel function that returns the current gap of every stock token |
 | `lib/core.js` | The scanner, shared by the dashboard and the agent. No dependencies |
 | `api/og.js`, `api/share.js` | Share image and share page for one token (`/s/NVDA`) |
@@ -64,6 +64,13 @@ It stays silent until you add these repository secrets (Settings > Secrets and v
 
 Each post links to `/s/<TICKER>?g=<gap>`, which shows a share card drawn by `api/og.js` and then opens
 that token on the dashboard.
+
+## What is real and what is simulated
+
+- **Real:** every price on the site (Robinhood API reference, Uniswap v3 on-chain) and the gap log, which lists
+  price gaps of 2% or more. Gaps are market readings, not trades.
+- **Simulated:** the public agent run. It trades on paper with real prices and pool fees; no wallet, no funds.
+- **Live trading** only happens when you run `agent/agent.js` with `LIVE=1` and your own key.
 
 ## Official links
 
