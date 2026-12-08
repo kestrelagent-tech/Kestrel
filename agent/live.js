@@ -40,8 +40,10 @@ const router02 = [{
 }];
 
 export async function init() {
-  const pk = process.env.PRIVATE_KEY;
-  if (!pk || !/^0x[0-9a-fA-F]{64}$/.test(pk)) throw new Error("PRIVATE_KEY missing or malformed (0x + 64 hex)");
+  // accept the key with or without 0x, and ignore stray spaces or newlines from pasting
+  let pk = (process.env.PRIVATE_KEY || "").trim();
+  if (/^[0-9a-fA-F]{64}$/.test(pk)) pk = "0x" + pk;
+  if (!/^0x[0-9a-fA-F]{64}$/.test(pk)) throw new Error("PRIVATE_KEY missing or malformed (64 hex characters, 0x optional)");
   const account = privateKeyToAccount(pk);
   const pub = createPublicClient({ chain: robinhood, transport: http(CHAIN.rpc) });
   const wallet = createWalletClient({ account, chain: robinhood, transport: http(CHAIN.rpc) });
