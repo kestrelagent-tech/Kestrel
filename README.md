@@ -48,8 +48,9 @@ Every number on the dashboard can be checked without trusting this site:
   `data` branch. Every run is listed under the repo's Actions tab.
 - **Deployed code:** the footer of the site links the exact commit that is live.
 
-The dashboard only reads public prices. It holds no funds, asks for no wallet and signs nothing.
-Trades happen only when someone runs the agent in `agent/` with their own key.
+The dashboard only reads public prices and never asks visitors for a wallet. The agent trades the dives
+for real from one small public wallet, [`0x6d5f670b6d124718674432d04c6a53c97792b599`](https://robinhoodchain.blockscout.com/address/0x6d5f670b6d124718674432d04c6a53c97792b599),
+alongside a paper run of the same code.
 
 ## Live run (real money)
 
@@ -97,8 +98,10 @@ traded. Both limits can be changed with `MAX_SPREAD` and `MAX_GAP`.
 
 - **Real:** every price on the site (Robinhood API reference, Uniswap v3 on-chain) and the gap log, which lists
   price gaps of 2% or more. Gaps are market readings, not trades.
-- **Simulated:** the public agent run. It trades on paper with real prices and pool fees; no wallet, no funds.
-- **Live trading** only happens when you run `agent/agent.js` with `LIVE=1` and your own key.
+- **Real:** the live agent wallet [`0x6d5f670b6d124718674432d04c6a53c97792b599`](https://robinhoodchain.blockscout.com/address/0x6d5f670b6d124718674432d04c6a53c97792b599).
+  A GitHub Action runs `agent/agent.js` with `LIVE=1`; every buy and sell is an on-chain swap, logged with its
+  transaction hash in `live-trades.jsonl` on the `data` branch. It is sized small on purpose.
+- **Simulated:** a paper run of the same agent, with real prices and pool fees, kept for comparison.
 
 ## Official links
 

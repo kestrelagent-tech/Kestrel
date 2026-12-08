@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kestrel - stock token gap hunter on Robinhood Chain</title>
-<meta name="description" content="Kestrel watches every Robinhood Stock Token on Robinhood Chain and flags when the on-chain price slips below the real market price. Read-only; its public agent run trades on paper.">
+<meta name="description" content="Kestrel watches every Robinhood Stock Token on Robinhood Chain and flags when the on-chain price slips below the real market price. Its open-source agent trades the dives from a small public wallet, every swap on chain.">
 <meta name="theme-color" content="#F4EFE3" id="themeColor">
 <script>
   (function () {
@@ -23,7 +23,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kestrel">
 <meta property="og:title" content="Kestrel - stock token gap hunter on Robinhood Chain">
-<meta property="og:description" content="Live gaps between every Robinhood Stock Token's on-chain price and its real market price, plus an open-source agent you can run yourself, shown here trading on paper.">
+<meta property="og:description" content="Live gaps between every Robinhood Stock Token's on-chain price and its real market price, plus an open-source agent that trades them from a public wallet, every swap verifiable on chain.">
 <meta property="og:url" content="https://www.kestrelfi.xyz/">
 <meta property="og:image" content="https://www.kestrelfi.xyz/brand/og.png">
 <meta property="og:image:width" content="1200">
@@ -1199,7 +1199,7 @@
     <div class="hero-grid">
       <div class="hero-copy">
         <h1>Watching <span class="num" id="hWatch">--</span> stock tokens. <span class="n num" id="hDive">--</span> below market now.</h1>
-        <p>Every 15 seconds Kestrel checks each Robinhood Stock Token's on-chain price against its real market price, and flags the ones trading at a discount. Public prices only: no wallet, no funds. The agent run shown on this page trades on paper.</p>
+        <p>Every 15 seconds Kestrel checks each Robinhood Stock Token's on-chain price against its real market price, and flags the ones trading at a discount. An open-source agent trades those dives from a small public wallet, so every buy and sell is a transaction anyone can open. <a href="#live" style="color:var(--moss);font-weight:700">See the live wallet</a></p>
         <div class="hstats" aria-live="polite">
           <div><small>Above market</small><b class="num" id="sAbove">--</b></div>
           <div><small>Widest gap</small><b class="num" id="sWide">--</b></div>
@@ -1262,14 +1262,14 @@
     <section id="gaplog" aria-labelledby="logTitle">
       <p class="kicker">Last 48 hours</p>
       <h2 id="logTitle">Gap log</h2>
-      <div class="log-card"><ol class="log" id="log"><li class="note">Price gaps of 2% or more from the recorded 48 hour history, plus any seen while this page is open. These are market readings, not trades; the paper agent's own entries and exits are in section 04.</li></ol></div>
+      <div class="log-card"><ol class="log" id="log"><li class="note">Price gaps of 2% or more from the recorded 48 hour history, plus any seen while this page is open. These are market readings, not trades; the agent's own paper and live trades are further down.</li></ol></div>
     </section>
     <section id="method" aria-labelledby="howTitle">
       <p class="kicker">The method</p>
       <h2 id="howTitle">How it hunts</h2>
       <div class="steps-card"><ol class="steps">
         <li><span><b>Hover</b><p>Every 15 seconds it reads the Robinhood reference price (bid and ask midpoint, adjusted by the token multiplier) and the Uniswap v3 price against USDG.</p></span></li>
-        <li><span><b>Signal</b><p>When the on-chain price sits 2% or more below the reference while the market feed is live, that is a buy signal. The public run on this page only records a paper buy; an agent you run in live mode with your own key buys with USDG. A wallet cannot short, so premiums are only shown.</p></span></li>
+        <li><span><b>Signal</b><p>When the on-chain price sits 2% or more below the reference while the market feed is live, that is a buy signal. The live wallet then buys with USDG, after checking that the real fill, fee and price impact included, is still 1% or more under the reference. The paper run records the same entry without a wallet. A wallet cannot short, so premiums are only shown.</p></span></li>
         <li><span><b>Climb out</b><p>The agent sells the same amount when the gap closes, when the price falls 4% under the entry, or after 6 hours.</p></span></li>
         <li><span><b>Wait out the weekend</b><p>From Friday 8 pm to Sunday 8 pm New York time the reference price is frozen, so it opens nothing new.</p></span></li>
       </ol></div>
@@ -1278,7 +1278,7 @@
 
   <section class="reveal paper" id="paper" aria-labelledby="paperTitle">
     <div class="paper-head">
-      <p class="kicker">Paper mode, in the open</p>
+      <p class="kicker">Paper mode, beside the live wallet</p>
       <h2 id="paperTitle">The agent, trading on paper in public</h2>
       <p>A GitHub Action, scheduled every 15 minutes, runs the same <a href="https://github.com/kestrelagent-tech/Kestrel/tree/main/agent" target="_blank" rel="noopener">agent code</a> once in paper mode: real prices, simulated USDG, pool fees included, no wallet. GitHub starts scheduled runs late when it is busy, so runs often land 30 to 60 minutes apart; "Last run" shows the real time. Its state and every entry and exit are committed to the <a href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener">data branch</a>.</p>
     </div>
@@ -1364,11 +1364,11 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     <p class="lede">Nothing on this page needs trust. Each source below is public, and the code that reads it is open.</p>
     <div class="vgrid">
       <a class="vcard" href="https://api.robinhood.com/rhj/assets" target="_blank" rel="noopener"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span><small>Reference price</small><b>Robinhood public API</b><span>Bid and ask from <code>api.robinhood.com/rhj/prices</code>, times each token's <code>currentMultiplier</code>.</span></a>
-      <a class="vcard" href="https://robinhoodchain.blockscout.com/address/0x1f7d7550b1b028f7571e69a784071f0205fd2efa" target="_blank" rel="noopener"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l3-3 3 3M12 4v9M6 13l-3 3 3 3M3 16h7M18 13l3 3-3 3M21 16h-7"/></svg></span><small>On-chain price</small><b>Uniswap v3 factory</b><span>Pools of each token against USDG on Robinhood Chain (4663). Factory <code>0x1f7d…2efa</code>.</span></a>
-      <a class="vcard" href="https://robinhoodchain.blockscout.com/token/0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" target="_blank" rel="noopener"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5h4a1.8 1.8 0 0 1 0 3.6h-3a1.8 1.8 0 0 0 0 3.6h4M12 7v2.5M12 16.7v2.3"/></svg></span><small>Quote token</small><b>USDG</b><span>Every gap is priced in USDG, <code>0x5fc5…d168</code>.</span></a>
+      <a class="vcard" href="https://robinhoodchain.blockscout.com/address/0x1f7d7550b1b028f7571e69a784071f0205fd2efa" target="_blank" rel="noopener"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l3-3 3 3M12 4v9M6 13l-3 3 3 3M3 16h7M18 13l3 3-3 3M21 16h-7"/></svg></span><small>On-chain price</small><b>Uniswap v3 factory</b><span>Pools of each token against USDG (<code>0x5fc5…d168</code>) on Robinhood Chain (4663). Factory <code>0x1f7d…2efa</code>.</span></a>
+      <a class="vcard" href="https://robinhoodchain.blockscout.com/address/0x6d5f670b6d124718674432d04c6a53c97792b599" target="_blank" rel="noopener"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="12" rx="3"/><path d="M15.5 12.5h2M3.5 9.5h17"/></svg></span><small>Live wallet</small><b>Real swaps, on chain</b><span>The agent's own wallet, <code>0x6d5f…b599</code>. Every buy and sell is a transaction you can open.</span></a>
       <a class="vcard" href="/api/scan" target="_blank" rel="noopener"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 8-8M4 12a8 8 0 0 0 8 8M20 12a8 8 0 0 0-8-8M20 12a8 8 0 0 1-8 8"/><circle cx="12" cy="12" r="2.5"/></svg></span><small>Live feed</small><b>/api/scan</b><span>The exact JSON this page draws, with the commit it was built from.</span></a>
-      <a class="vcard" href="https://github.com/kestrelagent-tech/Kestrel/actions/workflows/history.yml" target="_blank" rel="noopener"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3.2"/><path d="M12 4.5V8M9.3 13h.01M14.7 13h.01M9.8 16.2h4.4"/></svg></span><small>Paper agent</small><b>Every run, logged</b><span>Each GitHub Actions run, with its full output.</span></a>
-      <a class="vcard" href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6"/></svg></span><small>Raw data</small><b>data branch</b><span><code>history.json</code>, <code>state.json</code> and <code>dives.jsonl</code>, committed by those runs.</span></a>
+      <a class="vcard" href="https://github.com/kestrelagent-tech/Kestrel/actions/workflows/history.yml" target="_blank" rel="noopener"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3.2"/><path d="M12 4.5V8M9.3 13h.01M14.7 13h.01M9.8 16.2h4.4"/></svg></span><small>Agent runs</small><b>Every run, logged</b><span>Each GitHub Actions run, paper and live, with its full output.</span></a>
+      <a class="vcard" href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6"/></svg></span><small>Raw data</small><b>data branch</b><span><code>history.json</code>, paper <code>dives.jsonl</code> and live <code>live-trades.jsonl</code>, committed by those runs.</span></a>
       <a class="vcard" href="https://github.com/kestrelagent-tech/Kestrel/blob/main/lib/core.js" target="_blank" rel="noopener"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14M5 12h14M5 19h14" opacity=".35"/><path d="M8 3v4M16 10v4M11 17v4"/></svg></span><small>The math</small><b>lib/core.js</b><span>Gap, pool depth and the 2% rule, in one file with no dependencies.</span></a>
       <a class="vcard" href="https://github.com/kestrelagent-tech/Kestrel/commits/main" target="_blank" rel="noopener"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><small>Deployed code</small><b id="vBuild">Commit history</b><span>The footer names the commit that is live right now.</span></a>
     </div>
@@ -1397,7 +1397,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     <div class="foot-top">
       <div class="foot-brand">
         <a class="foot-mark" href="/" aria-label="Kestrel home"><svg aria-hidden="true"><use xlink:href="#bird" href="#bird"/></svg>Kestrel</a>
-        <p>Price-gap hunter for Robinhood Stock Tokens. Reads public prices only and holds no funds.</p>
+        <p>Price-gap hunter for Robinhood Stock Tokens. Reads public prices, and trades the dives from one small public wallet.</p>
         <div class="foot-status"><span class="fdot" aria-hidden="true"></span><span id="footSession">Connecting</span><span class="sep">&middot;</span><a id="build" href="https://github.com/kestrelagent-tech/Kestrel/commits/main" target="_blank" rel="noopener">Build</a></div>
         <div class="foot-social">
           <a class="icon-btn" href="https://x.com/kestrellfi" target="_blank" rel="noopener me" aria-label="Kestrel on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 3h3.1l-6.8 7.8L22 21h-6.3l-4.9-6.4L5.2 21H2.1l7.3-8.3L1.8 3h6.4l4.4 5.9L17.7 3zm-1.1 16.2h1.7L7.3 4.7H5.5l11.1 14.5z"/></svg></a>
@@ -1405,7 +1405,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
         </div>
       </div>
       <nav class="foot-cols" aria-label="Footer">
-        <div><h4>Explore</h4><a href="#board">Live board</a><a href="#gaplog">Gap log</a><a href="#method">Method</a><a href="#paper">Paper agent</a><a href="#play">Kestrel Dive</a><a href="#verify">Proof</a></div>
+        <div><h4>Explore</h4><a href="#board">Live board</a><a href="#gaplog">Gap log</a><a href="#method">Method</a><a href="#paper">Paper agent</a><a href="#live">Live wallet</a><a href="#play">Kestrel Dive</a><a href="#verify">Proof</a></div>
         <div><h4>Data</h4><a href="/api/scan" target="_blank" rel="noopener">Live feed</a><a href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener">Gap history</a><a href="https://github.com/kestrelagent-tech/Kestrel/actions/workflows/history.yml" target="_blank" rel="noopener">Agent runs</a><a href="/llms.txt" target="_blank" rel="noopener">llms.txt</a></div>
         <div><h4>Build</h4><a href="https://github.com/kestrelagent-tech/Kestrel" target="_blank" rel="noopener">Source code</a><a href="/agent/README.md">Agent guide</a><a href="#agent">Run it yourself</a><a href="https://github.com/kestrelagent-tech/Kestrel/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a></div>
       </nav>

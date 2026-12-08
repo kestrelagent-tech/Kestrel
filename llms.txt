@@ -1,6 +1,6 @@
 # Kestrel
 
-> Kestrel compares the on-chain price of every Robinhood Stock Token on Robinhood Chain (chain 4663) with its reference market price, and shows the gap. The site only reads public prices. It holds no funds and never asks for a wallet.
+> Kestrel compares the on-chain price of every Robinhood Stock Token on Robinhood Chain (chain 4663) with its reference market price, and shows the gap. The site only reads public prices and never asks visitors for a wallet. The same open-source agent trades the dives with real funds from one small public wallet, 0x6d5f670b6d124718674432d04c6a53c97792b599, and every swap is an on-chain transaction.
 
 ## What each claim rests on
 
@@ -14,8 +14,8 @@
 
 - Real: every price on the page. Reference prices come live from Robinhood's API and on-chain prices from the Uniswap v3 pools; /api/scan returns both.
 - Real: the gap log. It lists price gaps of 2% or more seen in the recorded history. These are market readings, not trades.
-- Simulated: the public agent run. It trades on paper (simulated USDG, real prices, pool fees included). No wallet signs anything and no funds move.
-- Live trading only happens if someone runs agent/agent.js with LIVE=1 and their own key.
+- Real: the live agent wallet, 0x6d5f670b6d124718674432d04c6a53c97792b599 on Robinhood Chain (https://robinhoodchain.blockscout.com/address/0x6d5f670b6d124718674432d04c6a53c97792b599). A GitHub Action runs agent/agent.js with LIVE=1 and a key kept as a repository secret. It is sized small (a few USDG per trade, at most 2 positions, new entries stop after 3 USDG of realized loss). Its trades are committed to live-trades.jsonl on the data branch, each with its transaction hash.
+- Simulated: a second, paper run of the same agent, with simulated USDG, real prices and pool fees, so the rules can be compared with and without a wallet.
 
 ## Paper agent
 
