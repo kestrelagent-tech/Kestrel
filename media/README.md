@@ -34,3 +34,6 @@ How the first promo (40 s, 1920x1080, 30 fps) was made:
   `KESTREL_DUR=27.5 KESTREL_CUTS=3.5,7.5,12.5,18,23 python3 media/music.py dark`
 
 Join the scenes with ffmpeg's concat demuxer and `-c copy`, then add the music with `-c:v copy`.
+
+- `live-stage.html` is the "$KESTREL is live on Pons" video (25.5 s), music:
+  `KESTREL_DUR=25.5 KESTREL_CUTS=3,7,11.5,16.5,21 python3 media/music.py dark`
