@@ -27,6 +27,7 @@
 ## Rules the agent follows (see agent/agent.js)
 
 - Enters when a token trades 2% or more below reference, in a pool deep enough to trade, while the reference feed is live.
+- Ignores a gap when the reference quote is wider than 1% from bid to ask, or when the gap is over 8% in a deep pool: those are almost always bad quotes, not real discounts.
 - Exits when the gap closes, at a 4% stop from entry, or after 6 hours.
 - Opens nothing from Friday 8 pm to Sunday 8 pm New York time, when the reference is frozen.
 - A wallet cannot short, so tokens above reference are only shown.

@@ -1128,6 +1128,7 @@
   footer.foot nav a,footer.foot nav a:first-child{margin-left:0}
   .g-panel small{display:block;margin-top:4px;color:var(--wing);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
   @media (max-width:820px){ #game{height:320px} .game-card{border-radius:18px} }
+  .sh-warn{margin:14px 0 0;padding:12px 14px;border:1px dashed var(--warn-line);border-radius:12px;color:var(--warn-text);font-size:14px;line-height:1.5}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -1790,7 +1791,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
   function pct(g) { return g == null ? "-" : (g > 0 ? "+" : "") + (g * 100).toFixed(2) + "%"; }
   function cleanName(s) { return String(s || "").replace(/\s*•\s*Robinhood Token$/, ""); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function clsOf(g, r) { if (r && r.thin && g != null && (g <= -0.02 || g >= 0.02)) return "thin"; return g == null ? "" : g <= -0.02 ? "dive" : g >= 0.02 ? "prem" : ""; }
+  function clsOf(g, r) { if (r && (r.thin || r.skip) && g != null && (g <= -0.02 || g >= 0.02)) return "thin"; return g == null ? "" : g <= -0.02 ? "dive" : g >= 0.02 ? "prem" : ""; }
   function money(n) { if (n == null) return "-"; return n >= 1e6 ? "$" + (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? "$" + Math.round(n / 1e3) + "k" : "$" + Math.round(n); }
   function shareUrl(sym, g) { return location.origin + "/s/" + encodeURIComponent(sym) + (g != null ? "?g=" + g.toFixed(4) : ""); }
   function shareLink(sym, g) {
@@ -1824,7 +1825,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     var c = 0; pts.forEach(function (p) { if (p[1] <= -0.02) c++; });
     return { hit: c, of: pts.length };
   }
-  var STATUS = { thin: ["Thin pool", "thin"], discount: ["Discount", "dive"], premium: ["Above", "prem"], "market-closed": ["Closed", "closed"], halted: ["Halted", "closed"], "no-ref": ["No reference", ""], none: ["Watching", ""] };
+  var STATUS = { "wide-quote": ["Wide quote", "thin"], suspect: ["Unverified", "thin"], thin: ["Thin pool", "thin"], discount: ["Discount", "dive"], premium: ["Above", "prem"], "market-closed": ["Closed", "closed"], halted: ["Halted", "closed"], "no-ref": ["No reference", ""], none: ["Watching", ""] };
 
   function logoUrl(r) { return "/api/logo?v=3&s=" + encodeURIComponent(r.symbol) + (r.logo ? "&u=" + encodeURIComponent(r.logo) : ""); }
   function logo(r, size) {
@@ -1918,7 +1919,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     });
 
     var target = pts[0];
-    for (var ti = 0; ti < pts.length; ti++) { if (!pts[ti].thin) { target = pts[ti]; break; } }
+    for (var ti = 0; ti < pts.length; ti++) { if (!pts[ti].skip) { target = pts[ti]; break; } }
     var hoverY = narrow ? 20 : 24, scale = narrow ? 0.36 : 0.46;
     var tx = target._x;
     el("line", { x1: tx, x2: tx, y1: hoverY + 12, y2: target._y - r - 3, "class": "hz-drop" + (target._cls === "dive" ? "" : " calm") }, svg);
@@ -1969,7 +1970,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
   }
 
   function renderFocus() {
-    var pts = data.rows.filter(function (r) { return r.gap != null && !r.thin; }).sort(function (a, b) { return a.gap - b.gap; });
+    var pts = data.rows.filter(function (r) { return r.gap != null && !r.skip; }).sort(function (a, b) { return a.gap - b.gap; });
     var f = $("focus");
     if (!pts.length) return;
     var p = pts[0], diving = p.gap <= -0.02;
@@ -2153,6 +2154,8 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
         "<div><small>On-chain</small><b>" + fmt(p.dex) + "</b></div>" +
         "<div><small>Pool size</small><b>" + money(p.tvl) + (p.thin ? ' <em>thin</em>' : "") + "</b></div>" +
         "<div><small>Fee tier</small><b>" + (p.fee ? (p.fee / 10000).toFixed(2) + "%" : "-") + "</b></div></div>" +
+      (p.signal === "wide-quote" ? '<p class="sh-warn">The reference quote is too wide to trust right now (bid to ask ' + (p.spread * 100).toFixed(2) + '%), so this gap is not counted as a discount.</p>' :
+       p.signal === "suspect" ? '<p class="sh-warn">A gap this large in a deep pool usually means a bad reference quote, so it is not counted as a discount.</p>' : "") +
       '<div class="sh-sec"><div class="sh-h"><b>Last 48 hours</b><span class="num">' + (pts.length ? "low " + pct(lo) + ", high " + pct(hi) + ", " + dives + " checks at 2%+ below" : "") + "</span></div>" + bigSpark(p.symbol) + "</div>" +
       '<div class="sh-acts">' +
         (p.gap != null ? '<a class="btn main sm" href="' + shareLink(p.symbol, p.gap) + '" target="_blank" rel="noopener">Share on X</a>' : "") +
@@ -2249,6 +2252,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
       var j = null;
       try { j = JSON.parse(xhr.responseText); } catch (e) {}
       if (xhr.status !== 200 || !j || !j.rows) return fail(j && j.error ? j.error : "the scan did not finish");
+      j.rows.forEach(function (r) { r.skip = !!(r.thin || r.signal === "wide-quote" || r.signal === "suspect"); });
       data = j;
       $("err").style.display = "none";
       $("pulse").className = "pulse " + (j.session.open ? "on" : "off");
@@ -2260,7 +2264,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
       countTo($("hDive"), j.rows.filter(function (r) { return r.signal === "discount"; }).length);
       countTo($("sAbove"), j.rows.filter(function (r) { return r.signal === "premium"; }).length);
       var wide = null;
-      j.rows.forEach(function (r) { if (r.gap != null && !r.thin && (!wide || Math.abs(r.gap) > Math.abs(wide.gap))) wide = r; });
+      j.rows.forEach(function (r) { if (r.gap != null && !r.skip && (!wide || Math.abs(r.gap) > Math.abs(wide.gap))) wide = r; });
       var sw = $("sWide");
       if (wide) {
         var wideKey = wide.symbol + pct(wide.gap);
@@ -2294,7 +2298,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     countTo($("scTotal"), rows.length);
     countTo($("scBelow"), rows.filter(function (r) { return r.signal === "discount"; }).length);
     var deep = null;
-    rows.forEach(function (r) { if (!r.thin && (!deep || r.gap < deep.gap)) deep = r; });
+    rows.forEach(function (r) { if (!r.skip && (!deep || r.gap < deep.gap)) deep = r; });
     if (deep) {
       var w = $("scWide");
       w.textContent = deep.symbol + " " + pct(deep.gap);
@@ -2308,7 +2312,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
     sorted.forEach(function (r, i) {
       var h = Math.max(1, Math.abs(r.gap) / lim * (r.gap < 0 ? H - mid - 2 : mid - 2));
       var y = r.gap < 0 ? mid : mid - h;
-      html += '<rect class="' + (r.gap <= -0.02 && !r.thin ? "d" : "") + '" x="' + (i * bw + bw * 0.15).toFixed(2) + '" y="' + y.toFixed(1) + '" width="' + Math.max(bw * 0.7, 0.6).toFixed(2) + '" height="' + h.toFixed(1) + '" rx="0.6"/>';
+      html += '<rect class="' + (r.gap <= -0.02 && !r.skip ? "d" : "") + '" x="' + (i * bw + bw * 0.15).toFixed(2) + '" y="' + y.toFixed(1) + '" width="' + Math.max(bw * 0.7, 0.6).toFixed(2) + '" height="' + h.toFixed(1) + '" rx="0.6"/>';
     });
     svg.innerHTML = html;
   }

@@ -79,6 +79,12 @@ It stays silent until you add these repository secrets (Settings > Secrets and v
 Each post links to `/s/<TICKER>?g=<gap>`, which shows a share card drawn by `api/og.js` and then opens
 that token on the dashboard.
 
+## Guards against bad quotes
+
+A gap is only a signal when the reference quote is tight (bid to ask within 1%) and, in a deep pool, under 8%.
+Outside regular hours some quotes go wide or stale; those rows show as Wide quote or Unverified and are not
+traded. Both limits can be changed with `MAX_SPREAD` and `MAX_GAP`.
+
 ## What is real and what is simulated
 
 - **Real:** every price on the site (Robinhood API reference, Uniswap v3 on-chain) and the gap log, which lists
