@@ -124,6 +124,7 @@ traded. Both limits can be changed with `MAX_SPREAD` and `MAX_GAP`.
 - Code: https://github.com/kestrelagent-tech/Kestrel
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - Transparency: https://www.kestrelfi.xyz/transparency
+- Docs: https://www.kestrelfi.xyz/docs
 - Agent stats: https://www.kestrelfi.xyz/stats
 
 Any other account or contract is not ours.

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Docs - Kestrel</title>
+<meta name="description" content="How Kestrel works: where its prices come from, the guards that throw out bad quotes, the agent's entry and exit rules, paper and live runs, the $KESTREL token, and the risks.">
+<meta property="og:title" content="Kestrel docs">
+<meta property="og:description" content="How Kestrel finds price gaps on Robinhood Stock Tokens, and how its agent trades them.">
+<meta property="og:image" content="https://www.kestrelfi.xyz/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F4EFE3">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("kestrel-theme"); } catch (e) {}
+    if (t !== "dark" && t !== "light") t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--sky:#F4EFE3;--cloud:#FBF8F0;--haze:#D8D0BD;--wing:#5F6B60;--ink:#18231C;--moss:#1F5A3D;--moss-soft:#DDE8DD;--code-bg:#0F1712;--code-text:#E3EAE4;--font:"Schibsted Grotesk",-apple-system,"Segoe UI",Roboto,sans-serif}
+  :root[data-theme="dark"]{--sky:#0A0F0C;--cloud:#131A16;--haze:#26332B;--wing:#8EA195;--ink:#E7EEE9;--moss:#3DB37A;--moss-soft:#173022;--code-bg:#0A100C;--code-text:#DCE6DF}
+  *{box-sizing:border-box}
+  html{background:var(--sky);color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{margin:0;font-size:16.5px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  a{color:var(--moss)}
+  .top{max-width:1120px;margin:0 auto;padding:28px 22px 0;display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;color:var(--ink);text-decoration:none;font-weight:900;font-size:20px;letter-spacing:-.02em}
+  .brand img{width:34px;height:34px;border-radius:10px;margin-right:10px}
+  .back{font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--haze);border-radius:999px;padding:7px 14px;color:var(--ink);background:var(--cloud)}
+  .layout{max-width:1120px;margin:0 auto;padding:0 22px 90px;display:flex;align-items:flex-start}
+  nav.toc{flex:none;width:220px;position:-webkit-sticky;position:sticky;top:24px;margin:56px 40px 0 0;font-size:14px}
+  nav.toc b{display:block;color:var(--wing);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+  nav.toc a{display:block;color:var(--ink);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--haze)}
+  nav.toc a:hover{border-left-color:var(--moss);color:var(--moss)}
+  main{flex:1;min-width:0;max-width:720px}
+  .kicker{margin:56px 0 0;color:var(--moss);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+  h1{font-size:46px;line-height:1.02;letter-spacing:-.035em;margin:8px 0 0;font-weight:900}
+  .lede{color:var(--wing);margin:14px 0 0;font-size:18px}
+  h2{font-size:27px;letter-spacing:-.02em;margin:56px 0 6px;font-weight:900;scroll-margin-top:20px}
+  h3{font-size:18px;margin:26px 0 4px}
+  p{margin:10px 0}
+  code{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--cloud);border:1px solid var(--haze);border-radius:5px;padding:1px 5px;word-break:break-word}
+  pre{background:var(--code-bg);color:var(--code-text);border-radius:14px;padding:16px 18px;overflow-x:auto;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--cloud);border:1px solid var(--haze);border-radius:16px;margin:14px 0}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{text-align:left;color:var(--wing);font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:12px 14px 8px}
+  td{padding:10px 14px;border-top:1px solid var(--haze);vertical-align:top}
+  td:first-child{white-space:nowrap;font-weight:700}
+  .note{background:var(--moss-soft);border-radius:14px;padding:14px 18px;margin:16px 0}
+  ul,ol{padding-left:22px} li{margin:5px 0}
+  .live{font-weight:900}
+  .faq h3{margin-top:22px}
+  @media (max-width:860px){ nav.toc{display:none} }
+  @media (max-width:560px){ h1{font-size:36px} h2{font-size:24px} }
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="brand" href="/"><img src="/brand/icon-512.png" alt="">Kestrel</a>
+  <a class="back" href="/">&larr; Back to the board</a>
+</div>
+<div class="layout">
+  <nav class="toc" aria-label="On this page">
+    <b>On this page</b>
+    <a href="#what">What Kestrel is</a>
+    <a href="#prices">Where prices come from</a>
+    <a href="#signals">Signals and guards</a>
+    <a href="#hours">Market hours</a>
+    <a href="#agent">The agent</a>
+    <a href="#runs">Paper and live</a>
+    <a href="#verify">Check it yourself</a>
+    <a href="#token">$KESTREL</a>
+    <a href="#risks">Risks</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <main>
+    <p class="kicker">Docs</p>
+    <h1>How Kestrel works</h1>
+    <p class="lede">Everything the board shows and everything the agent does, with the exact numbers from the code. If this page and the code ever disagree, the code in <a href="https://github.com/kestrelagent-tech/Kestrel" target="_blank" rel="noopener">the repository</a> is right.</p>
+
+    <h2 id="what">What Kestrel is</h2>
+    <p>Robinhood Stock Tokens are tokens on Robinhood Chain (chain 4663) that track US stocks and ETFs. Each one has a real market price, quoted by Robinhood, and an on-chain price, set by whoever trades it in a Uniswap pool. Most of the time the two agree. Sometimes the on-chain price slips below the market price.</p>
+    <p>Kestrel does two things with that:</p>
+    <ol>
+      <li><b>The board</b> at <a href="/">kestrelfi.xyz</a> compares both prices for every stock token and shows the gap. It only reads public prices and never asks you for a wallet.</li>
+      <li><b>The agent</b>, open source in <a href="https://github.com/kestrelagent-tech/Kestrel/tree/main/agent" target="_blank" rel="noopener"><code>agent/</code></a>, buys a token when its gap is a real discount and sells when the gap closes. It runs in public twice: once on paper, and once from a small funded wallet.</li>
+    </ol>
+
+    <h2 id="prices">Where prices come from</h2>
+    <h3>Market price (the reference)</h3>
+    <p>Robinhood's public API: the midpoint of bid and ask from <code>api.robinhood.com/rhj/prices/&lt;TICKER&gt;</code>, multiplied by the token's <code>currentMultiplier</code> from <code>api.robinhood.com/rhj/assets</code>. The multiplier accounts for splits and how many shares one token stands for.</p>
+    <h3>On-chain price</h3>
+    <p>Uniswap v3 pools of each token against USDG (<code>0x5fc5…d168</code>), found through the factory <code>0x1f7d…2efa</code>. Kestrel checks every fee tier (0.01%, 0.05%, 0.3%, 1%), keeps the deepest pool, and reads its price from <code>slot0</code>.</p>
+    <h3>The gap</h3>
+<pre>gap = (on-chain price - market price) / market price</pre>
+    <p>A gap of -2.5% means the token costs 2.5% less on chain than the stock it tracks.</p>
+
+    <h2 id="signals">Signals and guards</h2>
+    <p>Every token gets exactly one signal per scan, checked in this order (<a href="https://github.com/kestrelagent-tech/Kestrel/blob/main/lib/core.js" target="_blank" rel="noopener"><code>lib/core.js</code></a>). Only <b>discount</b> can lead to a trade.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Signal</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td>no-pool</td><td>No Uniswap pool against USDG.</td></tr>
+        <tr><td>no-ref</td><td>No market quote from Robinhood.</td></tr>
+        <tr><td>market-closed</td><td>The reference is frozen for the weekend (see Market hours).</td></tr>
+        <tr><td>halted</td><td>Robinhood marks the stock as halted.</td></tr>
+        <tr><td>wide-quote</td><td>The gap is 2% or more, but the market quote is wider than <b>1%</b> from bid to ask, so the "market price" itself is not reliable.</td></tr>
+        <tr><td>thin</td><td>The gap is 2% or more, but the pool holds less than <b>$5,000</b>. A small trade would move the price.</td></tr>
+        <tr><td>suspect</td><td>The gap is deeper than <b>8%</b> in a deep pool. That almost always means a bad quote, not a real discount.</td></tr>
+        <tr><td>discount</td><td>On chain <b>2% or more below</b> market, and every guard above passed. The only signal the agent acts on.</td></tr>
+        <tr><td>premium</td><td>On chain 2% or more above market. Shown only: a wallet cannot short.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The <a href="/stats">stats page</a> counts how many raw dips below -2% there were and how many of them passed every guard.</p>
+
+    <h2 id="hours">Market hours</h2>
+    <p>Robinhood quotes stock tokens around the clock on weekdays. Times are New York time (ET).</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Session</th><th>ET</th><th>Trading</th></tr></thead>
+      <tbody>
+        <tr><td>Pre-market</td><td>04:00 to 09:30</td><td>Yes</td></tr>
+        <tr><td>Regular</td><td>09:30 to 16:00</td><td>Yes</td></tr>
+        <tr><td>After-hours</td><td>16:00 to 20:00</td><td>Yes</td></tr>
+        <tr><td>Overnight</td><td>20:00 to 04:00</td><td>Yes</td></tr>
+        <tr><td>Weekend</td><td>Fri 20:00 to Sun 20:00</td><td>No: the reference is frozen, so the agent opens nothing</td></tr>
+      </tbody>
+    </table></div>
+    <p>Outside the regular session quotes are often wider, which the 1% spread guard catches.</p>
+
+    <h2 id="agent">The agent</h2>
+    <h3>When it buys</h3>
+    <ul>
+      <li>The token's signal is <b>discount</b>.</li>
+      <li>Fewer positions are open than the limit (live: <b>2</b>).</li>
+      <li><b>Live only:</b> before buying, the agent asks the pool what the trade would really get, after the pool fee and price impact. It buys only if that fill is still <b>1% or more under</b> the market price.</li>
+      <li><b>Live only:</b> total realized losses are below the loss limit (live: <b>3 USDG</b>). After that it opens nothing new.</li>
+    </ul>
+    <h3>When it sells</h3>
+    <ul>
+      <li><b>Gap closed:</b> the gap is back within <b>0.3%</b> of the market price, while the market is open and the quote is tight enough to trust.</li>
+      <li><b>Stop:</b> the on-chain price falls <b>4%</b> below the entry price.</li>
+      <li><b>Time out:</b> the position has been open for <b>6 hours</b>.</li>
+    </ul>
+    <p>Exits are checked each time the agent runs, so a stop can fill a little past -4% if the price moves fast between runs.</p>
+    <h3>How a live swap is sent</h3>
+    <ul>
+      <li>Every swap goes through Uniswap's SwapRouter02 with a minimum output set <b>1% under the quoted amount</b>, so the trade reverts instead of filling badly.</li>
+      <li>Every swap is simulated first. A swap that would fail is never sent, so it costs no gas.</li>
+      <li>The router may spend only the amount of each swap, never an unlimited allowance.</li>
+      <li>The key lives only as a GitHub Actions secret. It never appears in the code, the site or the logs.</li>
+      <li>The live run has an off switch (a repository variable) that stops it at the next run without touching the key.</li>
+    </ul>
+
+    <h2 id="runs">Paper and live</h2>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>Paper run</th><th>Live wallet</th></tr></thead>
+      <tbody>
+        <tr><td>Money</td><td>Simulated USDG</td><td>Real USDG</td></tr>
+        <tr><td>Size</td><td>25 USDG per trade, up to 3 open</td><td>4 USDG per trade, up to 2 open</td></tr>
+        <tr><td>Prices and fees</td><td>Real prices, pool fee included</td><td>Real fills, on chain</td></tr>
+        <tr><td>Extra checks</td><td>None</td><td>Real fill quote, loss limit</td></tr>
+        <tr><td>Where it is logged</td><td><code>dives.jsonl</code> on the data branch</td><td><code>live-trades.jsonl</code>, each with its transaction</td></tr>
+      </tbody>
+    </table></div>
+    <p>The live wallet is <a href="https://robinhoodchain.blockscout.com/address/0x6d5f670b6d124718674432d04c6a53c97792b599" target="_blank" rel="noopener"><code>0x6d5f…b599</code></a>. It was funded and switched on on 8 Dec 2026, and it trades only when a discount passes every guard, so it can go days without a trade. Every swap it makes is posted on <a href="https://x.com/kestrellfi" target="_blank" rel="noopener">X</a> with its transaction.</p>
+
+    <h2 id="verify">Check it yourself</h2>
+    <ul>
+      <li><a href="/api/scan">/api/scan</a>: the exact data the board draws, with the commit it was built from.</li>
+      <li><a href="https://github.com/kestrelagent-tech/Kestrel/actions/workflows/history.yml" target="_blank" rel="noopener">Every agent run</a>, with its full output.</li>
+      <li><a href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener">The data branch</a>: gap history, stats, paper and live trades.</li>
+      <li><a href="/stats">Agent stats</a> and <a href="/transparency">Transparency</a>: built from the data branch and the chain, nothing typed by hand.</li>
+      <li><a href="https://github.com/kestrelagent-tech/Kestrel/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>: what shipped, by date.</li>
+    </ul>
+    <p>Run the agent yourself, on paper, with no wallet and no install:</p>
+<pre>git clone https://github.com/kestrelagent-tech/Kestrel kestrel
+cd kestrel/agent
+node agent.js</pre>
+
+    <h2 id="token">$KESTREL</h2>
+    <div class="tbl"><table>
+      <tbody>
+        <tr><td>Contract</td><td><code>0x99eEbb870f2a7BBf81610596e92370e6868Cb4b4</code> on Robinhood Chain. The only official one.</td></tr>
+        <tr><td>Launched</td><td>On <a href="https://ponsfamily.com/launchpad/0x99eebb870f2a7bbf81610596e92370e6868cb4b4" target="_blank" rel="noopener">Pons</a>, 8 Dec 2026 at 15:00 UTC, in an open pool from the first block. Its liquidity is locked: neither the team nor Pons can withdraw it.</td></tr>
+        <tr><td>Supply</td><td class="live" id="kSupply">-</td></tr>
+        <tr><td>Burned</td><td><span class="live" id="kBurned">-</span>, held by <code>0x000…dEaD</code>, where no key can move it.</td></tr>
+        <tr><td>Team wallet</td><td><span class="live" id="kTeam">-</span> (<a href="https://robinhoodchain.blockscout.com/address/0xff5fbb354c9d81451d429da332126cea86355d1b" target="_blank" rel="noopener"><code>0xff5f…5d1b</code></a>)</td></tr>
+        <tr><td>What it is</td><td>The community token of the Kestrel project.</td></tr>
+        <tr><td>What it is not</td><td>A share of the agent. It gives no claim on the agent's trades, profits or wallet, and no say in how the agent trades.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Live numbers, all wallets and every burn: <a href="/transparency">kestrelfi.xyz/transparency</a>.</p>
+
+    <h2 id="risks">Risks</h2>
+    <ul>
+      <li><b>A gap is not a guaranteed profit.</b> It can widen after the agent buys. The 4% stop limits that, but does not remove it.</li>
+      <li><b>Exits are not instant.</b> They are checked on each run, so fast moves can fill past the stop.</li>
+      <li><b>Smart contracts and pools can fail.</b> Uniswap, the stock tokens and the chain itself carry their own risks.</li>
+      <li><b>Quotes can be wrong.</b> The guards throw out the common cases (wide quotes, thin pools, impossible gaps), not every case.</li>
+      <li><b>Stock tokens follow their own rules.</b> Availability depends on Robinhood and on where you live.</li>
+      <li><b>$KESTREL is a small, new token.</b> Its price can move a lot and its liquidity is thin. Nothing here is financial advice.</li>
+    </ul>
+
+    <h2 id="faq">FAQ</h2>
+    <div class="faq">
+      <h3>Does the site need my wallet?</h3>
+      <p>No. The board, stats and transparency pages only read public data.</p>
+      <h3>Why has the live wallet not traded yet?</h3>
+      <p>Because no discount has passed every guard since it was switched on. Most gaps below -2% fail on a wide quote or a thin pool. The <a href="/stats">stats page</a> shows how many there were.</p>
+      <h3>Why only discounts, not premiums?</h3>
+      <p>Buying a token that is cheap on chain needs only USDG. Profiting from one that is expensive would mean shorting it, which a plain wallet cannot do.</p>
+      <h3>Can I run my own copy with my own wallet?</h3>
+      <p>Yes. Start on paper, then read the "Live run" section of the <a href="https://github.com/kestrelagent-tech/Kestrel#readme" target="_blank" rel="noopener">README</a>. Use a fresh wallet with a small amount.</p>
+      <h3>Which accounts are official?</h3>
+      <p>The site <a href="/">kestrelfi.xyz</a>, X <a href="https://x.com/kestrellfi" target="_blank" rel="noopener">@kestrellfi</a> (double L), and the repository <a href="https://github.com/kestrelagent-tech/Kestrel" target="_blank" rel="noopener">kestrelagent-tech/Kestrel</a>. Anything else is not ours.</p>
+    </div>
+  </main>
+</div>
+<script>
+(function () {
+  function full(v) { return v == null ? "-" : Math.round(v).toLocaleString("en-US"); }
+  var x = new XMLHttpRequest();
+  x.open("GET", "/api/token");
+  x.onload = function () {
+    var d; try { d = JSON.parse(x.responseText); } catch (e) { return; }
+    if (!d || !d.contract) return;
+    document.getElementById("kSupply").textContent = full(d.supply) + " $KESTREL, fixed";
+    document.getElementById("kBurned").textContent = full(d.burned) + " $KESTREL (" + (d.burnedShare * 100).toFixed(2) + "% of supply)";
+    var team = (d.wallets || []).filter(function (w) { return w.role === "Team wallet"; })[0];
+    if (team) document.getElementById("kTeam").textContent = full(team.kestrel) + " $KESTREL (" + (team.share * 100).toFixed(2) + "% of supply)";
+  };
+  x.send();
+})();
+</script>
+</body>
+</html>
