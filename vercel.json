@@ -17,6 +17,9 @@
     },
     "api/cron-agent.js": {
       "maxDuration": 10
+    },
+    "api/t.js": {
+      "maxDuration": 10
     }
   },
   "rewrites": [
@@ -35,6 +38,14 @@
     {
       "source": "/docs",
       "destination": "/docs.html"
+    },
+    {
+      "source": "/t/:sym",
+      "destination": "/api/t?s=:sym"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
     }
   ],
   "crons": [

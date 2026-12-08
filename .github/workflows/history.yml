@@ -39,6 +39,7 @@ jobs:
             git show FETCH_HEAD:dives.jsonl > /tmp/dives.jsonl 2>/dev/null || true
             git show FETCH_HEAD:pools.json > /tmp/pools.json 2>/dev/null || rm -f /tmp/pools.json
             git show FETCH_HEAD:stats.json > /tmp/stats.json 2>/dev/null || rm -f /tmp/stats.json
+            git show FETCH_HEAD:scan.json > /tmp/prev-scan.json 2>/dev/null || rm -f /tmp/prev-scan.json
             git show FETCH_HEAD:x-token.enc > /tmp/x-token.enc 2>/dev/null || rm -f /tmp/x-token.enc
             git show FETCH_HEAD:notify.json > /tmp/notify.json 2>/dev/null || rm -f /tmp/notify.json
             git show FETCH_HEAD:live-state.json > /tmp/live-state.json 2>/dev/null || rm -f /tmp/live-state.json
@@ -109,12 +110,14 @@ jobs:
           [ -f /tmp/notify.json ] || echo '{"sent":{}}' > /tmp/notify.json
           cp /tmp/history.json /tmp/pools.json /tmp/state.json /tmp/dives.jsonl /tmp/notify.json .
           # live run files, kept only once a live run has written them
-          for f in stats.json x-token.enc live-state.json live-trades.jsonl; do [ -f /tmp/$f ] && cp /tmp/$f . && git add $f || true; done
+          # keep the last good snapshot when this run could not take one
+          [ -f /tmp/scan.json ] || { [ -f /tmp/prev-scan.json ] && cp /tmp/prev-scan.json /tmp/scan.json; } || true
+          for f in scan.json stats.json x-token.enc live-state.json live-trades.jsonl; do [ -f /tmp/$f ] && cp /tmp/$f . && git add $f || true; done
           # this branch only holds data: tell Vercel not to build it
           echo '{"git":{"deploymentEnabled":false}}' > vercel.json
           git config user.name "kestrelagent-tech"
           git config user.email "kestrelagent-tech@users.noreply.github.com"
           git add history.json pools.json state.json dives.jsonl notify.json vercel.json
-          ls stats.json x-token.enc live-state.json live-trades.jsonl 2>/dev/null | xargs -r git add
+          ls scan.json stats.json x-token.enc live-state.json live-trades.jsonl 2>/dev/null | xargs -r git add
           git commit -q -m "Gap history"
           git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data
