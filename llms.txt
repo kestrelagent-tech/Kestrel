@@ -30,5 +30,6 @@
 
 ## Source
 
+- Official X account: https://x.com/kestrellfi
 - Code: https://github.com/kestrelagent-tech/Kestrel (MIT)
 - Run it yourself: `git clone https://github.com/kestrelagent-tech/Kestrel kestrel && cd kestrel/agent && node agent.js`

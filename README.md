@@ -65,6 +65,12 @@ It stays silent until you add these repository secrets (Settings > Secrets and v
 Each post links to `/s/<TICKER>?g=<gap>`, which shows a share card drawn by `api/og.js` and then opens
 that token on the dashboard.
 
+## Official links
+
+- Site: https://www.kestrelfi.xyz
+- X: https://x.com/kestrellfi
+- Code: https://github.com/kestrelagent-tech/Kestrel
+
 ## $KESTREL
 
 No token contract has been published yet. The only valid contract will be the one listed on
