@@ -141,6 +141,16 @@ function diveText(r) {
 }
 
 const x = oauth2 || oauth1;
+// a new refresh token in the secret: exchange it right away, so a bad token shows up in this run's log
+// (and the rotated one is stored) instead of on the day of the first trade
+if (oauth2) {
+  const kept = unseal();
+  const seed = env.X_REFRESH_TOKEN ? sha(env.X_REFRESH_TOKEN).toString("hex") : null;
+  if (!kept || (seed && kept.seed !== seed)) {
+    try { await accessToken(); console.log("X connected: OAuth 2.0 token refreshed and stored"); }
+    catch (e) { console.log(`::warning::${e.message}`); }
+  } else console.log("X connected earlier; using the stored token");
+}
 if (!x) {
   console.log(`${newTrades.length} new live trade(s), ${dives.length} new discount(s); X secrets not set, nothing posted`);
   if (newTrades.length) state.lastTrade = newTrades[newTrades.length - 1].t;
