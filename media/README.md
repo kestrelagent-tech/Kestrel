@@ -37,3 +37,6 @@ Join the scenes with ffmpeg's concat demuxer and `-c copy`, then add the music w
 
 - `live-stage.html` is the "$KESTREL is live on Pons" video (25.5 s), music:
   `KESTREL_DUR=25.5 KESTREL_CUTS=3,7,11.5,16.5,21 python3 media/music.py dark`
+
+- `burn-stage.html` is the 11,701,141 $KESTREL burn video (21 s), music:
+  `KESTREL_DUR=21 KESTREL_CUTS=3,8,12.5,16.5 python3 media/music.py dark`
