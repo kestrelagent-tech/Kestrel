@@ -789,6 +789,101 @@
   .official a{color:var(--moss);font-weight:700}
   .official.foot{display:block;width:100%;margin:12px 0 0;font-size:13px;flex-basis:100%}
   footer{flex-wrap:wrap}
+
+  /* ---------- navbar ---------- */
+  html{scroll-padding-top:84px}
+  .top{background:transparent}
+  .top:before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;z-index:-1;background:var(--sky);opacity:.86;-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+  .top{isolation:isolate}
+  .nav{position:relative;display:flex;align-items:center;margin:0 auto;padding:4px;border:1px solid var(--haze);border-radius:999px;background:var(--cloud);box-shadow:0 1px 2px var(--shadow)}
+  .nav a{position:relative;z-index:1;padding:7px 15px;border-radius:999px;font-size:14px;font-weight:700;color:var(--wing);text-decoration:none;white-space:nowrap;transition:color .25s}
+  .nav a:hover{color:var(--ink)}
+  .nav a.on{color:var(--moss)}
+  .nav-ind{position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:var(--moss-soft);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+  .nav-ind.show{opacity:1}
+  .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;margin-left:8px;border-radius:50%;border:1px solid var(--haze);background:var(--cloud);color:var(--ink);transition:border-color .2s,transform .2s,color .2s}
+  .icon-btn:hover{border-color:var(--moss);color:var(--moss);-webkit-transform:translateY(-1px);transform:translateY(-1px)}
+  .icon-btn svg{width:16px;height:16px;fill:currentColor}
+  .cta{display:inline-flex;align-items:center;margin-left:10px;padding:9px 16px;border-radius:999px;background:var(--moss);color:var(--cloud);font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;box-shadow:0 6px 16px -8px var(--moss);transition:transform .2s,box-shadow .2s}
+  .cta svg{width:15px;height:15px;margin-left:6px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+  .cta:hover{-webkit-transform:translateY(-1px);transform:translateY(-1px);box-shadow:0 10px 22px -10px var(--moss)}
+  .cta:hover svg{-webkit-transform:translateX(3px);transform:translateX(3px)}
+  .burger{display:none;position:relative;width:40px;height:40px;margin-left:8px;border-radius:50%;border:1px solid var(--haze);background:var(--cloud);cursor:pointer;padding:0}
+  .burger i{position:absolute;left:12px;right:12px;height:2px;border-radius:2px;background:var(--ink);transition:transform .35s cubic-bezier(.2,.8,.2,1),top .35s}
+  .burger i:first-child{top:15px}
+  .burger i:last-child{top:22px}
+  .burger[aria-expanded="true"] i:first-child{top:18.5px;-webkit-transform:rotate(45deg);transform:rotate(45deg)}
+  .burger[aria-expanded="true"] i:last-child{top:18.5px;-webkit-transform:rotate(-45deg);transform:rotate(-45deg)}
+
+  /* phone menu */
+  .menu{position:fixed;left:0;top:0;right:0;bottom:0;z-index:25;display:flex;flex-direction:column;justify-content:space-between;padding:96px 24px 28px;padding-bottom:max(28px,env(safe-area-inset-bottom));background:var(--sky);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+  .menu[hidden]{display:none}
+  .menu.open{opacity:1;visibility:visible;transition:opacity .3s}
+  .menu-links a{display:flex;align-items:center;padding:14px 0;border-bottom:1px solid var(--haze);font-size:30px;font-weight:900;letter-spacing:-.02em;color:var(--ink);text-decoration:none;opacity:0;-webkit-transform:translateY(16px);transform:translateY(16px);transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.2,1),color .2s;transition-delay:calc(var(--i) * 45ms + 60ms)}
+  .menu.open .menu-links a{opacity:1;-webkit-transform:none;transform:none}
+  .menu-links small{width:42px;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--moss)}
+  .menu-links svg{margin-left:auto;width:22px;height:22px;fill:none;stroke:var(--wing);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .menu-links a.on{color:var(--moss)}
+  .menu-foot{display:flex;align-items:center;justify-content:space-between;opacity:0;transition:opacity .4s .35s}
+  .menu.open .menu-foot{opacity:1}
+  .cta.big{margin:0;padding:13px 22px;font-size:16px}
+  .menu-social .icon-btn{width:46px;height:46px}
+  html.menu-open,html.menu-open body{overflow:hidden}
+
+  @media (max-width:1180px){ .wide-only{display:none} }
+  @media (max-width:980px){
+    .nav{display:none}
+    .burger{display:inline-block}
+  }
+  @media (min-width:981px){ .menu{display:none !important} }
+  @media (max-width:380px){ #session{display:none} .pulse{margin-right:0} }
+  @media (prefers-reduced-motion:reduce){
+    .nav-ind,.menu,.menu-links a,.menu-foot,.burger i{transition:none}
+  }
+
+  /* ---------- left-hand navigation ---------- */
+  .nav small{display:none}
+  .nav-ind svg{display:none}
+  .burger{margin:0 12px 0 0;flex:none}
+  .menu-bg{position:fixed;left:0;top:0;right:0;bottom:0;z-index:24;background:var(--deep);opacity:0;transition:opacity .3s}
+  .menu-bg[hidden]{display:none}
+  .menu-bg.open{opacity:.5}
+  .menu{right:auto;width:86%;max-width:380px;padding-top:88px;border-right:1px solid var(--haze);box-shadow:30px 0 60px -30px var(--shadow);opacity:1;visibility:visible;-webkit-transform:translateX(-102%);transform:translateX(-102%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+  .menu.open{-webkit-transform:none;transform:none;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+  .menu-links a{font-size:26px;-webkit-transform:translateX(-18px);transform:translateX(-18px)}
+  .menu-foot{flex-wrap:wrap}
+  .menu-foot .cta.big{margin-bottom:12px}
+  @media (max-width:1099px){
+    .mark{margin-right:auto}
+    .nav{display:none}
+    .burger{display:inline-block}
+    .wide-only{display:none}
+  }
+  @media (min-width:1100px){
+    body{padding-left:248px}
+    .menu,.menu-bg{display:none !important}
+    .top{position:fixed;left:0;top:0;bottom:0;width:248px;margin:0;padding:30px 22px 24px;flex-direction:column;align-items:stretch;justify-content:flex-start;border-bottom:0;border-right:1px solid var(--haze);box-shadow:none;overflow-y:auto;z-index:30}
+    .top.scrolled{box-shadow:none}
+    .top:before{opacity:.92}
+    .scanbar{left:auto;right:-1px;top:0;bottom:auto;width:2px;height:100%}
+    .scanbar i{width:100% !important}
+    .mark{font-size:24px;margin:0 0 38px 4px}
+    .nav{display:flex;flex-direction:column;align-items:stretch;margin:0;padding:0 0 0 22px;border:0;border-radius:0;background:none;box-shadow:none}
+    .nav:before{content:"";position:absolute;left:6px;top:10px;bottom:10px;width:2px;border-radius:2px;background:var(--haze)}
+    .nav a{display:flex;align-items:baseline;padding:11px 14px;margin:2px 0;border-radius:12px;font-size:16px;transition:color .25s,background-color .25s}
+    .nav a small{display:inline-block;width:28px;font-size:11px;letter-spacing:.08em;color:var(--wing);opacity:.7}
+    .nav a:hover{background:var(--cloud)}
+    .nav a.on{background:var(--moss-soft);color:var(--moss)}
+    .nav a.on small{color:var(--moss);opacity:1}
+    .nav-ind{top:0;bottom:auto;left:-6px;width:28px !important;height:14px;background:none;border-radius:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .3s}
+    .nav-ind svg{display:block;width:28px;height:14px;fill:var(--moss);-webkit-transform:rotate(90deg);transform:rotate(90deg)}
+    .top-right{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;max-width:none;padding-top:24px}
+    .live{width:100%;margin:0 0 14px;justify-content:flex-start}
+    .theme{margin-left:0}
+    .wide-only{display:inline-flex}
+    .cta.wide-only{width:100%;justify-content:center;margin:14px 0 0;padding:12px 16px}
+    .burger{display:none}
+  }
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -801,15 +896,31 @@
 <div class="wrap">
   <header class="top">
     <div class="scanbar" aria-hidden="true"><i id="scanbar"></i></div>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><i></i><i></i></button>
     <a class="mark" href="/" aria-label="Kestrel home"><svg aria-hidden="true"><use xlink:href="#bird" href="#bird"/></svg>Kestrel</a>
+    <nav class="nav" id="nav" aria-label="Sections"><span class="nav-ind" id="navInd" aria-hidden="true"><svg><use xlink:href="#bird" href="#bird"/></svg></span><a href="#board" data-s="board"><small>01</small>Board</a><a href="#gaplog" data-s="gaplog"><small>02</small>Gap log</a><a href="#method" data-s="method"><small>03</small>Method</a><a href="#paper" data-s="paper"><small>04</small>Agent</a><a href="#token" data-s="token"><small>05</small>Token</a><a href="#verify" data-s="verify"><small>06</small>Proof</a></nav>
     <div class="top-right">
       <div class="live" aria-live="polite"><span class="pulse" id="pulse"></span><span id="session">Connecting</span></div>
       <button class="theme" id="theme" type="button" aria-label="Switch to dark mode">
         <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
         <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg>
       </button>
+      <a class="icon-btn wide-only" href="https://x.com/kestrellfi" target="_blank" rel="noopener me" aria-label="Kestrel on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 3h3.1l-6.8 7.8L22 21h-6.3l-4.9-6.4L5.2 21H2.1l7.3-8.3L1.8 3h6.4l4.4 5.9L17.7 3zm-1.1 16.2h1.7L7.3 4.7H5.5l11.1 14.5z"/></svg></a>
+      <a class="icon-btn wide-only" href="https://github.com/kestrelagent-tech/Kestrel" target="_blank" rel="noopener" aria-label="Kestrel on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg></a>
+      <a class="cta wide-only" href="#agent">Run the agent<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
     </div>
   </header>
+  <div class="menu-bg" id="menuBg" hidden></div>
+  <div class="menu" id="menu" hidden>
+    <nav class="menu-links" aria-label="Sections"><a href="#board" data-s="board" style="--i:0"><small>01</small>Board<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a><a href="#gaplog" data-s="gaplog" style="--i:1"><small>02</small>Gap log<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a><a href="#method" data-s="method" style="--i:2"><small>03</small>Method<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a><a href="#paper" data-s="paper" style="--i:3"><small>04</small>Agent<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a><a href="#token" data-s="token" style="--i:4"><small>05</small>Token<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a><a href="#verify" data-s="verify" style="--i:5"><small>06</small>Proof<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a></nav>
+    <div class="menu-foot">
+      <a class="cta big" href="#agent">Run the agent<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
+      <div class="menu-social">
+        <a class="icon-btn" href="https://x.com/kestrellfi" target="_blank" rel="noopener me" aria-label="Kestrel on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 3h3.1l-6.8 7.8L22 21h-6.3l-4.9-6.4L5.2 21H2.1l7.3-8.3L1.8 3h6.4l4.4 5.9L17.7 3zm-1.1 16.2h1.7L7.3 4.7H5.5l11.1 14.5z"/></svg></a>
+        <a class="icon-btn" href="https://github.com/kestrelagent-tech/Kestrel" target="_blank" rel="noopener" aria-label="Kestrel on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg></a>
+      </div>
+    </div>
+  </div>
   <div class="ticker" id="ticker" aria-hidden="true"><div class="ticker-in" id="tickerIn"></div></div>
   <div class="closed" id="closed" hidden>
     <span class="closed-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg></span>
@@ -863,7 +974,7 @@
 
   <div class="err" id="err" role="alert"></div>
 
-  <section class="reveal board" aria-labelledby="boardTitle">
+  <section class="reveal board" id="board" aria-labelledby="boardTitle">
     <div class="board-head">
       <div><p class="kicker"><span class="k-n">01</span>Every token, every 15 s</p><h2 id="boardTitle">Live board</h2></div>
       <div class="tools">
@@ -881,12 +992,12 @@
   </section>
 
   <div class="reveal split">
-    <section aria-labelledby="logTitle">
+    <section id="gaplog" aria-labelledby="logTitle">
       <p class="kicker"><span class="k-n">02</span>Last 48 hours</p>
       <h2 id="logTitle">Gap log</h2>
       <div class="log-card"><ol class="log" id="log"><li class="note">Price gaps of 2% or more from the recorded 48 hour history, plus any seen while this page is open. These are market readings, not trades; the paper agent's own entries and exits are in section 04.</li></ol></div>
     </section>
-    <section aria-labelledby="howTitle">
+    <section id="method" aria-labelledby="howTitle">
       <p class="kicker"><span class="k-n">03</span>The method</p>
       <h2 id="howTitle">How it hunts</h2>
       <div class="steps-card"><ol class="steps">
@@ -898,7 +1009,7 @@
     </section>
   </div>
 
-  <section class="reveal paper" aria-labelledby="paperTitle">
+  <section class="reveal paper" id="paper" aria-labelledby="paperTitle">
     <div class="paper-head">
       <p class="kicker"><span class="k-n">04</span>Paper mode, in the open</p>
       <h2 id="paperTitle">The agent, trading on paper in public</h2>
@@ -939,7 +1050,7 @@
     <p class="official"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>Our only X account is <a href="https://x.com/kestrellfi" target="_blank" rel="noopener me">@kestrellfi</a>, with a double L. Any other account is not ours.</p>
   </section>
 
-  <section class="reveal agent" aria-labelledby="agentTitle">
+  <section class="reveal agent" id="agent" aria-labelledby="agentTitle">
     <div>
       <p class="kicker">Open source</p>
       <h2 id="agentTitle">Run the agent on your machine</h2>
@@ -1041,6 +1152,65 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
       '<g transform="scale(-1,1)"><path d="' + WING + '">' + anim + "</path></g>" +
       '<path d="M-3.2,1 C-3,-3 -1.5,-5 0,-5.4 C1.5,-5 3,-3 3.2,1 L2,9 L0,7.6 L-2,9 Z"/></svg>';
   }
+
+  /* ---------- navbar: active section, sliding pill, phone menu ---------- */
+  (function () {
+    var nav = $("nav"), ind = $("navInd"), links = nav.querySelectorAll("a[data-s]");
+    var mlinks = document.querySelectorAll(".menu-links a[data-s]");
+    var current = null;
+    function place(a) {
+      if (!a) { ind.className = "nav-ind"; return; }
+      var vertical = window.innerWidth >= 1100;
+      if (vertical) { ind.style.width = ""; ind.style.transform = ind.style.webkitTransform = "translateY(" + (a.offsetTop + a.offsetHeight / 2 - 7) + "px)"; }
+      else { ind.style.width = a.offsetWidth + "px"; ind.style.transform = ind.style.webkitTransform = "translateX(" + a.offsetLeft + "px)"; }
+      ind.className = "nav-ind show";
+    }
+    function setActive(id) {
+      if (id === current) return;
+      current = id;
+      var hit = null;
+      for (var i = 0; i < links.length; i++) { var on = links[i].getAttribute("data-s") === id; links[i].className = on ? "on" : ""; if (on) hit = links[i]; }
+      for (var k = 0; k < mlinks.length; k++) mlinks[k].className = mlinks[k].getAttribute("data-s") === id ? "on" : "";
+      place(hit);
+    }
+    var ids = ["board", "gaplog", "method", "paper", "token", "agent", "verify"];
+    function check() {
+      var mid = window.innerHeight * 0.35, best = null;
+      for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        if (!el) continue;
+        var r = el.getBoundingClientRect();
+        if (r.top <= mid && r.bottom > mid) best = ids[i];
+      }
+      if (best === "agent") best = "paper";
+      setActive(best);
+    }
+    var raf = null;
+    window.addEventListener("scroll", function () { if (raf) return; raf = (window.requestAnimationFrame || setTimeout)(function () { raf = null; check(); }); }, { passive: true });
+    window.addEventListener("resize", function () { var a = nav.querySelector("a.on"); place(a); });
+    check();
+
+    var burger = $("burger"), menu = $("menu"), bg = $("menuBg");
+    bg.addEventListener("click", function () { closeMenu(); });
+    function openMenu() {
+      menu.hidden = false; bg.hidden = false; void menu.offsetWidth;
+      menu.className = "menu open"; bg.className = "menu-bg open";
+      burger.setAttribute("aria-expanded", "true"); burger.setAttribute("aria-label", "Close menu");
+      document.documentElement.className += " menu-open";
+    }
+    function closeMenu() {
+      if (burger.getAttribute("aria-expanded") !== "true") return;
+      menu.className = "menu"; bg.className = "menu-bg";
+      burger.setAttribute("aria-expanded", "false"); burger.setAttribute("aria-label", "Open menu");
+      document.documentElement.className = document.documentElement.className.replace(/\s*menu-open/g, "");
+      setTimeout(function () { if (burger.getAttribute("aria-expanded") !== "true") { menu.hidden = true; bg.hidden = true; } }, reduceMotion ? 0 : 420);
+    }
+    burger.addEventListener("click", function () { burger.getAttribute("aria-expanded") === "true" ? closeMenu() : openMenu(); });
+    menu.addEventListener("click", function (e) { var t = e.target; while (t && t !== menu) { if (t.tagName === "A") { closeMenu(); return; } t = t.parentNode; } });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" || e.keyCode === 27) closeMenu(); });
+    window.addEventListener("resize", function () { if (window.innerWidth >= 1100) closeMenu(); });
+  })();
+
   /* a loose flock crossing the sky behind the page */
   (function () {
     var box = $("flock");
@@ -1080,9 +1250,10 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
   function restartScanbar() {
     var b = $("scanbar");
     if (!b || reduceMotion) return;
-    b.style.transition = "none"; b.style.width = "0";
+    var prop = window.innerWidth >= 1100 ? "height" : "width";
+    b.style.transition = "none"; b.style.width = prop === "width" ? "0" : ""; b.style.height = prop === "height" ? "0" : "";
     void b.offsetWidth;
-    b.style.transition = "width 15s linear"; b.style.width = "100%";
+    b.style.transition = prop + " 15s linear"; b.style[prop] = "100%";
   }
   var tickerKey = "";
   function renderTicker() {
@@ -1590,7 +1761,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
       $("pulse").className = "pulse " + (j.session.open ? "on" : "off");
       var d = new Date(j.at);
       var hm = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
-      $("session").textContent = window.innerWidth < 480 ? j.session.label.split(" - ")[0].replace(/ session$/, "") + ", " + hm : j.session.label + ", " + hm + ":" + ("0" + d.getSeconds()).slice(-2);
+      $("session").textContent = j.session.label.split(" - ")[0].replace(/ session$/, "") + " \u00b7 " + hm;
       countTo($("hWatch"), j.rows.filter(function (r) { return r.gap != null; }).length);
       countTo($("hDive"), j.rows.filter(function (r) { return r.signal === "discount"; }).length);
       countTo($("sAbove"), j.rows.filter(function (r) { return r.signal === "premium"; }).length);
