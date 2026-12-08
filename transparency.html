@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Transparency - Kestrel</title>
+<meta name="description" content="Every official Kestrel address: the $KESTREL contract, the team wallet, the agent wallet and every burn, with balances read live from Robinhood Chain.">
+<meta property="og:title" content="Kestrel transparency">
+<meta property="og:description" content="Every official Kestrel address and burn, read live from Robinhood Chain.">
+<meta property="og:image" content="https://www.kestrelfi.xyz/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F4EFE3" id="themeColor">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("kestrel-theme"); } catch (e) {}
+    if (t !== "dark" && t !== "light") t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--sky:#F4EFE3;--cloud:#FBF8F0;--haze:#D8D0BD;--wing:#5F6B60;--ink:#18231C;--moss:#1F5A3D;--moss-soft:#DDE8DD;--err-text:#8A2E1A;--shadow:rgba(24,35,28,.14);--font:"Schibsted Grotesk",-apple-system,"Segoe UI",Roboto,sans-serif}
+  :root[data-theme="dark"]{--sky:#0A0F0C;--cloud:#131A16;--haze:#26332B;--wing:#8EA195;--ink:#E7EEE9;--moss:#3DB37A;--moss-soft:#173022;--err-text:#F0A592;--shadow:rgba(0,0,0,.45)}
+  *{box-sizing:border-box}
+  html{background:var(--sky);color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%}
+  body{margin:0;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:var(--moss)}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 22px 80px}
+  .top{display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;color:var(--ink);text-decoration:none;font-weight:900;font-size:20px;letter-spacing:-.02em}
+  .brand img{width:34px;height:34px;border-radius:10px;margin-right:10px}
+  .back{font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--haze);border-radius:999px;padding:7px 14px;color:var(--ink);background:var(--cloud)}
+  .kicker{margin:56px 0 0;color:var(--moss);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+  h1{font-size:46px;line-height:1.02;letter-spacing:-.035em;margin:8px 0 0;font-weight:900}
+  .lede{color:var(--wing);max-width:66ch;margin:14px 0 0}
+  h2{font-size:24px;letter-spacing:-.02em;margin:48px 0 4px;font-weight:900}
+  h2 + p{color:var(--wing);margin:0 0 14px;font-size:15px}
+  .card{background:var(--cloud);border:1px solid var(--haze);border-radius:18px;padding:18px 20px}
+  .ca{display:flex;align-items:center;flex-wrap:wrap}
+  .ca code,.mono{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all}
+  .ca code{flex:1;min-width:0;margin-right:12px}
+  button.copy{font:700 13px var(--font);border:1px solid var(--haze);background:var(--sky);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+  .links{margin:12px 0 0;font-size:14px}
+  .links a{font-weight:700;margin-right:16px;display:inline-block}
+  .stats{display:flex;flex-wrap:wrap;margin:0 -10px 0 0}
+  .stats div{flex:1 1 150px;margin:0 10px 10px 0;background:var(--cloud);border:1px solid var(--haze);border-radius:14px;padding:12px 14px;min-width:0}
+  .stats small{display:block;color:var(--wing);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .stats b{display:block;font-size:20px;font-weight:900;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .up{color:var(--moss)} .dn{color:var(--err-text)}
+  .rows{background:var(--cloud);border:1px solid var(--haze);border-radius:18px;padding:2px 20px}
+  .row{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 0;border-top:1px solid var(--haze)}
+  .row:first-child{border-top:0}
+  .row .l{min-width:0;flex:1;margin-right:14px}
+  .row .l b{display:block;font-size:16px}
+  .row .l p{margin:2px 0 6px;color:var(--wing);font-size:14px}
+  .row .l a.mono{font-size:13px}
+  .row .r{text-align:right;flex:none}
+  .row .r b{display:block;font-size:17px;font-weight:900;white-space:nowrap}
+  .row .r small{color:var(--wing);font-size:13px}
+  .muted{color:var(--wing)}
+  ul.rules{margin:0;padding:0 0 0 18px}
+  ul.rules li{margin:6px 0}
+  .asof{margin:40px 0 0;font-size:13px;color:var(--wing)}
+  @media (max-width:560px){ h1{font-size:36px} .row{flex-direction:column} .row .r{text-align:left;margin-top:4px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/"><img src="/brand/icon-512.png" alt="">Kestrel</a>
+    <a class="back" href="/">&larr; Back to the board</a>
+  </div>
+
+  <p class="kicker">Transparency</p>
+  <h1>Every official address, read live from the chain</h1>
+  <p class="lede">Only the addresses on this page are typed by hand. Every balance, supply figure and burn below is read from Robinhood Chain when you open the page, and every burn is checked against its own transaction before it is shown.</p>
+
+  <h2>$KESTREL contract</h2>
+  <p>The only official contract. Any other address is not ours.</p>
+  <div class="card">
+    <div class="ca"><code id="ca">Loading</code><button class="copy" type="button" id="caCopy">Copy</button></div>
+    <div class="links" id="caLinks"></div>
+  </div>
+
+  <h2>Supply and market</h2>
+  <p>Supply and burns from the contract itself; price and liquidity from DexScreener.</p>
+  <div class="stats">
+    <div><small>Total supply</small><b id="sSupply">-</b></div>
+    <div><small>In the dead address</small><b id="sBurned">-</b></div>
+    <div><small>Price</small><b id="sPrice">-</b></div>
+    <div><small>24h</small><b id="sChange">-</b></div>
+    <div><small>Market cap</small><b id="sMcap">-</b></div>
+    <div><small>Liquidity</small><b id="sLiq">-</b></div>
+  </div>
+
+  <h2>Official wallets</h2>
+  <p>Each one links to the explorer. Balances are in $KESTREL.</p>
+  <div class="rows" id="wallets"><div class="row"><span class="muted">Loading</span></div></div>
+
+  <h2>Agent wallet</h2>
+  <p>The wallet the open-source agent trades Robinhood Stock Tokens from, with USDG. It is separate from the token.</p>
+  <div class="stats">
+    <div><small>USDG</small><b id="aUsdg">-</b></div>
+    <div><small>ETH for gas</small><b id="aEth">-</b></div>
+    <div><small>On-chain swaps</small><b id="aSwaps">-</b></div>
+  </div>
+  <p class="links"><a id="aLink" href="/#live">Open the wallet on the explorer</a><a href="https://github.com/kestrelagent-tech/Kestrel/blob/data/live-trades.jsonl" target="_blank" rel="noopener">Its trade log</a></p>
+
+  <h2>Burns</h2>
+  <p>Transfers of $KESTREL to 0x000…dEaD. Nothing sent there can ever move again.</p>
+  <div class="rows" id="burns"><div class="row"><span class="muted">Loading</span></div></div>
+
+  <h2>What we commit to</h2>
+  <div class="card">
+    <ul class="rules">
+      <li>Only the contract and wallets on this page are official. Our only X account is <a href="https://x.com/kestrellfi" target="_blank" rel="noopener">@kestrellfi</a>, with a double L.</li>
+      <li>$KESTREL gives no share of the agent's trades or profits. The agent trades with its own USDG.</li>
+      <li>Every burn is announced with its transaction, and shows up here only once the chain confirms it.</li>
+      <li>The code behind the site and the agent is open: <a href="https://github.com/kestrelagent-tech/Kestrel" target="_blank" rel="noopener">github.com/kestrelagent-tech/Kestrel</a>. This page reads <a href="/api/token">/api/token</a> and <a href="/api/wallet">/api/wallet</a>.</li>
+    </ul>
+  </div>
+
+  <p class="asof" id="asof"></p>
+</div>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function getJSON(url, cb) { var x = new XMLHttpRequest(); x.open("GET", url); x.onload = function () { var j = null; if (x.status === 200) { try { j = JSON.parse(x.responseText); } catch (e) {} } cb(j); }; x.onerror = function () { cb(null); }; x.send(); }
+  function money(v) { if (v == null) return "-"; if (v >= 1e6) return "$" + (v / 1e6).toFixed(2) + "M"; if (v >= 1e3) return "$" + (v / 1e3).toFixed(1) + "K"; if (v >= 1) return "$" + v.toFixed(2); if (v < 1e-4) { var z = -Math.floor(Math.log(v) / Math.LN10) - 1; return "$0.0(" + z + ")" + String(Math.round(v * Math.pow(10, z + 3))); } return "$" + v.toPrecision(3); }
+  function full(v) { return v == null ? "-" : Math.round(v).toLocaleString("en-US"); }
+  function pct(v) { return v == null ? "" : (v * 100 < 0.01 && v > 0 ? "<0.01" : (v * 100).toFixed(2)) + "%"; }
+  function utc(iso) { var d = new Date(iso); return d.toISOString().slice(0, 16).replace("T", " ") + " UTC"; }
+  function short(a) { return a.slice(0, 6) + "…" + a.slice(-4); }
+  var EX = "https://robinhoodchain.blockscout.com/";
+
+  getJSON("/token.json?t=" + Date.now(), function (t) {
+    if (!t || !t.contract) { $("ca").textContent = "No contract yet."; return; }
+    $("ca").textContent = t.contract;
+    $("caCopy").onclick = function () { var b = this; if (navigator.clipboard) navigator.clipboard.writeText(t.contract).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1500); }); };
+    var L = [];
+    if (t.pons) L.push('<a href="' + esc(t.pons) + '" target="_blank" rel="noopener">Pons</a>');
+    if (t.dexscreener) L.push('<a href="' + esc(t.dexscreener) + '" target="_blank" rel="noopener">DexScreener</a>');
+    L.push('<a href="' + EX + "token/" + esc(t.contract) + '" target="_blank" rel="noopener">Blockscout</a>');
+    $("caLinks").innerHTML = L.join("");
+  });
+
+  getJSON("/api/token", function (d) {
+    if (!d || !d.contract) { $("wallets").innerHTML = $("burns").innerHTML = '<div class="row"><span class="muted">Could not read the chain right now. Try again in a minute.</span></div>'; return; }
+    var m = d.market || {};
+    $("sSupply").textContent = full(d.supply);
+    $("sBurned").textContent = full(d.burned) + (d.burnedShare != null ? " · " + pct(d.burnedShare) : "");
+    $("sPrice").textContent = money(m.priceUsd);
+    var c = $("sChange"); c.textContent = m.change24h == null ? "-" : (m.change24h > 0 ? "+" : "") + (m.change24h * 100).toFixed(1) + "%"; c.className = m.change24h > 0 ? "up" : m.change24h < 0 ? "dn" : "";
+    $("sMcap").textContent = money(m.marketCapUsd);
+    $("sLiq").textContent = money(m.liquidityUsd);
+    $("wallets").innerHTML = (d.wallets || []).map(function (w) {
+      return '<div class="row"><div class="l"><b>' + esc(w.role) + "</b><p>" + esc(w.note) + '</p><a class="mono" href="' + EX + "address/" + esc(w.address) + '" target="_blank" rel="noopener">' + esc(w.address) + '</a></div><div class="r"><b>' + full(w.kestrel) + "</b><small>" + (w.share != null ? pct(w.share) + " of supply" : "") + "</small></div></div>";
+    }).join("");
+    $("burns").innerHTML = d.burns && d.burns.length ? d.burns.slice().reverse().map(function (b) {
+      return '<div class="row"><div class="l"><b>' + full(b.amount) + ' $KESTREL</b><p>From <a href="' + EX + "address/" + esc(b.from) + '" target="_blank" rel="noopener">' + esc(short(b.from)) + "</a> to the dead address, " + esc(utc(b.at)) + '</p></div><div class="r"><a href="' + EX + "tx/" + esc(b.tx) + '" target="_blank" rel="noopener">tx ' + esc(b.tx.slice(0, 10)) + "</a></div></div>";
+    }).join("") : '<div class="row"><span class="muted">No burn yet.</span></div>';
+    $("asof").textContent = "Read from Robinhood Chain at " + utc(d.at) + ". Refresh for the latest.";
+  });
+
+  getJSON("/api/wallet", function (w) {
+    if (!w || !w.address) return;
+    $("aUsdg").textContent = w.usdg == null ? "-" : w.usdg.toFixed(2);
+    $("aEth").textContent = w.eth == null ? "-" : w.eth.toFixed(4);
+    $("aLink").href = EX + "address/" + w.address;
+    $("aLink").target = "_blank";
+  });
+  var x = new XMLHttpRequest();
+  x.open("GET", "https://raw.githubusercontent.com/kestrelagent-tech/Kestrel/data/live-trades.jsonl?t=" + Math.floor(Date.now() / 120000));
+  x.onload = function () {
+    var n = 0;
+    if (x.status === 200) String(x.responseText || "").split("\n").forEach(function (l) { try { var e = JSON.parse(l); if ((e.type === "dive" || e.type === "climb") && e.tx) n++; } catch (err) {} });
+    $("aSwaps").textContent = n === 0 ? "None yet" : String(n);
+  };
+  x.onerror = function () { $("aSwaps").textContent = "None yet"; };
+  x.send();
+})();
+</script>
+</body>
+</html>

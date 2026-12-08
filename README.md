@@ -119,6 +119,9 @@ Launched on Pons (Robinhood Chain) on 8 Dec 2026 at 15:00 UTC.
 - Pons: https://ponsfamily.com/launchpad/0x99eebb870f2a7bbf81610596e92370e6868cb4b4
 - Chart: [DexScreener](https://dexscreener.com/robinhood/0x662fff24ee9f012365a8cc38b203e976febdeffc44d6b759effcdb76e63c9dda)
 
+Every official wallet, its live balance and every burn: [kestrelfi.xyz/transparency](https://www.kestrelfi.xyz/transparency).
+First burn: 11,701,141 $KESTREL to the dead address, [tx 0x2996f7bc…](https://robinhoodchain.blockscout.com/tx/0x2996f7bc9392265ecc040ee3e9a32d78d38a2bc0ad294324b8a339de7ded7845).
+
 This is the only official contract; it is also listed on [kestrelfi.xyz](https://www.kestrelfi.xyz) and in
 `token.json`. The token gives no share of the agent's trades or profits.
 

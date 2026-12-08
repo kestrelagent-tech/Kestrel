@@ -1049,6 +1049,17 @@
   .token .tbtns{justify-content:flex-start;margin-top:22px}
   .token .tbtns .btn{margin:0 10px 10px 0}
   .token .ca{margin-top:10px;width:100%;box-sizing:border-box}
+  .tstats{display:flex;flex-wrap:wrap;margin:22px -10px 0 0}
+  .tstats[hidden],.tburn[hidden]{display:none}
+  .tstats div{flex:1 1 140px;margin:0 10px 10px 0;background:var(--sky);border-radius:14px;padding:12px 14px;min-width:0}
+  .tstats small{display:block;color:var(--wing);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .tstats b{display:block;font-size:20px;font-weight:900;letter-spacing:-.01em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tstats .up{color:var(--moss)} .tstats .dn{color:var(--err-text)}
+  .tburn{display:flex;align-items:center;flex-wrap:wrap;margin:8px 0 0;font-size:14px;color:var(--wing)}
+  .tburn svg{flex:none;width:18px;height:18px;margin-right:8px;fill:none;stroke:var(--moss);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+  .tburn a{color:var(--moss);font-weight:700;margin-left:6px}
+  .tlinks{margin:14px 0 0;font-size:14px}
+  .tlinks a{color:var(--moss);font-weight:700}
   .token .ca small{margin:0 12px 4px 0}
   .official{display:flex;align-items:flex-start;line-height:1.5}
   .official svg{margin-top:2px}
@@ -1322,6 +1333,13 @@
         <p class="ts"><span class="soon" id="tokenSoon" hidden>Not launched</span><span id="tokenStatus">Launched on Pons, 8 Dec 2026 at 15:00 UTC. The contract below is the only one.</span></p>
       </div>
     </div>
+    <div class="tstats" id="tStats" hidden aria-live="polite">
+      <div><small>Price</small><b class="num" id="tsPrice">-</b></div>
+      <div><small>24h</small><b class="num" id="tsChange">-</b></div>
+      <div><small>Liquidity</small><b class="num" id="tsLiq">-</b></div>
+      <div><small>Burned</small><b class="num" id="tsBurn">-</b></div>
+    </div>
+    <p class="tburn" id="tBurn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 3 5 5.5 5 9a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.5 2 3 0-3 .5-5.5 1-7.5z"/></svg><span id="tBurnTx"></span></p>
     <div class="tbtns" id="tokenBtns">
       <a class="btn main" id="tbBuy" href="https://ponsfamily.com/launchpad/0x99eebb870f2a7bbf81610596e92370e6868cb4b4" target="_blank" rel="noopener">Buy on Pons</a>
       <a class="btn ghost" id="tbChart" href="https://dexscreener.com/robinhood/0x662fff24ee9f012365a8cc38b203e976febdeffc44d6b759effcdb76e63c9dda" target="_blank" rel="noopener">Chart</a>
@@ -1333,6 +1351,7 @@
       <button type="button" id="tokenCopy" hidden>Copy</button>
     </div>
     <p class="official"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span>Our only X account is <a href="https://x.com/kestrellfi" target="_blank" rel="noopener me">@kestrellfi</a>, with a double L. Any other account is not ours.</span></p>
+    <p class="tlinks"><a href="/transparency">Every official wallet, balance and burn, read live from the chain &rarr;</a></p>
   </section>
 
   <section class="reveal agent" id="agent" aria-labelledby="agentTitle">
@@ -1405,7 +1424,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
         </div>
       </div>
       <nav class="foot-cols" aria-label="Footer">
-        <div><h4>Explore</h4><a href="#board">Live board</a><a href="#gaplog">Gap log</a><a href="#method">Method</a><a href="#paper">Paper agent</a><a href="#live">Live wallet</a><a href="#play">Kestrel Dive</a><a href="#verify">Proof</a></div>
+        <div><h4>Explore</h4><a href="#board">Live board</a><a href="#gaplog">Gap log</a><a href="#method">Method</a><a href="#paper">Paper agent</a><a href="#live">Live wallet</a><a href="#play">Kestrel Dive</a><a href="#verify">Proof</a><a href="/transparency">Transparency</a></div>
         <div><h4>Data</h4><a href="/api/scan" target="_blank" rel="noopener">Live feed</a><a href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener">Gap history</a><a href="https://github.com/kestrelagent-tech/Kestrel/actions/workflows/history.yml" target="_blank" rel="noopener">Agent runs</a><a href="/llms.txt" target="_blank" rel="noopener">llms.txt</a></div>
         <div><h4>Build</h4><a href="https://github.com/kestrelagent-tech/Kestrel" target="_blank" rel="noopener">Source code</a><a href="/agent/README.md">Agent guide</a><a href="#agent">Run it yourself</a><a href="https://github.com/kestrelagent-tech/Kestrel/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a></div>
       </nav>
@@ -2478,6 +2497,25 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
   };
   applyThemeUi();
 
+  /* live $KESTREL numbers: market from DexScreener, supply and burns from the chain */
+  function money(v) { if (v == null) return "-"; if (v >= 1e6) return "$" + (v / 1e6).toFixed(2) + "M"; if (v >= 1e3) return "$" + (v / 1e3).toFixed(1) + "K"; if (v >= 1) return "$" + v.toFixed(2); var s = v.toPrecision(3); if (v < 1e-4) { var z = -Math.floor(Math.log(v) / Math.LN10) - 1; return "$0.0(" + z + ")" + String(Math.round(v * Math.pow(10, z + 3))); } return "$" + s; }
+  function big(v) { if (v == null) return "-"; if (v >= 1e9) return (v / 1e9).toFixed(2) + "B"; if (v >= 1e6) return (v / 1e6).toFixed(2) + "M"; if (v >= 1e3) return (v / 1e3).toFixed(1) + "K"; return String(Math.round(v)); }
+  function loadTokenLive() {
+    getJSON("/api/token", function (d) {
+      if (!d || !d.contract) return;
+      $("tStats").hidden = false;
+      var m = d.market || {};
+      $("tsPrice").textContent = money(m.priceUsd);
+      var c = $("tsChange"); c.textContent = m.change24h == null ? "-" : (m.change24h > 0 ? "+" : "") + (m.change24h * 100).toFixed(1) + "%"; c.className = "num " + (m.change24h > 0 ? "up" : m.change24h < 0 ? "dn" : "");
+      $("tsLiq").textContent = money(m.liquidityUsd);
+      $("tsBurn").textContent = d.burned == null ? "-" : big(d.burned) + (d.burnedShare != null ? " · " + (d.burnedShare * 100).toFixed(2) + "%" : "");
+      if (d.burns && d.burns.length) {
+        var b = d.burns[d.burns.length - 1];
+        $("tBurnTx").innerHTML = "Last burn: " + esc(Math.round(b.amount).toLocaleString("en-US")) + " $KESTREL to the dead address, " + when(b.at) + '<a href="https://robinhoodchain.blockscout.com/tx/' + esc(b.tx) + '" target="_blank" rel="noopener">tx ' + esc(b.tx.slice(0, 10)) + "</a>";
+        $("tBurn").hidden = false;
+      }
+    });
+  }
   function loadToken() {
     var x = new XMLHttpRequest();
     x.open("GET", "/token.json?t=" + Date.now());
@@ -2591,6 +2629,8 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
   setInterval(loadLive, 120000);
 
   loadToken();
+  loadTokenLive();
+  setInterval(loadTokenLive, 60000);
   loadHistory();
   setInterval(loadHistory, 300000);
 

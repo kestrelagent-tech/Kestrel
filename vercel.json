@@ -10,12 +10,20 @@
     "api/wallet.js": {
       "maxDuration": 10,
       "includeFiles": "live.json"
+    },
+    "api/token.js": {
+      "maxDuration": 15,
+      "includeFiles": "{token.json,live.json}"
     }
   },
   "rewrites": [
     {
       "source": "/s/:sym",
       "destination": "/api/share?s=:sym"
+    },
+    {
+      "source": "/transparency",
+      "destination": "/transparency.html"
     }
   ]
 }
