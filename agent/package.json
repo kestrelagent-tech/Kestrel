@@ -2,6 +2,11 @@
   "name": "kestrel-agent",
   "version": "1.0.0",
   "license": "MIT",
+  "homepage": "https://www.kestrelfi.xyz",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kestrelagent-tech/Kestrel"
+  },
   "private": true,
   "type": "module",
   "description": "Kestrel agent - hunts price gaps on Robinhood Stock Tokens (Robinhood Chain)",
