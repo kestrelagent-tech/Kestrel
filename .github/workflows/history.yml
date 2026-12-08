@@ -27,6 +27,10 @@ jobs:
         with:
           node-version: 22
 
+      - name: Show the live settings (repository variables, not secrets)
+        run: |
+          echo "LIVE_ENABLED='${{ vars.LIVE_ENABLED }}' LIVE_SIZE_USDG='${{ vars.LIVE_SIZE_USDG }}' LIVE_MAX_POSITIONS='${{ vars.LIVE_MAX_POSITIONS }}' LIVE_MAX_LOSS_USDG='${{ vars.LIVE_MAX_LOSS_USDG }}'"
+
       - name: Fetch the current history
         run: |
           echo '{}' > /tmp/history.json
