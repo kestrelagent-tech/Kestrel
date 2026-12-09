@@ -334,10 +334,11 @@
   function restartScanbar() {
     var b = $("scanbar");
     if (!b || reduceMotion) return;
-    var prop = window.innerWidth >= 1100 ? "height" : "width";
-    b.style.transition = "none"; b.style.width = prop === "width" ? "0" : ""; b.style.height = prop === "height" ? "0" : "";
+    // a transform runs on the compositor; animating width re-laid the page out every frame for 15 s
+    var from = window.innerWidth >= 1100 ? "scaleY(0)" : "scaleX(0)";
+    b.style.transition = "none"; b.style.webkitTransform = from; b.style.transform = from;
     void b.offsetWidth;
-    b.style.transition = prop + " 15s linear"; b.style[prop] = "100%";
+    b.style.transition = "transform 15s linear"; b.style.webkitTransform = "none"; b.style.transform = "none";
   }
   var tickerKey = "";
   function renderTicker() {
@@ -1044,9 +1045,14 @@
     if (!p) { c.innerHTML = "Drag to spin. Tap a token for its gap."; return; }
     c.innerHTML = "<b>" + esc(p.symbol) + '</b> <span class="' + (p.gap < 0 ? "below" : "") + ' num">' + pct(p.gap) + '</span> <span class="num">ref ' + fmt(p.ref) + ", chain " + fmt(p.dex) + "</span>";
   }
+  // size is read once and on resize, never inside the frame: reading it after the last frame's writes
+  // forced a full layout on every frame
+  var gW = 0, gH = 0;
+  function sizeGlobe() { var b = $("globe"); gW = b.clientWidth; gH = b.clientHeight; }
+  window.addEventListener("resize", sizeGlobe);
   function frameGlobe() {
-    var box = $("globe");
-    var W = box.clientWidth, H = box.clientHeight;
+    if (!gW) sizeGlobe();
+    var W = gW, H = gH;
     var R = Math.min(W, H) * 0.4, P = W < 600 ? 700 : 900;
     if (!globe.drag) globe.ay += reduceMotion ? globe.vy * 0.45 : globe.vy;   // keep a gentle spin even with Reduce Motion on
     var cy = Math.cos(globe.ay), sy = Math.sin(globe.ay), cx = Math.cos(globe.ax), sx = Math.sin(globe.ax);
@@ -1060,12 +1066,17 @@
       var tr = "translate3d(" + tx + "px," + ty + "px,0) scale(" + (0.55 + 0.6 * depth).toFixed(3) + ")";
       it.el.style.webkitTransform = tr; it.el.style.transform = tr;
       it.el.style.opacity = (0.25 + 0.75 * depth).toFixed(2);
-      it.el.style.zIndex = Math.round(depth * 100);
-      it.el.firstChild.nextSibling.style.opacity = depth > 0.62 ? 1 : 0;
+      // stacking order and the label change rarely: touch them only when they do
+      var z = Math.round(depth * 20);
+      if (it.z0 !== z) { it.z0 = z; it.el.style.zIndex = z; }
+      var lab = depth > 0.62 ? 1 : 0;
+      if (it.l0 !== lab) { it.l0 = lab; it.el.firstChild.nextSibling.style.opacity = lab; }
     }
   }
-  function loopGlobe() {
-    if (globe.visible && !document.hidden && globe.items.length) frameGlobe();
+  // 30 frames a second is plenty for a slow spin, and halves the work on phones
+  var gLast = 0;
+  function loopGlobe(ts) {
+    if (globe.visible && !document.hidden && globe.items.length && (globe.drag || !ts || ts - gLast > 32)) { gLast = ts || 0; frameGlobe(); }
     if (window.requestAnimationFrame) window.requestAnimationFrame(loopGlobe);
   }
   function bindGlobe() {
@@ -1090,8 +1101,16 @@
       caption(p);
     });
     if (window.IntersectionObserver) new IntersectionObserver(function (en) { globe.visible = en[0].isIntersecting; }).observe(box);
-    loopGlobe();
+    // start spinning once the page has painted, so the first view is not competing with it
+    var go = function () { sizeGlobe(); loopGlobe(); };
+    if (document.readyState === "complete") setTimeout(go, 300); else window.addEventListener("load", function () { setTimeout(go, 300); });
   }
+
+  // the footer wordmark repaints for its shimmer, so it only shimmers while it is on screen
+  (function () {
+    var bm = document.querySelector(".bigmark");
+    if (bm && window.IntersectionObserver) new IntersectionObserver(function (en) { bm.classList.toggle("on", en[0].isIntersecting); }).observe(bm);
+  })();
 
   function applyThemeUi() {
     var dark = document.documentElement.getAttribute("data-theme") === "dark";
@@ -1248,7 +1267,11 @@
   loadToken();
   loadTokenLive();
   setInterval(loadTokenLive, 60000);
-  loadHistory();
+  // the 48-hour history (sparklines, gap log) is a large file: fetch it after the first view has painted
+  (function () {
+    var go = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(loadHistory, { timeout: 2500 }); };
+    if (document.readyState === "complete") setTimeout(go, 800); else window.addEventListener("load", function () { setTimeout(go, 800); });
+  })();
   setInterval(loadHistory, 300000);
 
   bindGlobe();

@@ -25,9 +25,14 @@
 <meta name="twitter:title" content="Kestrel - stock token gap hunter on Robinhood Chain">
 <meta name="twitter:description" content="Live gaps between every Robinhood Stock Token's on-chain price and its real market price.">
 <meta name="twitter:image" content="https://www.kestrelfi.xyz/brand/og.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/schibsted-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/schibsted-grotesk-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/schibsted-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/schibsted-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/schibsted-grotesk-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:900;font-display:swap;src:url(/fonts/schibsted-grotesk-latin-900-normal.woff2) format("woff2")}
+</style>
 <style>
   /* Written for old iOS Safari too: no flex gap, no clamp() without fallback, no replaceAll. */
   /* light: cream and deep green */
@@ -406,7 +411,7 @@
 
   /* scan progress line under the header */
   .scanbar{position:absolute;left:0;right:0;bottom:-1px;height:2px;overflow:hidden}
-  .scanbar i{display:block;height:100%;width:0;background:var(--moss);opacity:.8}
+  .scanbar i{display:block;height:100%;width:100%;background:var(--moss);opacity:.8;-webkit-transform:scaleX(0);transform:scaleX(0);-webkit-transform-origin:0 0;transform-origin:0 0;will-change:transform}
 
   /* ticker tape */
   .ticker{position:relative;margin:0 -20px;overflow:hidden;border-bottom:1px solid var(--haze);background:var(--cloud);font-size:13px;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
@@ -421,6 +426,8 @@
   @keyframes tape{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
   /* hero entrance */
+  /* the paragraph is the largest paint on phones: it shows at once instead of rising in */
+  .hero-copy > p{-webkit-animation:none!important;animation:none!important}
   .hero-copy > *{-webkit-animation:rise .8s cubic-bezier(.2,.8,.2,1) both;animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
   .hero-copy > *:nth-child(2){-webkit-animation-delay:.08s;animation-delay:.08s}
   .hero-copy > *:nth-child(3){-webkit-animation-delay:.16s;animation-delay:.16s}
@@ -653,7 +660,8 @@
 
   /* giant outline wordmark at the end of the page */
   .bigmark{margin:72px 0 -18px;font-size:22vw;font-size:min(22vw,260px);font-weight:900;letter-spacing:-.05em;line-height:.8;text-align:center;color:transparent;-webkit-text-stroke:1.5px var(--haze);-webkit-user-select:none;user-select:none;pointer-events:none;overflow:hidden}
-  .js .bigmark{background:linear-gradient(90deg,var(--haze),var(--moss),var(--haze));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-animation:sheen 8s linear infinite;animation:sheen 8s linear infinite;opacity:.35}
+  .js .bigmark{background:linear-gradient(90deg,var(--haze),var(--moss),var(--haze));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-animation:sheen 8s linear infinite paused;animation:sheen 8s linear infinite paused;opacity:.35}
+  .js .bigmark.on{-webkit-animation-play-state:running;animation-play-state:running}
   @-webkit-keyframes sheen{from{background-position:200% 0}to{background-position:-200% 0}}
   @keyframes sheen{from{background-position:200% 0}to{background-position:-200% 0}}
 
@@ -1137,7 +1145,7 @@
   .sh-warn{margin:14px 0 0;padding:12px 14px;border:1px dashed var(--warn-line);border-radius:12px;color:var(--warn-text);font-size:14px;line-height:1.5}
   .hey-badge{display:inline-block;margin:12px 0 4px}.hey-badge img{display:block;height:28px;width:auto}
 </style>
-<script src="/js/index-2.js?v=1254a151"></script>
+<script defer src="/js/index-2.js?v=1254a151"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
