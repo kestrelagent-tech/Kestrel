@@ -127,6 +127,7 @@ traded. Both limits can be changed with `MAX_SPREAD` and `MAX_GAP`.
 - Transparency: https://www.kestrelfi.xyz/transparency
 - Docs: https://www.kestrelfi.xyz/docs
 - Trades: https://www.kestrelfi.xyz/trades (every live round trip, both transactions, fees, result)
+- Status: https://www.kestrelfi.xyz/status
 - Agent stats: https://www.kestrelfi.xyz/stats
 - For holders: https://www.kestrelfi.xyz/holders (alerts, Dive leaderboard, votes)
 

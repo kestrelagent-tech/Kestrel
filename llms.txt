@@ -49,6 +49,7 @@
 - Code: https://github.com/kestrelagent-tech/Kestrel (MIT)
 - Docs, every rule with the numbers from the code: https://www.kestrelfi.xyz/docs
 - Every live trade with both transactions, fees and the result: https://www.kestrelfi.xyz/trades
+- Status, is the agent running right now (last run, recent runs, data sources): https://www.kestrelfi.xyz/status
 - Agent stats, built from the data branch (raw dips vs valid signals, time to close, paper and live record): https://www.kestrelfi.xyz/stats
 - Changelog, dated: https://github.com/kestrelagent-tech/Kestrel/blob/main/CHANGELOG.md
 - Run it yourself: `git clone https://github.com/kestrelagent-tech/Kestrel kestrel && cd kestrel/agent && node agent.js`

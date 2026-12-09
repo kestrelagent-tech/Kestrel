@@ -5,6 +5,7 @@ What shipped, by date (UTC). Every entry links to code in this repository or to 
 ## 2026-12-09
 
 ### Agent
+- **Status page** at [kestrelfi.xyz/status](https://www.kestrelfi.xyz/status): last run, the last 40 runs, snapshot age, chain, market quotes and the live wallet, checked live.
 - **Paper experiment, 9 to 16 Dec:** the paper run enters at 1.5% under market in pools with a 0.05% or 0.3% fee
   (2% elsewhere), with the same guards. Two days of history suggested those dips still clear both fees. The live
   wallet keeps 2% until the week's paper results are in.

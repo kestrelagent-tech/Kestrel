@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Status - Kestrel</title>
+<meta name="description" content="Is Kestrel running right now? The agent's last run, recent run results, snapshot freshness, the chain and the market feed, checked live in your browser.">
+<meta property="og:title" content="Kestrel status">
+<meta property="og:description" content="The agent's last run, recent runs and every data source, checked live.">
+<meta property="og:image" content="https://www.kestrelfi.xyz/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F4EFE3">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("kestrel-theme"); } catch (e) {}
+    if (t !== "dark" && t !== "light") t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--sky:#F4EFE3;--cloud:#FBF8F0;--haze:#D8D0BD;--wing:#5F6B60;--ink:#18231C;--moss:#1F5A3D;--moss-soft:#DDE8DD;--warn:#8A5A12;--warn-soft:#F5E9CF;--err:#8A2E1A;--err-soft:#F6E3DC;--font:"Schibsted Grotesk",-apple-system,"Segoe UI",Roboto,sans-serif}
+  :root[data-theme="dark"]{--sky:#0A0F0C;--cloud:#131A16;--haze:#26332B;--wing:#8EA195;--ink:#E7EEE9;--moss:#3DB37A;--moss-soft:#173022;--warn:#E8C27A;--warn-soft:#2A2312;--err:#F0A592;--err-soft:#2A1712}
+  *{box-sizing:border-box}
+  html{background:var(--sky);color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%}
+  body{margin:0;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:var(--moss)}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 22px 90px}
+  .top{display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;color:var(--ink);text-decoration:none;font-weight:900;font-size:20px;letter-spacing:-.02em}
+  .brand img{width:34px;height:34px;border-radius:10px;margin-right:10px}
+  .nav a{font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--haze);border-radius:999px;padding:7px 14px;color:var(--ink);background:var(--cloud);margin-left:6px}
+  .banner{margin:48px 0 0;border-radius:22px;padding:22px 24px;display:flex;align-items:center;background:var(--cloud);border:1px solid var(--haze)}
+  .banner .dot{flex:none;width:16px;height:16px;border-radius:50%;margin-right:16px;background:var(--wing)}
+  .banner h1{margin:0;font-size:30px;letter-spacing:-.02em;font-weight:900}
+  .banner p{margin:2px 0 0;color:var(--wing);font-size:15px}
+  .ok .dot{background:var(--moss);box-shadow:0 0 0 6px rgba(61,179,122,.2)} .ok{background:var(--moss-soft);border-color:var(--moss)}
+  .warn .dot{background:var(--warn)} .warn{background:var(--warn-soft)}
+  .bad .dot{background:var(--err)} .bad{background:var(--err-soft)}
+  h2{font-size:22px;letter-spacing:-.02em;margin:40px 0 10px;font-weight:900}
+  .checks{background:var(--cloud);border:1px solid var(--haze);border-radius:20px;padding:4px 20px}
+  .check{display:flex;align-items:flex-start;padding:14px 0;border-top:1px solid var(--haze)}
+  .check:first-child{border-top:0}
+  .check .s{flex:none;width:12px;height:12px;border-radius:50%;margin:6px 14px 0 0;background:var(--haze)}
+  .check.ok .s{background:var(--moss)} .check.warn .s{background:var(--warn)} .check.bad .s{background:var(--err)}
+  .check.ok,.check.warn,.check.bad{background:none}
+  .check b{display:block} .check span{display:block;color:var(--wing);font-size:14px}
+  .runs{display:flex;flex-wrap:wrap;margin:6px 0 0}
+  .runs a{width:14px;height:28px;border-radius:4px;margin:0 4px 4px 0;background:var(--haze);display:block}
+  .runs a.success{background:var(--moss)} .runs a.failure{background:var(--err)} .runs a.cancelled,.runs a.skipped{background:var(--wing)}
+  .small{font-size:13px;color:var(--wing)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/"><img src="/brand/icon-512.png" alt="">Kestrel</a>
+    <span class="nav"><a href="/docs">Docs</a><a href="/">Live board</a></span>
+  </div>
+
+  <div class="banner" id="banner"><span class="dot"></span><div><h1 id="bTitle">Checking</h1><p id="bText">Asking every part of Kestrel how it is doing.</p></div></div>
+
+  <h2>Checks</h2>
+  <div class="checks">
+    <div class="check" id="cRun"><span class="s"></span><div><b>Agent runs</b><span>Checking</span></div></div>
+    <div class="check" id="cSnap"><span class="s"></span><div><b>Latest market snapshot</b><span>Checking</span></div></div>
+    <div class="check" id="cChain"><span class="s"></span><div><b>Robinhood Chain</b><span>Checking</span></div></div>
+    <div class="check" id="cQuotes"><span class="s"></span><div><b>Market quotes from Robinhood</b><span>Checking</span></div></div>
+    <div class="check" id="cLive"><span class="s"></span><div><b>Live wallet</b><span>Checking</span></div></div>
+  </div>
+
+  <h2>Last 40 runs</h2>
+  <p class="small" style="margin:0">Each bar is one run of the agent on GitHub Actions, oldest on the left. Tap one to open its full log.</p>
+  <div class="runs" id="runs"></div>
+  <p class="small" id="runsTxt"></p>
+
+  <p class="small" style="margin-top:40px">Everything here is checked from your browser when the page opens: the <a href="https://github.com/kestrelagent-tech/Kestrel/actions/workflows/history.yml" target="_blank" rel="noopener">GitHub runs</a>, the <a href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener">data branch</a> and the site's own <a href="/api/token">/api/token</a> and <a href="/api/wallet">/api/wallet</a>. The agent is started about every 5 minutes; GitHub's own schedule backs it up.</p>
+</div>
+<script>
+(function () {
+  var RAW = "https://raw.githubusercontent.com/kestrelagent-tech/Kestrel/data/", bust = "?t=" + Date.now();
+  var results = {};
+  function $(id) { return document.getElementById(id); }
+  function ago(ms) { var m = Math.round(ms / 60000); if (m < 1) return "just now"; if (m < 60) return m + " min ago"; var h = Math.floor(m / 60); return h < 48 ? h + " h " + (m % 60) + " min ago" : Math.round(h / 24) + " days ago"; }
+  function set(id, level, text) { var e = $(id); e.className = "check " + level; e.querySelector("span:last-child").textContent = text; results[id] = level; summary(); }
+  function json(url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); }
+  function summary() {
+    var ids = ["cRun", "cSnap", "cChain", "cQuotes", "cLive"], done = ids.filter(function (i) { return results[i]; });
+    if (done.length < ids.length) return;
+    var bad = ids.filter(function (i) { return results[i] === "bad"; }).length, warn = ids.filter(function (i) { return results[i] === "warn"; }).length;
+    var b = $("banner");
+    if (bad) { b.className = "banner bad"; $("bTitle").textContent = "Something is down"; $("bText").textContent = bad + " check" + (bad > 1 ? "s" : "") + " failed. Details below."; }
+    else if (warn) { b.className = "banner warn"; $("bTitle").textContent = "Running, with a delay"; $("bText").textContent = "Everything answers, but something is slower or older than usual."; }
+    else { b.className = "banner ok"; $("bTitle").textContent = "All systems running"; $("bText").textContent = "The agent ran recently and every data source answered."; }
+  }
+
+  json("https://api.github.com/repos/kestrelagent-tech/Kestrel/actions/workflows/history.yml/runs?per_page=40").then(function (d) {
+    var runs = (d.workflow_runs || []).slice().reverse();
+    $("runs").innerHTML = runs.map(function (r) { return '<a class="' + (r.conclusion || "running") + '" href="' + r.html_url + '" target="_blank" rel="noopener" title="' + r.created_at.slice(0, 16).replace("T", " ") + " UTC, " + (r.conclusion || r.status) + '"></a>'; }).join("");
+    var fin = runs.filter(function (r) { return r.conclusion; }), ok = fin.filter(function (r) { return r.conclusion === "success"; }).length;
+    var last = runs.length ? runs[runs.length - 1] : null, age = last ? Date.now() - new Date(last.created_at).getTime() : Infinity;
+    $("runsTxt").textContent = fin.length ? ok + " of the last " + fin.length + " finished runs succeeded." : "";
+    var level = age > 60 * 60000 || (fin.length && ok / fin.length < 0.7) ? "bad" : age > 20 * 60000 || (fin.length && ok / fin.length < 0.95) ? "warn" : "ok";
+    set("cRun", level, last ? "Last run started " + ago(age) + ". " + ok + " of " + fin.length + " recent runs succeeded." : "No runs found.");
+  }).catch(function () { set("cRun", "warn", "GitHub did not answer from this browser (it limits anonymous requests). The other checks still count."); });
+
+  json(RAW + "scan.json" + bust).then(function (s) {
+    var age = Date.now() - new Date(s.at).getTime(), priced = (s.rows || []).filter(function (r) { return r.gap != null; }).length;
+    set("cSnap", age > 60 * 60000 ? "bad" : age > 20 * 60000 ? "warn" : "ok", "Taken " + ago(age) + ", " + (s.session && s.session.label || "") + ". " + priced + " stock tokens with a pool priced (" + (s.rows || []).length + " listed by Robinhood).");
+    var withRef = (s.rows || []).filter(function (r) { return r.ref != null; }).length;
+    var closed = s.session && !s.session.open;
+    set("cQuotes", withRef === 0 && !closed ? "bad" : withRef < (s.rows || []).length * 0.5 && !closed ? "warn" : "ok", closed ? "The market is closed for the weekend, so the reference prices are frozen." : withRef + " stock tokens have a live market quote.");
+  }).catch(function () { set("cSnap", "bad", "The latest snapshot could not be read."); set("cQuotes", "warn", "Unknown: no snapshot."); });
+
+  json("/api/token").then(function (t) {
+    set("cChain", t && t.supply ? "ok" : "bad", t && t.supply ? "Answering. Read $KESTREL's supply and burns from the contract just now." : "The chain did not answer.");
+  }).catch(function () { set("cChain", "bad", "The chain could not be read through the site."); });
+
+  Promise.all([json("/api/wallet").catch(function () { return null; }), json(RAW + "live-state.json" + bust).catch(function () { return null; })]).then(function (r) {
+    var w = r[0], st = r[1];
+    if (!w || !w.address) return set("cLive", "warn", "The wallet balance could not be read right now.");
+    var last = st && st.lastRun ? Date.now() - new Date(st.lastRun).getTime() : null;
+    var open = st ? Object.keys(st.positions || {}).length : 0;
+    var lowGas = w.eth != null && w.eth < 0.0005;
+    set("cLive", lowGas || (last != null && last > 60 * 60000) ? "warn" : "ok",
+      w.usdg.toFixed(2) + " USDG, " + w.eth.toFixed(4) + " ETH for gas" + (lowGas ? " (running low)" : "") + ". " + open + " open position" + (open === 1 ? "" : "s") + (last != null ? ". Last checked " + ago(last) + "." : "."));
+  });
+})();
+</script>
+</body>
+</html>
