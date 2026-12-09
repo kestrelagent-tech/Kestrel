@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent Lab - Kestrel</title>
+<meta name="description" content="Agent Lab for $KESTREL holders: set your own version of Kestrel's trading rules and see how they would have done on the gaps the agent recorded. No money, no wallet transaction.">
+<meta property="og:title" content="Kestrel Agent Lab">
+<meta property="og:description" content="Your own rules for the Kestrel agent, tested on the gaps it recorded. For $KESTREL holders.">
+<meta property="og:image" content="https://www.kestrelfi.xyz/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0A0F0C">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/brand/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kestrel">
+<script src="/js/holders-1.js?v=731eec6f"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--sky:#F4EFE3;--cloud:#FBF8F0;--haze:#D8D0BD;--wing:#5F6B60;--ink:#18231C;--moss:#1F5A3D;--moss-soft:#DDE8DD;--err:#8A2E1A;--err-soft:#F6E3DC;--font:"Schibsted Grotesk",-apple-system,"Segoe UI",Roboto,sans-serif}
+  :root[data-theme="dark"]{--sky:#0A0F0C;--cloud:#131A16;--haze:#26332B;--wing:#8EA195;--ink:#E7EEE9;--moss:#3DB37A;--moss-soft:#173022;--err:#F0A592;--err-soft:#2A1712}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{background:var(--sky);color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%}
+  body{margin:0;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:var(--moss)}
+  .wrap{max-width:920px;margin:0 auto;padding:28px 22px 90px}
+  .top{display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;color:var(--ink);text-decoration:none;font-weight:900;font-size:20px;letter-spacing:-.02em}
+  .brand img{width:34px;height:34px;border-radius:10px;margin-right:10px}
+  .nav a{font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--haze);border-radius:999px;padding:7px 14px;color:var(--ink);background:var(--cloud);margin-left:6px}
+  .kicker{margin:52px 0 0;color:var(--moss);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+  h1{font-size:44px;line-height:1.04;letter-spacing:-.035em;margin:8px 0 0;font-weight:900}
+  .lede{color:var(--wing);margin:14px 0 0;font-size:18px;max-width:64ch}
+  h2{font-size:26px;letter-spacing:-.02em;margin:48px 0 4px;font-weight:900;scroll-margin-top:16px}
+  h2 + p{color:var(--wing);margin:0 0 14px;font-size:15px;max-width:70ch}
+  .card{background:var(--cloud);border:1px solid var(--haze);border-radius:20px;padding:20px 22px}
+  .row{display:flex;align-items:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;font:700 15px var(--font);border:0;cursor:pointer;text-decoration:none;border-radius:999px;padding:11px 20px;background:var(--moss);color:var(--sky);margin:0 8px 8px 0}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--haze)}
+  .btn.sm{padding:7px 14px;font-size:13px}
+  .btn[disabled]{opacity:.5;cursor:default}
+  .muted{color:var(--wing)} .small{font-size:13px}
+  .pill{display:inline-flex;align-items:center;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;background:var(--moss-soft);color:var(--moss)}
+  .pill.no{background:var(--err-soft);color:var(--err)}
+  .msg{margin:10px 0 0;font-size:14px;min-height:20px}
+  .msg.err{color:var(--err)} .msg.ok{color:var(--moss)}
+  .safe{display:flex;align-items:flex-start;margin:14px 0 0;font-size:14px;color:var(--wing)}
+  .safe svg{flex:none;width:20px;height:20px;margin:1px 10px 0 0;fill:none;stroke:var(--moss);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .locked{opacity:.55;pointer-events:none;-webkit-user-select:none;user-select:none}
+  .gate{margin:0 0 12px;font-size:14px;color:var(--wing)}
+  select,input[type=text]{font:500 15px var(--font);color:var(--ink);background:var(--sky);border:1px solid var(--haze);border-radius:12px;padding:9px 12px;margin:0 8px 8px 0}
+  .check{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;cursor:pointer;line-height:1.45}
+  .check input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ink)}
+  .watch{margin:6px 0 0;padding:0;list-style:none}
+  .watch li{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--haze)}
+  .watch li:first-child{border-top:0}
+  .watch b{font-size:16px}
+  .x{background:none;border:0;color:var(--wing);font:700 14px var(--font);cursor:pointer;padding:4px 8px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{text-align:left;color:var(--wing);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:0 8px 8px}
+  td{padding:10px 8px;border-top:1px solid var(--haze)}
+  td.n,th.n{text-align:right}
+  tr.me td{background:var(--moss-soft)}
+  .poll + .poll{margin-top:14px}
+  .poll h3{margin:0;font-size:19px}
+  .opt{position:relative;display:block;width:100%;text-align:left;margin:10px 0 0;padding:12px 14px;border:1px solid var(--haze);border-radius:14px;background:var(--sky);color:var(--ink);font:600 15px var(--font);cursor:pointer;overflow:hidden}
+  .opt .bar{position:absolute;left:0;top:0;bottom:0;background:var(--moss-soft);z-index:0;transition:width .5s}
+  .opt span{position:relative;z-index:1;display:flex;justify-content:space-between}
+  .opt.mine{border-color:var(--moss);box-shadow:inset 0 0 0 1px var(--moss)}
+  .opt[disabled]{cursor:default}
+  .ios{display:none;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--moss-soft);font-size:14px}
+  @media (max-width:560px){ h1{font-size:34px} .nav a:first-child{display:none} }
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 14px}
+  .grid label{display:block;font-size:13px;font-weight:700;color:var(--wing)}
+  .grid select{display:block;width:100%;margin:6px 0 0}
+  .checks{margin:16px 0 4px}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 14px}
+  .tile{background:var(--sky);border:1px solid var(--haze);border-radius:14px;padding:12px 14px}
+  .tile b{display:block;font-size:24px;letter-spacing:-.02em}
+  .tile span{font-size:12px;color:var(--wing);text-transform:uppercase;letter-spacing:.06em}
+  .pos{color:var(--moss)} .neg{color:var(--err)}
+  .note{font-size:14px;color:var(--wing);margin:0}
+  .note li{margin:4px 0}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .scroll table{min-width:520px}
+  @media (max-width:560px){ .tiles{grid-template-columns:repeat(2,1fr)} .why{display:none} #tradeTable{min-width:0} th,td{padding-left:6px;padding-right:6px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/"><img src="/brand/icon-512.png" alt="">Kestrel</a>
+    <span class="nav"><a href="/docs">Docs</a><a href="/holders">Holders</a></span>
+  </div>
+
+  <p class="kicker">For $KESTREL holders</p>
+  <h1>Agent Lab</h1>
+  <p class="lede">Write your own version of Kestrel's rules: how deep a discount must be, when to sell, how long to hold. The Lab runs them over the gaps the agent recorded and shows every trade they would have made. No money moves and nothing is signed.</p>
+
+  <div class="card" style="margin-top:22px">
+    <p class="gate" id="gate">Checking your sign-in…</p>
+    <div id="form">
+      <div class="grid">
+        <label>Buy when the token is at least
+          <select id="entry"><option value="-0.01">1% under market</option><option value="-0.015">1.5% under</option><option value="-0.02">2% under</option><option value="-0.025">2.5% under</option><option value="-0.03">3% under</option><option value="-0.04">4% under</option><option value="-0.05">5% under</option></select></label>
+        <label>Sell when the gap is back to
+          <select id="exit"><option value="-0.005">0.5% under</option><option value="-0.003">0.3% under</option><option value="0">Market price</option><option value="0.003">0.3% over</option></select></label>
+        <label>Hold at most
+          <select id="holdH"><option value="1">1 hour</option><option value="3">3 hours</option><option value="6">6 hours</option><option value="12">12 hours</option></select></label>
+        <label>Per trade
+          <select id="size"><option value="4">4 USDG</option><option value="10">10 USDG</option><option value="25">25 USDG</option><option value="100">100 USDG</option></select></label>
+        <label>Open at once, at most
+          <select id="maxPos"><option value="1">1 position</option><option value="2">2 positions</option><option value="3">3 positions</option><option value="5">5 positions</option></select></label>
+        <label>Ignore gaps deeper than
+          <select id="skipBelow"><option value="-0.08">8% (the agent's line)</option><option value="-0.1">10%</option><option value="-0.2">20%</option><option value="-1">Never ignore</option></select></label>
+      </div>
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="feeRule"> <span><b>Fee rule.</b> Only buy when the gap pays the pool fee twice (in and out) and still leaves 0.5%.</span></label>
+        <label class="check"><input type="checkbox" id="trusted"> <span><b>Quote checks.</b> Only buy when the quote passed the agent's checks at that moment: market quote not too wide, pool not too thin, not halted.</span></label>
+      </div>
+      <div class="row"><button class="btn" id="run" type="button">Run my rules</button><button class="btn ghost" id="reset" type="button">Kestrel's rules</button><button class="btn ghost" id="save" type="button">Put on the Lab board</button></div>
+      <p class="msg" id="msg"></p>
+    </div>
+  </div>
+
+  <div id="result" hidden>
+    <h2>What your rules would have done</h2>
+    <p id="window"></p>
+    <div class="tiles">
+      <div class="tile"><span>Trades</span><b id="tTrades">0</b></div>
+      <div class="tile"><span>Winners</span><b id="tWins">0</b></div>
+      <div class="tile"><span>Net, USDG</span><b id="tNet">0</b></div>
+      <div class="tile"><span>Pool fees, USDG</span><b id="tFees">0</b></div>
+    </div>
+    <p class="small muted" id="vsK" style="margin:0 0 14px"></p>
+    <div class="card scroll">
+      <table id="tradeTable"><thead><tr><th>Token</th><th>Bought</th><th class="n">Gap in</th><th class="n">Gap out</th><th class="why">Why sold</th><th class="n">USDG</th></tr></thead><tbody id="trades"></tbody></table>
+    </div>
+  </div>
+
+  <h2 id="board-h">Lab board</h2>
+  <p>Rule sets holders saved, all run again on the same recorded window, best first. A wallet that drops below the holder line leaves the board. Good rule sets can go to a <a href="/holders#vote">holder vote</a> before the live agent ever uses them.</p>
+  <div class="card scroll">
+    <table><thead><tr><th>#</th><th>Wallet</th><th>Rules</th><th class="n">Trades</th><th class="n">Net USDG</th></tr></thead><tbody id="board"><tr><td colspan="5" class="muted">Loading</td></tr></tbody></table>
+  </div>
+
+  <h2>What the Lab can and cannot tell you</h2>
+  <div class="card">
+    <ul class="note">
+      <li>The data is every stock token's gap to its market price, taken on each agent run (about every 5 minutes) during US market hours, for the last 48 hours. It is the same file as the charts on this site: <a href="https://github.com/kestrelagent-tech/Kestrel/blob/data/history.json" target="_blank" rel="noopener">history.json</a>.</li>
+      <li>Gaps deeper than 8% in a real pool are almost always a bad quote, which is why the agent skips them. Set the Lab to never ignore them and it will happily "profit" from quotes nobody could trade.</li>
+      <li>It measures the gap only. It treats the market price as standing still while a position is open, and assumes the quoted price fills with no price impact. A real trade also moves with the stock, and pays for size.</li>
+      <li>Pool fees are each token's real fee tier. Quote checks were first recorded on 9 Dec 2026, so earlier points count as unchecked when Quote checks is on.</li>
+      <li>Five-minute samples miss what happens in between, and 48 hours is a small sample. A good result here is a reason to test further, not a promise.</li>
+      <li>The code is public: <a href="https://github.com/kestrelagent-tech/Kestrel/blob/main/lib/lab.js" target="_blank" rel="noopener">lib/lab.js</a>.</li>
+    </ul>
+  </div>
+
+  <p class="small muted" style="margin-top:44px">The Lab needs at least <b id="minTxt">2,000,000</b> $KESTREL in the wallet you signed in with on the <a href="/holders">holders page</a>. $KESTREL gives no share of the agent's trades or profits. <a href="/docs#token">More in the docs.</a></p>
+</div>
+<script src="/js/lab.js?v=1"></script>
+</body>
+</html>

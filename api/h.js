@@ -9,6 +9,9 @@
 //   GET  dive-board [?week=]       the week's leaderboard
 //   GET  polls                     polls with live results (and the caller's vote, if signed in)
 //   POST vote     {poll, option}   one vote per holder per poll; voting again changes it
+//   POST lab-run  {rules}          Agent Lab: run a holder's rules over the recorded gaps (lib/lab.js)
+//   POST lab-save {rules}          put a holder's rules on the Lab board (one set per wallet)
+//   GET  lab-board                 saved rule sets, each re-run on the same recorded window
 import fs from "node:fs";
 import crypto from "node:crypto";
 import webpush from "web-push";
@@ -18,6 +21,7 @@ import {
   HOLDER_MIN, KESTREL, newNonce, siweMessage, cleanSub, verifySignIn, sessionAddress, holder, kestrelBalances,
   readJSON, writeJSON, listPaths, body, isoWeek, short, sign, unsign,
 } from "../lib/holders.js";
+import { labData, simulate, cleanRules, sameRules, KESTREL as LAB_KESTREL } from "../lib/lab.js";
 
 const json = (res, code, obj, cache = "no-store") => { res.setHeader("Cache-Control", cache); res.status(code).json(obj); };
 const SYM = /^[A-Z0-9.]{1,10}$/;
@@ -71,6 +75,29 @@ async function tally(pollId) {
     const out = {};
     addrs.forEach((a, i) => { if (bal[i] >= HOLDER_MIN) out[a] = all[a]; });
     return out; // address -> option, holders only
+  });
+}
+
+// Lab board: every saved rule set from a wallet that still holds enough, re-run on today's window
+async function labBoard() {
+  return cached("lab-board", 60_000, async () => {
+    const paths = (await listPaths("lab/")).map((p) => ({ p, a: (p.match(/^lab\/(0x[0-9a-fA-F]{40})\.json$/) || [])[1] })).filter((x) => x.a);
+    const bal = paths.length ? await kestrelBalances(paths.map((x) => x.a)) : [];
+    const keep = paths.filter((x, i) => bal[i] >= HOLDER_MIN).slice(0, 200);
+    const data = await labData();
+    const rows = [];
+    for (const x of keep) {
+      const saved = await readJSON(x.p);
+      if (!saved || !saved.rules) continue;
+      const r = simulate(data, saved.rules);
+      rows.push({ address: x.a, short: short(x.a), rules: r.rules, saved: saved.saved, ...r.summary });
+    }
+    const k = simulate(data, LAB_KESTREL);
+    return {
+      from: data.from, to: data.to, checkedFrom: data.checkedFrom,
+      kestrel: { rules: k.rules, ...k.summary },
+      rows: rows.sort((a, b) => b.net - a.net || b.trades - a.trades).slice(0, 30),
+    };
   });
 }
 
@@ -173,6 +200,25 @@ export default async function handler(req, res) {
       const bal = rows.length ? await kestrelBalances(rows.map((r) => r.address)) : [];
       rows.forEach((r, i) => { r.holder = bal[i] >= HOLDER_MIN; });
       return json(res, 200, { week, current: isoWeek(), min: HOLDER_MIN, rows }, "public, s-maxage=20");
+    }
+
+    if (op === "lab-run" && req.method === "POST") {
+      const h = await needHolder(req, res); if (!h) return;
+      const data = await labData();
+      const rules = cleanRules(body(req).rules);
+      const mine = simulate(data, rules);
+      const k = sameRules(rules, LAB_KESTREL) ? mine : simulate(data, LAB_KESTREL);
+      return json(res, 200, { ...mine, kestrel: { rules: k.rules, ...k.summary } });
+    }
+    if (op === "lab-save" && req.method === "POST") {
+      const h = await needHolder(req, res); if (!h) return;
+      const rules = cleanRules(body(req).rules);
+      await writeJSON(`lab/${h.address}.json`, { address: h.address, rules, saved: new Date().toISOString() });
+      bust("lab-board");
+      return json(res, 200, { ok: true, rules });
+    }
+    if (op === "lab-board" && req.method === "GET") {
+      return json(res, 200, await labBoard(), "public, max-age=30, s-maxage=60");
     }
 
     if (op === "polls" && req.method === "GET") {

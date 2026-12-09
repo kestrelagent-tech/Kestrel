@@ -4,7 +4,7 @@ const ORIGIN = "https://www.kestrelfi.xyz";
 export default async function handler(req, res) {
   let rows = [], at = new Date().toISOString();
   try { const r = await fetch(RAW); if (r.ok) { const j = await r.json(); rows = j.rows || []; at = j.at || at; } } catch (_) { /* fixed pages only */ }
-  const urls = [["/", "hourly"], ["/docs", "weekly"], ["/stats", "hourly"], ["/trades", "hourly"], ["/status", "hourly"], ["/holders", "weekly"], ["/transparency", "daily"]]
+  const urls = [["/", "hourly"], ["/docs", "weekly"], ["/stats", "hourly"], ["/trades", "hourly"], ["/status", "hourly"], ["/holders", "weekly"], ["/lab", "daily"], ["/transparency", "daily"]]
     .concat(rows.map((r) => ["/t/" + encodeURIComponent(r.symbol), "hourly"]));
   const day = at.slice(0, 10);
   res.setHeader("Content-Type", "application/xml; charset=utf-8");

@@ -6,6 +6,7 @@ import { scan, exportPoolHints, usePoolHints } from "../lib/core.js";
 
 const file = process.argv[2] || "history.json";
 const KEEP_MS = 48 * 3600 * 1000;
+const UNTRUSTED = new Set(["no-pool", "no-ref", "market-closed", "halted", "wide-quote", "thin", "suspect"]);
 
 let hist = { updated: null, every: 15, points: {} };
 try { hist = JSON.parse(fs.readFileSync(file, "utf8")); } catch (_) { /* first run */ }
@@ -37,7 +38,9 @@ const t = Math.round(now / 60000); // minutes since epoch keeps the file small
 for (const r of snap.rows) {
   if (r.gap == null) continue;
   const arr = hist.points[r.symbol] || (hist.points[r.symbol] = []);
-  arr.push([t, Math.round(r.gap * 10000) / 10000, snap.session.open ? 1 : 0]);
+  // 4th field: 1 when the quote passed the agent's checks at that moment (not halted, not too wide,
+  // pool not too thin, gap not too deep to be real). Agent Lab uses it; older points do not have it.
+  arr.push([t, Math.round(r.gap * 10000) / 10000, snap.session.open ? 1 : 0, UNTRUSTED.has(r.signal) ? 0 : 1]);
 }
 const cutoff = Math.round((now - KEEP_MS) / 60000);
 for (const sym of Object.keys(hist.points)) {

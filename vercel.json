@@ -63,6 +63,10 @@
       "destination": "/holders.html"
     },
     {
+      "source": "/lab",
+      "destination": "/lab.html"
+    },
+    {
       "source": "/trades",
       "destination": "/trades.html"
     },
