@@ -52,3 +52,6 @@ Join the scenes with ffmpeg's concat demuxer and `-c copy`, then add the music w
 
 - `holders-stage.html` is the holder features video (26.5 s), music:
   `KESTREL_DUR=26.5 KESTREL_CUTS=3,8,13,17.5,22.5 python3 media/music.py dark`
+
+- `roundtrip-stage.html` is the first round trip video ($QUBT, -0.04 USDG, 27 s), music:
+  `KESTREL_DUR=27 KESTREL_CUTS=3,8,13,18,23 python3 media/music.py dark`
