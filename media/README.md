@@ -55,3 +55,6 @@ Join the scenes with ffmpeg's concat demuxer and `-c copy`, then add the music w
 
 - `roundtrip-stage.html` is the first round trip video ($QUBT, -0.04 USDG, 27 s), music:
   `KESTREL_DUR=27 KESTREL_CUTS=3,8,13,18,23 python3 media/music.py dark`
+
+- `update3-stage.html` is the 9 Dec update video: trades, status, security, paper experiment (26.5 s), music:
+  `KESTREL_DUR=26.5 KESTREL_CUTS=3,8,13,18,22.5 python3 media/music.py dark`
