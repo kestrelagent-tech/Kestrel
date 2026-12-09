@@ -62,7 +62,15 @@ for (const r of snap.rows) {
   k.samples++;
   if (!snap.session.open) continue;
   k.openSamples++;
-  if (r.gap <= -0.02) k.rawDips++; // below -2% before the guards: includes bad quotes and thin pools
+  if (r.gap <= -0.02) {
+    k.rawDips++; // below -2% before the guards: includes bad quotes and thin pools
+    // why a dip was thrown out, counted from the day this was added (stats.whySince)
+    if (r.signal !== "discount") {
+      st.why = st.why || {}; st.whySince = st.whySince || snap.at;
+      st.why[r.signal] = (st.why[r.signal] || 0) + 1;
+      k.why = k.why || {}; k.why[r.signal] = (k.why[r.signal] || 0) + 1;
+    }
+  }
   if (r.signal === "discount") {
     k.flagged++;
     k.lastFlagged = snap.at;

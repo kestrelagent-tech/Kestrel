@@ -25,6 +25,14 @@
     $("fRaw").textContent = raw.toLocaleString("en-US");
     $("fValid").textContent = valid.toLocaleString("en-US");
     $("fValidPct").textContent = raw ? Math.round(valid / raw * 100) + "% of the raw dips" : "valid discount signals";
+    if (st.why) {
+      var NAMES = { "wide-quote": "market quote too wide", thin: "pool too thin", suspect: "gap too deep to trust", none: "other" };
+      var w = Object.keys(st.why).sort(function (a, b) { return st.why[b] - st.why[a]; });
+      var tot = w.reduce(function (n, k) { return n + st.why[k]; }, 0);
+      $("fWhyTop").textContent = tot ? Math.round(st.why[w[0]] / tot * 100) + "% " + (NAMES[w[0]] || w[0]) : "-";
+      $("fWhy").textContent = w.map(function (k) { return st.why[k] + " " + (NAMES[k] || k); }).join(", ") + " (since " + utc(st.whySince) + ")";
+      $("fWhyBox").hidden = false;
+    }
     var ep = st.episodes || [], mins = ep.map(function (e) { return e.min; }).sort(function (a, b) { return a - b; });
     $("eCount").textContent = ep.length;
     $("eMedian").textContent = mins.length ? dur(mins[Math.floor(mins.length / 2)]) : "None yet";
