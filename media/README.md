@@ -58,3 +58,6 @@ Join the scenes with ffmpeg's concat demuxer and `-c copy`, then add the music w
 
 - `update3-stage.html` is the 9 Dec update video: trades, status, security, paper experiment (26.5 s), music:
   `KESTREL_DUR=26.5 KESTREL_CUTS=3,8,13,18,22.5 python3 media/music.py dark`
+
+- `guards-stage.html` is "How the guards work" with real examples (29.5 s), music:
+  `KESTREL_DUR=29.5 KESTREL_CUTS=3,7.5,12,16.5,21,25.5 python3 media/music.py dark`
