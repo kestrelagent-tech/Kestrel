@@ -59,6 +59,7 @@ jobs:
           STATE_FILE: /tmp/state.json
           LOG_FILE: /tmp/dives.jsonl
           POOL_HINTS: /tmp/pools.json
+          SNAPSHOT_FILE: /tmp/scan.json
           RPC_CHUNK: "25"
           RPC_GAP_MS: "350"
         run: node agent/agent.js
@@ -74,6 +75,7 @@ jobs:
           STATE_FILE: /tmp/live-state.json
           LOG_FILE: /tmp/live-trades.jsonl
           POOL_HINTS: /tmp/pools.json
+          SNAPSHOT_FILE: /tmp/scan.json
           SIZE_USDG: ${{ vars.LIVE_SIZE_USDG || secrets.LIVE_SIZE_USDG || '10' }}
           MAX_POSITIONS: ${{ vars.LIVE_MAX_POSITIONS || secrets.LIVE_MAX_POSITIONS || '2' }}
           MAX_LOSS_USDG: ${{ vars.LIVE_MAX_LOSS_USDG || secrets.LIVE_MAX_LOSS_USDG || '10' }}

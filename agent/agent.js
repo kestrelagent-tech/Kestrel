@@ -78,7 +78,16 @@ async function climbOut(pos, row) {
 }
 
 async function tick() {
-  const snap = await scan({ entryGap: CFG.entryGap });
+  // In the scheduled workflow the recorder has just taken a snapshot: reuse it, so the stats, the paper
+  // run and the live run all judge the same prices. Anything older than 3 minutes is scanned afresh.
+  let snap = null;
+  if (process.env.SNAPSHOT_FILE) {
+    try {
+      const s = JSON.parse(fs.readFileSync(process.env.SNAPSHOT_FILE, "utf8"));
+      if (s && s.rows && Date.now() - Date.parse(s.at) < 180e3) snap = s;
+    } catch (_) { /* no usable snapshot: scan below */ }
+  }
+  if (!snap) snap = await scan({ entryGap: CFG.entryGap });
   const bySym = Object.fromEntries(snap.rows.map((r) => [r.symbol, r]));
   const priced = snap.rows.filter((r) => r.gap != null && !r.thin).sort((x, y) => x.gap - y.gap);
   state.lastScan = {
