@@ -10,11 +10,12 @@
 //   GET  polls                     polls with live results (and the caller's vote, if signed in)
 //   POST vote     {poll, option}   one vote per holder per poll; voting again changes it
 import fs from "node:fs";
+import crypto from "node:crypto";
 import webpush from "web-push";
-import { del } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
 import { getAddress, isAddress } from "viem";
 import {
-  HOLDER_MIN, KESTREL, newNonce, siweMessage, verifySignIn, sessionAddress, holder, kestrelBalances,
+  HOLDER_MIN, KESTREL, newNonce, siweMessage, cleanSub, verifySignIn, sessionAddress, holder, kestrelBalances,
   readJSON, writeJSON, listPaths, body, isoWeek, short, sign, unsign,
 } from "../lib/holders.js";
 
@@ -56,14 +57,20 @@ async function board(week) {
     return [...best].map(([address, score]) => ({ address, short: short(address), score })).sort((a, b) => b.score - a.score).slice(0, 50);
   });
 }
+// A vote counts only while its wallet holds enough $KESTREL. Moving the tokens to a second wallet to vote
+// again therefore drops the first wallet's vote: one stake, one counted vote at any time.
 async function tally(pollId) {
   return cached("votes:" + pollId, 30_000, async () => {
-    const out = {};
+    const all = {};
     for (const p of await listPaths(`votes/${pollId}/`)) {
       const m = p.match(/^votes\/[^/]+\/(0x[0-9a-fA-F]{40})__([a-z0-9-]+)\.json$/);
-      if (m) out[m[1]] = m[2];
+      if (m) all[m[1]] = m[2];
     }
-    return out; // address -> option
+    const addrs = Object.keys(all);
+    const bal = addrs.length ? await kestrelBalances(addrs) : [];
+    const out = {};
+    addrs.forEach((a, i) => { if (bal[i] >= HOLDER_MIN) out[a] = all[a]; });
+    return out; // address -> option, holders only
   });
 }
 
@@ -73,13 +80,15 @@ export default async function handler(req, res) {
     if (op === "nonce" && req.method === "GET") {
       // the server writes the exact text to sign, with the address in its checksummed form
       if (!isAddress(String(req.query.address || ""))) return json(res, 400, { error: "Connect a wallet first." });
-      const n = newNonce();
+      const n = newNonce(getAddress(req.query.address));
       return json(res, 200, { token: n.token, message: siweMessage(getAddress(req.query.address), n.nonce, n.issuedAt) });
     }
 
     if (op === "signin" && req.method === "POST") {
       const b = body(req);
-      const s = await verifySignIn({ address: b.address, nonceToken: b.nonce, signature: b.signature });
+      let s;
+      try { s = await verifySignIn({ address: b.address, nonceToken: b.nonce, signature: b.signature }); }
+      catch (e) { return json(res, 400, { error: /expired|another address/.test(e.message) ? e.message : "The signature could not be verified. Try signing in again." }); }
       return json(res, 200, { address: s.address, session: s.token });
     }
 
@@ -99,24 +108,36 @@ export default async function handler(req, res) {
       const prev = (await readJSON(`alerts/${h.address}.json`)) || {};
       let sub = prev.sub || null;
       if (b.sub === null) sub = null;
-      else if (b.sub && typeof b.sub.endpoint === "string" && /^https:\/\//.test(b.sub.endpoint) && b.sub.keys && b.sub.keys.p256dh && b.sub.keys.auth) sub = { endpoint: b.sub.endpoint, keys: { p256dh: String(b.sub.keys.p256dh), auth: String(b.sub.keys.auth) } };
-      await writeJSON(`alerts/${h.address}.json`, { address: h.address, watch, sub, last: prev.last || {}, updated: new Date().toISOString() });
+      else if (b.sub !== undefined) {
+        sub = cleanSub(b.sub);
+        if (!sub) return json(res, 400, { error: "This browser's push service is not supported." });
+      }
+      await writeJSON(`alerts/${h.address}.json`, { address: h.address, watch, sub, last: prev.last || {}, lastTest: prev.lastTest || null, updated: new Date().toISOString() });
       return json(res, 200, { ok: true, watch, push: !!sub });
     }
 
     if (op === "alerts-test" && req.method === "POST") {
       const h = await needHolder(req, res); if (!h) return;
       const saved = await readJSON(`alerts/${h.address}.json`);
-      if (!saved || !saved.sub) return json(res, 400, { error: "Turn on notifications first." });
+      const sub = saved && cleanSub(saved.sub);
+      if (!sub) return json(res, 400, { error: "Turn on notifications first." });
+      if (saved.lastTest && Date.now() - Date.parse(saved.lastTest) < 60_000) return json(res, 429, { error: "One test a minute, please." });
+      saved.lastTest = new Date().toISOString();
+      await writeJSON(`alerts/${h.address}.json`, saved);
       webpush.setVapidDetails("https://www.kestrelfi.xyz", process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
-      await webpush.sendNotification(saved.sub, JSON.stringify({ title: "Kestrel alerts are on", body: "You will get a push like this when a stock on your watchlist dips past your line.", url: "/holders" }), { TTL: 600 });
+      try {
+        await webpush.sendNotification(sub, JSON.stringify({ title: "Kestrel alerts are on", body: "You will get a push like this when a stock on your watchlist dips past your line.", url: "/holders" }), { TTL: 600, timeout: 5000 });
+      } catch (e) {
+        console.log("alerts-test failed", h.address, e && e.statusCode);
+        return json(res, 502, { error: "The push service did not accept the test. Turn notifications off and on again." });
+      }
       return json(res, 200, { ok: true });
     }
 
     if (op === "dive-start" && req.method === "POST") {
       const address = sessionAddress(req);
       if (!address) return json(res, 200, { run: null }); // anyone can play; only signed-in holders are ranked
-      return json(res, 200, { run: sign({ k: "run", a: address, t: Date.now() }) });
+      return json(res, 200, { run: sign({ k: "run", a: address, t: Date.now(), id: crypto.randomBytes(9).toString("hex") }) });
     }
 
     if (op === "dive-score" && req.method === "POST") {
@@ -124,11 +145,14 @@ export default async function handler(req, res) {
       const b = body(req);
       const run = unsign(b.run);
       const score = Math.floor(Number(b.score));
-      if (!run || run.k !== "run" || run.a !== h.address) return json(res, 400, { error: "This game was not started while signed in." });
+      if (!run || run.k !== "run" || run.a !== h.address || !/^[0-9a-f]{18}$/.test(run.id || "")) return json(res, 400, { error: "This game was not started while signed in." });
       const secs = (Date.now() - run.t) / 1000;
       if (secs > 1800) return json(res, 400, { error: "This game started too long ago." });
-      // the game spawns at most about three targets a second, worth 2 points at most: anything faster is not a real run
-      if (!Number.isFinite(score) || score < 1 || score > 3 * secs + 5) return json(res, 400, { error: "That score does not fit the game's length." });
+      // a real game scores well under 2 points a second on average: anything faster did not come from playing
+      if (!Number.isFinite(score) || score < 1 || score > 2 * secs + 5) return json(res, 400, { error: "That score does not fit the game's length." });
+      // each run token counts once: creating the marker fails if it already exists
+      try { await put(`dive-runs/${run.id}.json`, "{}", { access: "private", addRandomSuffix: false, allowOverwrite: false, contentType: "application/json" }); }
+      catch (_) { return json(res, 400, { error: "This game's score was already submitted." }); }
       const week = isoWeek();
       const mine = (await listPaths(`dive/${week}/${h.address}__`));
       const prevBest = Math.max(0, ...mine.map((p) => Number((p.match(/__(\d+)\.json$/) || [])[1] || 0)));
@@ -140,7 +164,9 @@ export default async function handler(req, res) {
     }
 
     if (op === "dive-board" && req.method === "GET") {
-      const week = /^\d{4}-W\d{2}$/.test(String(req.query.week || "")) ? String(req.query.week) : isoWeek();
+      // only this week and the 12 before it, so random weeks cannot be used to run up storage reads
+      const recent = Array.from({ length: 13 }, (_, i) => isoWeek(new Date(Date.now() - i * 7 * 864e5)));
+      const week = recent.includes(String(req.query.week || "")) ? String(req.query.week) : recent[0];
       const rows = await board(week);
       // a wallet that no longer holds enough is shown but marked, and cannot win the week
       const bal = rows.length ? await kestrelBalances(rows.map((r) => r.address)) : [];
@@ -179,6 +205,10 @@ export default async function handler(req, res) {
 
     return json(res, 404, { error: "Unknown request." });
   } catch (e) {
-    return json(res, 400, { error: String((e && e.message) || e).slice(0, 200) });
+    // messages written for people are passed on; anything else is logged and replaced
+    const m = String((e && e.message) || e);
+    if (e && e.expose) return json(res, 400, { error: m.slice(0, 200) });
+    console.log("h error", op, m.slice(0, 300));
+    return json(res, 400, { error: "That did not work. Try again." });
   }
 }

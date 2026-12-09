@@ -3,7 +3,8 @@
 // Each stock alerts a holder at most once every 6 hours, and only on a quote that can be trusted:
 // a pool of $5,000 or more and a market quote no wider than 1%.
 import webpush from "web-push";
-import { HOLDER_MIN, readJSON, writeJSON, listPaths, kestrelBalances } from "../lib/holders.js";
+import { del } from "@vercel/blob";
+import { HOLDER_MIN, readJSON, writeJSON, listBlobs, kestrelBalances, cleanSub } from "../lib/holders.js";
 
 const RAW = "https://raw.githubusercontent.com/kestrelagent-tech/Kestrel/data/scan.json";
 const COOLDOWN = 6 * 3600 * 1000;
@@ -21,16 +22,20 @@ export default async function handler(req, res) {
   if (!snap || !snap.rows || Date.now() - Date.parse(snap.at) > 20 * 60 * 1000) return res.status(200).json({ ok: true, skipped: "no fresh snapshot" });
   const rows = Object.fromEntries(snap.rows.map((x) => [x.symbol, x]));
 
-  const files = await listPaths("alerts/");
-  const subs = (await Promise.all(files.map((p) => readJSON(p)))).filter((a) => a && a.sub && a.watch && a.watch.length);
-  if (!subs.length) return res.status(200).json({ ok: true, holders: 0, sent: 0 });
-  const bal = await kestrelBalances(subs.map((a) => a.address));
+  // balances first, from the file names alone, so only current holders' files are read
+  const files = (await listBlobs("alerts/")).map((b) => ({ ...b, address: (b.pathname.match(/^alerts\/(0x[0-9a-fA-F]{40})\.json$/) || [])[1] })).filter((b) => b.address);
+  if (!files.length) return res.status(200).json({ ok: true, holders: 0, sent: 0 });
+  const bal = await kestrelBalances(files.map((f) => f.address));
+  const stale = files.filter((f, i) => !(bal[i] >= HOLDER_MIN) && Date.now() - new Date(f.uploadedAt).getTime() > 30 * 864e5);
+  if (stale.length) await del(stale.map((f) => f.pathname)).catch(() => {}); // below the line for a month: forget it
+  const holders = files.filter((f, i) => bal[i] >= HOLDER_MIN);
 
   let sent = 0, gone = 0;
   const now = Date.now();
-  for (let i = 0; i < subs.length; i++) {
-    const a = subs[i];
-    if (!(bal[i] >= HOLDER_MIN)) continue; // alerts are for wallets that still hold enough
+  async function one(f) {
+    const a = await readJSON(f.pathname);
+    const sub = a && cleanSub(a.sub);
+    if (!sub || !a.watch || !a.watch.length) return;
     a.last = a.last || {};
     let changed = false;
     for (const w of a.watch) {
@@ -44,16 +49,19 @@ export default async function handler(req, res) {
         url: `/t/${encodeURIComponent(w.s)}`,
         tag: "kestrel-" + w.s,
       };
+      // marked as sent before trying, so a push service that hangs or fails cannot make this repeat every run
+      a.last[w.s] = new Date(now).toISOString(); changed = true;
       try {
-        await webpush.sendNotification(a.sub, JSON.stringify(payload), { TTL: 1800, urgency: "high" });
-        a.last[w.s] = new Date(now).toISOString();
-        sent++; changed = true;
+        await webpush.sendNotification(sub, JSON.stringify(payload), { TTL: 1800, urgency: "high", timeout: 5000 });
+        sent++;
       } catch (e) {
-        if (e && (e.statusCode === 404 || e.statusCode === 410)) { a.sub = null; gone++; changed = true; break; } // the phone dropped the subscription
+        if (e && (e.statusCode === 404 || e.statusCode === 410)) { a.sub = null; gone++; break; } // the phone dropped the subscription
       }
     }
-    if (changed) await writeJSON(`alerts/${a.address}.json`, a);
+    if (changed) await writeJSON(f.pathname, a);
   }
-  console.log(`cron-alerts holders=${subs.length} sent=${sent} gone=${gone}`);
-  return res.status(200).json({ ok: true, holders: subs.length, sent, gone });
+  // a few at a time, each push capped at 5 s, so one slow subscription cannot hold up everyone else
+  for (let i = 0; i < holders.length; i += 8) await Promise.allSettled(holders.slice(i, i + 8).map(one));
+  console.log(`cron-alerts files=${files.length} holders=${holders.length} sent=${sent} gone=${gone} removed=${stale.length}`);
+  return res.status(200).json({ ok: true, holders: holders.length, sent, gone, removed: stale.length });
 }

@@ -13,6 +13,9 @@ What shipped, by date (UTC). Every entry links to code in this repository or to 
   ([`agent/agent.js`](agent/agent.js)). In a 1% pool that is a fill 1.5% under market, about 2.5% on the pool price.
 
 ### Holder features
+- **Hardened after an independent review:** push alerts go only to real browser push services, with a 5 s timeout and
+  in parallel; a vote counts only while its wallet still holds enough (one stake, one counted vote); each Dive game's
+  score counts once; sign-in messages are bound to the address they were issued for; errors no longer show internals.
 - **[kestrelfi.xyz/holders](https://www.kestrelfi.xyz/holders)** for wallets holding 2,000,000 $KESTREL or more. Sign in with a
   plain-text signature (EIP-4361): no transaction, no approval ([`lib/holders.js`](lib/holders.js), [`api/h.js`](api/h.js)).
 - **Phone price alerts:** a watchlist of up to 12 stock tokens with your own line, pushed to your phone, checked every
