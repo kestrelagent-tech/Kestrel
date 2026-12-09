@@ -1,0 +1,184 @@
+// Holder features, one function: /api/h/<op>
+//   GET  nonce?address=0x…         start a sign-in: returns the exact message to sign
+//   POST signin   {address, nonce, signature}
+//   GET  me                        address, $KESTREL balance, holder status, saved alerts
+//   PUT  alerts   {watch, sub}     holder price alerts (watchlist with own thresholds, push subscription)
+//   POST alerts-test               send a test push to the saved subscription
+//   POST dive-start                run token for a Kestrel Dive game
+//   POST dive-score {run, score}   submit a holder's score to this week's board
+//   GET  dive-board [?week=]       the week's leaderboard
+//   GET  polls                     polls with live results (and the caller's vote, if signed in)
+//   POST vote     {poll, option}   one vote per holder per poll; voting again changes it
+import fs from "node:fs";
+import webpush from "web-push";
+import { del } from "@vercel/blob";
+import { getAddress, isAddress } from "viem";
+import {
+  HOLDER_MIN, KESTREL, newNonce, siweMessage, verifySignIn, sessionAddress, holder, kestrelBalances,
+  readJSON, writeJSON, listPaths, body, isoWeek, short, sign, unsign,
+} from "../lib/holders.js";
+
+const json = (res, code, obj, cache = "no-store") => { res.setHeader("Cache-Control", cache); res.status(code).json(obj); };
+const SYM = /^[A-Z0-9.]{1,10}$/;
+const MAX_WATCH = 12;
+
+// short in-memory caches, per function instance
+const cache = new Map();
+async function cached(key, ms, fn) {
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < ms) return hit.v;
+  const v = await fn();
+  cache.set(key, { v, at: Date.now() });
+  return v;
+}
+const bust = (prefix) => { for (const k of cache.keys()) if (k.startsWith(prefix)) cache.delete(k); };
+
+function polls() {
+  try { return JSON.parse(fs.readFileSync(new URL("../polls.json", import.meta.url), "utf8")).polls || []; } catch (_) { return []; }
+}
+
+async function needHolder(req, res) {
+  const h = await holder(req);
+  if (!h.address) { json(res, 401, { error: "Sign in first." }); return null; }
+  if (!h.holder) { json(res, 403, { error: `Holder features need at least ${HOLDER_MIN.toLocaleString("en-US")} $KESTREL in the signed-in wallet.`, balance: h.balance }); return null; }
+  return h;
+}
+
+// leaderboard and votes are kept in the blob pathname itself, so one list() reads them all
+async function board(week) {
+  return cached("board:" + week, 30_000, async () => {
+    const rows = (await listPaths(`dive/${week}/`)).map((p) => {
+      const m = p.match(/^dive\/[^/]+\/(0x[0-9a-fA-F]{40})__(\d+)\.json$/);
+      return m && { address: m[1], score: Number(m[2]) };
+    }).filter(Boolean);
+    const best = new Map();
+    for (const r of rows) if (!best.has(r.address) || r.score > best.get(r.address)) best.set(r.address, r.score);
+    return [...best].map(([address, score]) => ({ address, short: short(address), score })).sort((a, b) => b.score - a.score).slice(0, 50);
+  });
+}
+async function tally(pollId) {
+  return cached("votes:" + pollId, 30_000, async () => {
+    const out = {};
+    for (const p of await listPaths(`votes/${pollId}/`)) {
+      const m = p.match(/^votes\/[^/]+\/(0x[0-9a-fA-F]{40})__([a-z0-9-]+)\.json$/);
+      if (m) out[m[1]] = m[2];
+    }
+    return out; // address -> option
+  });
+}
+
+export default async function handler(req, res) {
+  const op = String(req.query.op || "");
+  try {
+    if (op === "nonce" && req.method === "GET") {
+      // the server writes the exact text to sign, with the address in its checksummed form
+      if (!isAddress(String(req.query.address || ""))) return json(res, 400, { error: "Connect a wallet first." });
+      const n = newNonce();
+      return json(res, 200, { token: n.token, message: siweMessage(getAddress(req.query.address), n.nonce, n.issuedAt) });
+    }
+
+    if (op === "signin" && req.method === "POST") {
+      const b = body(req);
+      const s = await verifySignIn({ address: b.address, nonceToken: b.nonce, signature: b.signature });
+      return json(res, 200, { address: s.address, session: s.token });
+    }
+
+    if (op === "me" && req.method === "GET") {
+      const h = await holder(req);
+      if (!h.address) return json(res, 200, { address: null, min: HOLDER_MIN, token: KESTREL });
+      const saved = h.holder ? await readJSON(`alerts/${h.address}.json`) : null;
+      return json(res, 200, { ...h, min: HOLDER_MIN, token: KESTREL, alerts: saved ? { watch: saved.watch || [], push: !!saved.sub } : { watch: [], push: false }, vapid: process.env.VAPID_PUBLIC_KEY || null });
+    }
+
+    if (op === "alerts" && req.method === "PUT") {
+      const h = await needHolder(req, res); if (!h) return;
+      const b = body(req);
+      const watch = (Array.isArray(b.watch) ? b.watch : []).slice(0, MAX_WATCH)
+        .map((w) => ({ s: String(w.s || "").toUpperCase(), below: Math.max(-0.2, Math.min(-0.005, Number(w.below))) }))
+        .filter((w) => SYM.test(w.s) && Number.isFinite(w.below));
+      const prev = (await readJSON(`alerts/${h.address}.json`)) || {};
+      let sub = prev.sub || null;
+      if (b.sub === null) sub = null;
+      else if (b.sub && typeof b.sub.endpoint === "string" && /^https:\/\//.test(b.sub.endpoint) && b.sub.keys && b.sub.keys.p256dh && b.sub.keys.auth) sub = { endpoint: b.sub.endpoint, keys: { p256dh: String(b.sub.keys.p256dh), auth: String(b.sub.keys.auth) } };
+      await writeJSON(`alerts/${h.address}.json`, { address: h.address, watch, sub, last: prev.last || {}, updated: new Date().toISOString() });
+      return json(res, 200, { ok: true, watch, push: !!sub });
+    }
+
+    if (op === "alerts-test" && req.method === "POST") {
+      const h = await needHolder(req, res); if (!h) return;
+      const saved = await readJSON(`alerts/${h.address}.json`);
+      if (!saved || !saved.sub) return json(res, 400, { error: "Turn on notifications first." });
+      webpush.setVapidDetails("https://www.kestrelfi.xyz", process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
+      await webpush.sendNotification(saved.sub, JSON.stringify({ title: "Kestrel alerts are on", body: "You will get a push like this when a stock on your watchlist dips past your line.", url: "/holders" }), { TTL: 600 });
+      return json(res, 200, { ok: true });
+    }
+
+    if (op === "dive-start" && req.method === "POST") {
+      const address = sessionAddress(req);
+      if (!address) return json(res, 200, { run: null }); // anyone can play; only signed-in holders are ranked
+      return json(res, 200, { run: sign({ k: "run", a: address, t: Date.now() }) });
+    }
+
+    if (op === "dive-score" && req.method === "POST") {
+      const h = await needHolder(req, res); if (!h) return;
+      const b = body(req);
+      const run = unsign(b.run);
+      const score = Math.floor(Number(b.score));
+      if (!run || run.k !== "run" || run.a !== h.address) return json(res, 400, { error: "This game was not started while signed in." });
+      const secs = (Date.now() - run.t) / 1000;
+      if (secs > 1800) return json(res, 400, { error: "This game started too long ago." });
+      // the game spawns at most about three targets a second, worth 2 points at most: anything faster is not a real run
+      if (!Number.isFinite(score) || score < 1 || score > 3 * secs + 5) return json(res, 400, { error: "That score does not fit the game's length." });
+      const week = isoWeek();
+      const mine = (await listPaths(`dive/${week}/${h.address}__`));
+      const prevBest = Math.max(0, ...mine.map((p) => Number((p.match(/__(\d+)\.json$/) || [])[1] || 0)));
+      if (score <= prevBest) return json(res, 200, { ok: true, best: prevBest, improved: false, week });
+      await writeJSON(`dive/${week}/${h.address}__${score}.json`, { address: h.address, score, at: new Date().toISOString(), secs: Math.round(secs) });
+      if (mine.length) await del(mine).catch(() => {});
+      bust("board:" + week);
+      return json(res, 200, { ok: true, best: score, improved: true, week });
+    }
+
+    if (op === "dive-board" && req.method === "GET") {
+      const week = /^\d{4}-W\d{2}$/.test(String(req.query.week || "")) ? String(req.query.week) : isoWeek();
+      const rows = await board(week);
+      // a wallet that no longer holds enough is shown but marked, and cannot win the week
+      const bal = rows.length ? await kestrelBalances(rows.map((r) => r.address)) : [];
+      rows.forEach((r, i) => { r.holder = bal[i] >= HOLDER_MIN; });
+      return json(res, 200, { week, current: isoWeek(), min: HOLDER_MIN, rows }, "public, s-maxage=20");
+    }
+
+    if (op === "polls" && req.method === "GET") {
+      const me = sessionAddress(req);
+      const out = [];
+      for (const p of polls()) {
+        const votes = await tally(p.id);
+        const counts = Object.fromEntries(p.options.map((o) => [o.id, 0]));
+        for (const o of Object.values(votes)) if (o in counts) counts[o]++;
+        const now = Date.now();
+        out.push({ ...p, open: now >= Date.parse(p.opens) && now < Date.parse(p.closes), counts, total: Object.keys(votes).length, mine: me ? votes[me] || null : null });
+      }
+      return json(res, 200, { min: HOLDER_MIN, polls: out });
+    }
+
+    if (op === "vote" && req.method === "POST") {
+      const h = await needHolder(req, res); if (!h) return;
+      const b = body(req);
+      const p = polls().find((x) => x.id === b.poll);
+      if (!p) return json(res, 404, { error: "No such poll." });
+      const now = Date.now();
+      if (now < Date.parse(p.opens) || now >= Date.parse(p.closes)) return json(res, 400, { error: "This poll is not open." });
+      if (!p.options.some((o) => o.id === b.option)) return json(res, 400, { error: "No such option." });
+      const prev = await listPaths(`votes/${p.id}/${h.address}__`);
+      await writeJSON(`votes/${p.id}/${h.address}__${b.option}.json`, { address: h.address, option: b.option, balance: h.balance, at: new Date().toISOString() });
+      const stale = prev.filter((x) => !x.endsWith(`__${b.option}.json`));
+      if (stale.length) await del(stale).catch(() => {});
+      bust("votes:" + p.id);
+      return json(res, 200, { ok: true, poll: p.id, option: b.option });
+    }
+
+    return json(res, 404, { error: "Unknown request." });
+  } catch (e) {
+    return json(res, 400, { error: String((e && e.message) || e).slice(0, 200) });
+  }
+}

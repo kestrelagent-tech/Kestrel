@@ -1,0 +1,17 @@
+{
+  "polls": [
+    {
+      "id": "next-feature-1",
+      "question": "What should Kestrel build next?",
+      "note": "Advisory: the team builds in the order holders choose, unless a top pick turns out not to be safe or possible, which we would explain.",
+      "opens": "2026-12-09T03:00:00Z",
+      "closes": "2026-12-16T15:00:00Z",
+      "options": [
+        { "id": "email-alerts", "label": "Price alerts by email, not only push" },
+        { "id": "weekly-report", "label": "A weekly report of the agent's trades and the market's gaps" },
+        { "id": "premium-alerts", "label": "Alerts when a stock token trades above its market price, too" },
+        { "id": "dive-tournament", "label": "Kestrel Dive tournaments with set dates" }
+      ]
+    }
+  ]
+}

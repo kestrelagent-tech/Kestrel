@@ -76,6 +76,7 @@
     <a href="#runs">Paper and live</a>
     <a href="#verify">Check it yourself</a>
     <a href="#token">$KESTREL</a>
+    <a href="#holders">For holders</a>
     <a href="#risks">Risks</a>
     <a href="#faq">FAQ</a>
   </nav>
@@ -191,11 +192,22 @@ node agent.js</pre>
         <tr><td>Supply</td><td class="live" id="kSupply">-</td></tr>
         <tr><td>Burned</td><td><span class="live" id="kBurned">-</span>, held by <code>0x000…dEaD</code>, where no key can move it.</td></tr>
         <tr><td>Team wallet</td><td><span class="live" id="kTeam">-</span> (<a href="https://robinhoodchain.blockscout.com/address/0xff5fbb354c9d81451d429da332126cea86355d1b" target="_blank" rel="noopener"><code>0xff5f…5d1b</code></a>)</td></tr>
-        <tr><td>What it is</td><td>The community token of the Kestrel project.</td></tr>
+        <tr><td>What it is</td><td>The community token of the Kestrel project. Holding it unlocks the <a href="#holders">holder features</a>.</td></tr>
         <tr><td>What it is not</td><td>A share of the agent. It gives no claim on the agent's trades, profits or wallet, and no say in how the agent trades.</td></tr>
       </tbody>
     </table></div>
     <p>Live numbers, all wallets and every burn: <a href="/transparency">kestrelfi.xyz/transparency</a>.</p>
+
+    <h2 id="holders">For holders</h2>
+    <p>A wallet holding at least <b>1,000,000 $KESTREL</b> on Robinhood Chain can sign in at <a href="/holders">kestrelfi.xyz/holders</a> and use:</p>
+    <ul>
+      <li><b>Price alerts on your phone.</b> Pick up to 12 stock tokens and your own line (1% to 5% under market). When one crosses it, you get a push notification, at most once every 6 hours per stock, and only on a quote worth trusting: a pool of $5,000 or more and a market quote no wider than 1%. Checked every 5 minutes.</li>
+      <li><b>The Kestrel Dive leaderboard.</b> Your best score of the week, Monday to Sunday UTC. Scores are checked against how long the game ran. Prizes, when there are any, are announced on X before the week starts and paid from the team wallet.</li>
+      <li><b>Votes.</b> One vote per holder wallet on what Kestrel builds next, changeable until the poll closes. Votes are advisory: they set the build order, unless the winner is not safe or possible, which would be explained.</li>
+    </ul>
+    <h3>How signing in works</h3>
+    <p>Your wallet signs a short plain-text message (Sign-In with Ethereum, EIP-4361) that starts "www.kestrelfi.xyz wants you to sign in". A signature like that cannot move funds, approve a spender or send a transaction. Kestrel never asks for anything else: if your wallet shows a transaction, an approval or a permit, reject it. Holder status is your balance at the moment, read from the $KESTREL contract.</p>
+    <p>What is stored: your watchlist and push subscription, your best Dive score of the week and your vote, each under your wallet address. Nothing else.</p>
 
     <h2 id="risks">Risks</h2>
     <ul>
@@ -217,6 +229,8 @@ node agent.js</pre>
       <p>Buying a token that is cheap on chain needs only USDG. Profiting from one that is expensive would mean shorting it, which a plain wallet cannot do.</p>
       <h3>Can I run my own copy with my own wallet?</h3>
       <p>Yes. Start on paper, then read the "Live run" section of the <a href="https://github.com/kestrelagent-tech/Kestrel#readme" target="_blank" rel="noopener">README</a>. Use a fresh wallet with a small amount.</p>
+      <h3>Does $KESTREL earn anything from the agent?</h3>
+      <p>No. It unlocks the holder features above. It gives no share of the agent's trades, profits or wallet.</p>
       <h3>Which accounts are official?</h3>
       <p>The site <a href="/">kestrelfi.xyz</a>, X <a href="https://x.com/kestrellfi" target="_blank" rel="noopener">@kestrellfi</a> (double L), and the repository <a href="https://github.com/kestrelagent-tech/Kestrel" target="_blank" rel="noopener">kestrelagent-tech/Kestrel</a>. Anything else is not ours.</p>
     </div>

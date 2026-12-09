@@ -1356,7 +1356,7 @@
       <button type="button" id="tokenCopy" hidden>Copy</button>
     </div>
     <p class="official"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span>Our only X account is <a href="https://x.com/kestrellfi" target="_blank" rel="noopener me">@kestrellfi</a>, with a double L. Any other account is not ours.</span></p>
-    <p class="tlinks"><a href="/transparency">Every official wallet, balance and burn, read live from the chain &rarr;</a></p>
+    <p class="tlinks"><a href="/holders">For holders: phone alerts, the Dive leaderboard and votes &rarr;</a><br><a href="/transparency">Every official wallet, balance and burn, read live from the chain &rarr;</a></p>
   </section>
 
   <section class="reveal agent" id="agent" aria-labelledby="agentTitle">
@@ -1429,7 +1429,7 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
         </div>
       </div>
       <nav class="foot-cols" aria-label="Footer">
-        <div><h4>Explore</h4><a href="#board">Live board</a><a href="#gaplog">Gap log</a><a href="#method">Method</a><a href="#paper">Paper agent</a><a href="#live">Live wallet</a><a href="#play">Kestrel Dive</a><a href="#verify">Proof</a><a href="/transparency">Transparency</a><a href="/docs">Docs</a><a href="/stats">Agent stats</a><a href="https://github.com/kestrelagent-tech/Kestrel/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></div>
+        <div><h4>Explore</h4><a href="#board">Live board</a><a href="#gaplog">Gap log</a><a href="#method">Method</a><a href="#paper">Paper agent</a><a href="#live">Live wallet</a><a href="#play">Kestrel Dive</a><a href="#verify">Proof</a><a href="/transparency">Transparency</a><a href="/docs">Docs</a><a href="/holders">Holders</a><a href="/stats">Agent stats</a><a href="https://github.com/kestrelagent-tech/Kestrel/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></div>
         <div><h4>Data</h4><a href="/api/scan" target="_blank" rel="noopener">Live feed</a><a href="https://github.com/kestrelagent-tech/Kestrel/tree/data" target="_blank" rel="noopener">Gap history</a><a href="https://github.com/kestrelagent-tech/Kestrel/actions/workflows/history.yml" target="_blank" rel="noopener">Agent runs</a><a href="/llms.txt" target="_blank" rel="noopener">llms.txt</a></div>
         <div><h4>Build</h4><a href="https://github.com/kestrelagent-tech/Kestrel" target="_blank" rel="noopener">Source code</a><a href="/agent/README.md">Agent guide</a><a href="#agent">Run it yourself</a><a href="https://github.com/kestrelagent-tech/Kestrel/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a></div>
       </nav>
@@ -1625,8 +1625,17 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
       st.vy = -Math.max(300, H * 0.95);
       st.flap = 1;
     }
+    // signed-in holders get a run token, so the score can go on the weekly leaderboard (/holders)
+    var runTok = null, sess = null;
+    try { sess = localStorage.getItem("kestrel-session"); } catch (e) {}
+    function holderApi(path, body) {
+      return fetch("/api/h/" + path, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + sess }, body: JSON.stringify(body || {}) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "error"); return j; }); });
+    }
     function start() {
       size(); reset(); running = true; over.className = "g-over hide";
+      runTok = null;
+      if (sess) holderApi("dive-start").then(function (j) { runTok = j.run; }).catch(function () {});
       try { track("Play Kestrel Dive", "-"); } catch (e) {}
       last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
     }
@@ -1637,6 +1646,14 @@ LIVE=1 PRIVATE_KEY=0x... node agent.js</pre></div>
       $("gTitle").textContent = (isBest && sc > 0 ? "New best: " : "Score: ") + sc;
       $("gText").textContent = sc >= 25 ? "A real kestrel. The market never saw you coming." : sc >= 10 ? "Sharp eyes. Fly again and beat it." : "Catch the green, dodge the grey. Try again.";
       $("gBest").textContent = "Best: " + best;
+      if (runTok && sc > 0) {
+        var t = runTok; runTok = null;
+        holderApi("dive-score", { run: t, score: sc }).then(function (j) {
+          $("gBest").innerHTML = "Best: " + best + ' &middot; <a href="/holders#dive">' + (j.improved ? "New weekly best on the holder board" : "Your weekly best: " + j.best) + "</a>";
+        }).catch(function (err) { $("gBest").innerHTML = "Best: " + best + ' &middot; <a href="/holders#dive">' + String(err.message).replace(/[<>&]/g, "") + "</a>"; });
+      } else if (!sess) {
+        $("gBest").innerHTML = "Best: " + best + ' &middot; <a href="/holders">Holders: sign in to join the weekly board</a>';
+      }
       $("gStart").textContent = "Play again";
       var sh = $("gShare");
       sh.hidden = false;

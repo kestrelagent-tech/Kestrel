@@ -4,6 +4,17 @@ What shipped, by date (UTC). Every entry links to code in this repository or to 
 
 ## 2026-12-09
 
+### Holder features
+- **[kestrelfi.xyz/holders](https://www.kestrelfi.xyz/holders)** for wallets holding 1,000,000 $KESTREL or more. Sign in with a
+  plain-text signature (EIP-4361): no transaction, no approval ([`lib/holders.js`](lib/holders.js), [`api/h.js`](api/h.js)).
+- **Phone price alerts:** a watchlist of up to 12 stock tokens with your own line, pushed to your phone, checked every
+  5 minutes, at most once every 6 hours per stock, only on trusted quotes ([`api/cron-alerts.js`](api/cron-alerts.js), [`sw.js`](sw.js)).
+- **Kestrel Dive weekly leaderboard** for signed-in holders, with scores checked against game length.
+- **Votes** on what Kestrel builds next, one per holder wallet ([`polls.json`](polls.json)).
+
+### Earlier the same day
+- **First live trade:** the agent wallet bought $QUBT 2.13% under its market price, with a real fill 1.13% under after the
+  1% pool fee ([tx](https://robinhoodchain.blockscout.com/tx/0x4543173539a1c6904d1e5c884ab2f0b32dce4d6f0ea870e6fb26f21fa87a638f)).
 - **A page for every stock token** at `/t/<TICKER>`, e.g. [kestrelfi.xyz/t/NVDA](https://www.kestrelfi.xyz/t/NVDA): current gap,
   signal and what it means, 48-hour chart, long-run stats and the agent's trades for that token ([`api/t.js`](api/t.js)).
   Listed in a new [sitemap](https://www.kestrelfi.xyz/sitemap.xml).
