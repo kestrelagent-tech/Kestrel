@@ -20,6 +20,9 @@ const CFG = {
   live: process.env.LIVE === "1",
   pollSec: num("POLL_SEC", 15),
   entryGap: num("ENTRY_GAP", -0.02),   // dive when DEX is >= 2% under reference
+  // optional entry line per pool fee tier, e.g. {"500":-0.015,"3000":-0.015}: tiers not listed keep ENTRY_GAP.
+  // The paper run uses it to test lower lines in cheap pools before the live wallet ever does.
+  tierEntry: (() => { try { return JSON.parse(process.env.TIER_ENTRY || "null"); } catch (_) { return null; } })(),
   exitGap: num("EXIT_GAP", -0.003),    // climb out when the gap is back within 0.3%
   stop: num("STOP", -0.04),            // stop if DEX falls 4% below our entry price
   timeoutH: num("TIMEOUT_H", 6),       // never hold longer than this
@@ -128,8 +131,17 @@ async function tick() {
     if (!state.halted) { state.halted = new Date().toISOString(); save(); log({ type: "halt", note: `realized loss ${state.realizedUsdg.toFixed(2)} USDG reached the ${CFG.maxLossUsdg} USDG limit: no new entries` }); }
     return;
   }
+  // With per-tier lines the snapshot's -2% signal is not enough on its own, so the same guards are applied
+  // here: a market quote no wider than maxSpread, a pool of minTvl or more, and no gap deeper than maxGap.
+  const g = snap.config || {};
+  const eligible = (r) => {
+    if (!CFG.tierEntry) return r.signal === "discount";
+    const line = CFG.tierEntry[String(r.fee)] ?? CFG.entryGap;
+    return r.gap != null && r.gap <= line && (r.signal === "discount" || r.signal === "none")
+      && (r.spread == null || r.spread <= (g.maxSpread ?? 0.01)) && (r.tvl || 0) >= (g.minTvl ?? 5000) && Math.abs(r.gap) <= (g.maxGap ?? 0.08);
+  };
   const candidates = snap.rows
-    .filter((r) => r.signal === "discount" && !state.positions[r.symbol])
+    .filter((r) => eligible(r) && !state.positions[r.symbol])
     .filter((r) => !CFG.only.length || CFG.only.includes(r.symbol.toUpperCase()))
     .sort((a, b) => a.gap - b.gap);
   for (const row of candidates) {

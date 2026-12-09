@@ -60,6 +60,8 @@ jobs:
           LOG_FILE: /tmp/dives.jsonl
           POOL_HINTS: /tmp/pools.json
           SNAPSHOT_FILE: /tmp/scan.json
+          # experiment, 9 to 16 Dec 2026: paper only, a -1.5% line in pools with a 0.05% or 0.3% fee
+          TIER_ENTRY: '{"500":-0.015,"3000":-0.015}'
           RPC_CHUNK: "25"
           RPC_GAP_MS: "350"
         run: node agent/agent.js

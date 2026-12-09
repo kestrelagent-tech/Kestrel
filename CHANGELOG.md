@@ -5,6 +5,9 @@ What shipped, by date (UTC). Every entry links to code in this repository or to 
 ## 2026-12-09
 
 ### Agent
+- **Paper experiment, 9 to 16 Dec:** the paper run enters at 1.5% under market in pools with a 0.05% or 0.3% fee
+  (2% elsewhere), with the same guards. Two days of history suggested those dips still clear both fees. The live
+  wallet keeps 2% until the week's paper results are in.
 - **Trades page** at [kestrelfi.xyz/trades](https://www.kestrelfi.xyz/trades): every live round trip with both transactions,
   the pool fees and the result, plus open positions. New trades store their buy and sell transactions in the state.
 - **The first round trip closed:** $QUBT sold when its gap closed, for **-0.04 USDG** ([sell tx](https://robinhoodchain.blockscout.com/tx/0xced87dad9a777634bfd83f843fdb4cdd488b03ba5c9e50ea4dec3659b80d1b81)).
