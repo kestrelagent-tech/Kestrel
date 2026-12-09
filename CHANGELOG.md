@@ -5,6 +5,9 @@ What shipped, by date (UTC). Every entry links to code in this repository or to 
 ## 2026-12-09
 
 ### Agent
+- **Board no longer hangs on "Connecting":** visitors in the same 15 s now share one cached scan (the page used to bust
+  the cache on every request), the scan gives up after 20 s and serves the last good result, and if the live scan
+  fails the board shows the agent's latest snapshot with its age.
 - **Status page** at [kestrelfi.xyz/status](https://www.kestrelfi.xyz/status): last run, the last 40 runs, snapshot age, chain, market quotes and the live wallet, checked live.
 - **Paper experiment, 9 to 16 Dec:** the paper run enters at 1.5% under market in pools with a 0.05% or 0.3% fee
   (2% elsewhere), with the same guards. Two days of history suggested those dips still clear both fees. The live

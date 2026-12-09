@@ -845,12 +845,21 @@
 
   function tick() {
     var xhr = new XMLHttpRequest();
-    xhr.open("GET", "/api/scan?t=" + Date.now());
+    // one URL per 15 s window, so every visitor in that window shares the same cached scan
+    xhr.open("GET", "/api/scan?b=" + Math.floor(Date.now() / 15000));
     xhr.timeout = 25000;
     xhr.onload = function () {
       var j = null;
       try { j = JSON.parse(xhr.responseText); } catch (e) {}
       if (xhr.status !== 200 || !j || !j.rows) return fail(j && j.error ? j.error : "the scan did not finish");
+      apply(j);
+    };
+    xhr.onerror = function () { fail("the network request failed"); };
+    xhr.ontimeout = function () { fail("the request timed out"); };
+    xhr.send();
+  }
+  function apply(j) {
+    {
       j.rows.forEach(function (r) { r.skip = !!(r.thin || r.signal === "wide-quote" || r.signal === "suspect"); });
       data = j;
       $("err").style.display = "none";
@@ -887,10 +896,7 @@
       renderClosed();
       if (sheetSym) renderSheet();
       if (wantSym) { var w = wantSym; wantSym = null; if (rowOf(w.toUpperCase())) openSheet(w.toUpperCase()); }
-    };
-    xhr.onerror = function () { fail("the network request failed"); };
-    xhr.ontimeout = function () { fail("the request timed out"); };
-    xhr.send();
+    }
   }
   function renderSideCard() {
     var rows = data.rows.filter(function (r) { return r.gap != null; });
@@ -923,7 +929,30 @@
     $("scRing").style.strokeDashoffset = (119.4 * (1 - left / 15)).toFixed(1);
     $("sNext").textContent = left ? left + "s" : "now";
   }, 1000);
+  var snapTried = false;
   function fail(msg) {
+    if (!data && !snapTried) {
+      snapTried = true;
+      var x = new XMLHttpRequest();
+      x.open("GET", "https://raw.githubusercontent.com/kestrelagent-tech/Kestrel/data/scan.json?b=" + Math.floor(Date.now() / 60000));
+      x.timeout = 10000;
+      x.onload = function () {
+        var j = null; try { j = JSON.parse(x.responseText); } catch (e) {}
+        if (x.status !== 200 || !j || !j.rows || data) return showErr(msg);
+        j.rows.forEach(function (r) { r.skip = !!(r.thin || r.signal === "wide-quote" || r.signal === "suspect"); });
+        apply(j);
+        var mins = Math.max(1, Math.round((Date.now() - new Date(j.at).getTime()) / 60000));
+        $("err").textContent = "Live prices are slow right now, so this is the agent's latest snapshot from " + mins + " min ago. Live prices come back on the next scan.";
+        $("err").style.display = "block";
+      };
+      x.onerror = x.ontimeout = function () { showErr(msg); };
+      x.send();
+      return;
+    }
+    showErr(msg);
+  }
+  function showErr(msg) {
+    if (data) return; // keep showing the last good numbers instead of an error
     $("err").textContent = "Prices could not be read: " + msg + ". Kestrel retries every 15 seconds.";
     $("err").style.display = "block";
   }
