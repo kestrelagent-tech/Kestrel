@@ -61,6 +61,10 @@
     {
       "source": "/holders",
       "destination": "/holders.html"
+    },
+    {
+      "source": "/trades",
+      "destination": "/trades.html"
     }
   ],
   "crons": [

@@ -48,6 +48,7 @@
 - Official X account: https://x.com/kestrellfi (double L; @kestrelfi with one L belongs to someone else). Any other account is not ours.
 - Code: https://github.com/kestrelagent-tech/Kestrel (MIT)
 - Docs, every rule with the numbers from the code: https://www.kestrelfi.xyz/docs
+- Every live trade with both transactions, fees and the result: https://www.kestrelfi.xyz/trades
 - Agent stats, built from the data branch (raw dips vs valid signals, time to close, paper and live record): https://www.kestrelfi.xyz/stats
 - Changelog, dated: https://github.com/kestrelagent-tech/Kestrel/blob/main/CHANGELOG.md
 - Run it yourself: `git clone https://github.com/kestrelagent-tech/Kestrel kestrel && cd kestrel/agent && node agent.js`

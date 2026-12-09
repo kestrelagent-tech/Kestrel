@@ -113,7 +113,7 @@ async function tick() {
       const r = await climbOut(pos, row);
       const pnl = r.proceeds - pos.cost;
       state.realizedUsdg += pnl;
-      state.closed.push({ ...pos, closedAt: now, exit: row.dex, proceeds: r.proceeds, pnl, why });
+      state.closed.push({ ...pos, closedAt: now, exit: row.dex, exitRef: row.ref, proceeds: r.proceeds, pnl, why, sellTx: r.tx || null });
       delete state.positions[sym];
       save();
       log({ type: "climb", symbol: sym, note: `${why} | pnl ${pnl.toFixed(2)} USDG | total ${state.realizedUsdg.toFixed(2)}`, tx: r.tx });
@@ -149,7 +149,7 @@ async function tick() {
       state.positions[row.symbol] = {
         symbol: row.symbol, token: row.token, fee: row.fee, pool: row.pool,
         qty: r.qty, qtyRaw: r.qtyRaw ? r.qtyRaw.toString() : null,
-        cost: r.cost, entry: r.entry, ref: row.ref, gapAtEntry: row.gap, openedAt: now,
+        cost: r.cost, entry: r.entry, ref: row.ref, gapAtEntry: row.gap, openedAt: now, buyTx: r.tx || null,
       };
       save();
       log({ type: "dive", symbol: row.symbol, note: `gap ${(row.gap * 100).toFixed(2)}% | ref ${row.ref.toFixed(2)} dex ${row.dex.toFixed(2)} | ${r.cost} USDG`, tx: r.tx });

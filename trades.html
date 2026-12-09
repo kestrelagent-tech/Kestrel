@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trades - Kestrel</title>
+<meta name="description" content="Every real trade the Kestrel agent has made on Robinhood Chain: entry and exit, both transactions, pool fees, how long it held, and the result, win or loss.">
+<meta property="og:title" content="Every Kestrel agent trade, wins and losses">
+<meta property="og:description" content="Both transactions, the fees and the result of every real trade the agent made on Robinhood Chain.">
+<meta property="og:image" content="https://www.kestrelfi.xyz/brand/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F4EFE3">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("kestrel-theme"); } catch (e) {}
+    if (t !== "dark" && t !== "light") t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--sky:#F4EFE3;--cloud:#FBF8F0;--haze:#D8D0BD;--wing:#5F6B60;--ink:#18231C;--moss:#1F5A3D;--moss-soft:#DDE8DD;--err:#8A2E1A;--font:"Schibsted Grotesk",-apple-system,"Segoe UI",Roboto,sans-serif}
+  :root[data-theme="dark"]{--sky:#0A0F0C;--cloud:#131A16;--haze:#26332B;--wing:#8EA195;--ink:#E7EEE9;--moss:#3DB37A;--moss-soft:#173022;--err:#F0A592}
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  html{background:var(--sky);color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%}
+  body{margin:0;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:var(--moss)}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 22px 90px}
+  .top{display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;color:var(--ink);text-decoration:none;font-weight:900;font-size:20px;letter-spacing:-.02em}
+  .brand img{width:34px;height:34px;border-radius:10px;margin-right:10px}
+  .nav a{font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--haze);border-radius:999px;padding:7px 14px;color:var(--ink);background:var(--cloud);margin-left:6px}
+  .kicker{margin:52px 0 0;color:var(--moss);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+  h1{font-size:44px;line-height:1.04;letter-spacing:-.035em;margin:8px 0 0;font-weight:900}
+  .lede{color:var(--wing);margin:14px 0 0;font-size:18px;max-width:66ch}
+  h2{font-size:24px;letter-spacing:-.02em;margin:44px 0 4px;font-weight:900}
+  h2 + p{color:var(--wing);margin:0 0 14px;font-size:15px}
+  .stats{display:flex;flex-wrap:wrap;margin:22px -10px 0 0}
+  .stats div{flex:1 1 150px;margin:0 10px 10px 0;background:var(--cloud);border:1px solid var(--haze);border-radius:14px;padding:12px 14px;min-width:0}
+  .stats small{display:block;color:var(--wing);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .stats b{display:block;font-size:24px;font-weight:900;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stats span{display:block;color:var(--wing);font-size:13px}
+  .up{color:var(--moss)} .dn{color:var(--err)}
+  .trade{background:var(--cloud);border:1px solid var(--haze);border-radius:20px;padding:18px 20px;margin:0 0 12px}
+  .t-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .t-head h3{margin:0;font-size:22px;letter-spacing:-.01em}
+  .t-head h3 a{color:var(--ink);text-decoration:none}
+  .pnl{font-size:24px;font-weight:900}
+  .legs{display:flex;flex-wrap:wrap;margin:12px -10px 0 0}
+  .leg{flex:1 1 240px;margin:0 10px 8px 0;border:1px solid var(--haze);border-radius:14px;padding:12px 14px;background:var(--sky)}
+  .leg small{display:block;color:var(--wing);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .leg b{display:block;font-size:17px;margin-top:2px}
+  .leg span{display:block;font-size:14px;color:var(--wing)}
+  .leg a{font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+  .meta{font-size:14px;color:var(--wing);margin:6px 0 0}
+  .pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;background:var(--moss-soft);color:var(--moss);margin-left:8px;vertical-align:middle}
+  .empty{background:var(--cloud);border:1px dashed var(--haze);border-radius:20px;padding:22px;color:var(--wing)}
+  .small{font-size:13px;color:var(--wing)}
+  @media (max-width:560px){ h1{font-size:34px} .nav a:first-child{display:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/"><img src="/brand/icon-512.png" alt="">Kestrel</a>
+    <span class="nav"><a href="/docs">Docs</a><a href="/">Live board</a></span>
+  </div>
+
+  <p class="kicker">Live wallet</p>
+  <h1>Every real trade, wins and losses</h1>
+  <p class="lede">Each trade the agent's wallet made on Robinhood Chain, with both transactions, the pool fees and the result. Built from the public data branch, nothing typed by hand. Sizes are small on purpose.</p>
+
+  <div class="stats">
+    <div><small>Round trips</small><b id="sTrips">-</b><span id="sWins"></span></div>
+    <div><small>Realized</small><b id="sPnl">-</b><span>USDG, after pool fees</span></div>
+    <div><small>Pool fees paid</small><b id="sFees">-</b><span>USDG, in and out</span></div>
+    <div><small>Average hold</small><b id="sHold">-</b><span id="sOpen"></span></div>
+  </div>
+
+  <h2>Open now</h2>
+  <p>Positions the agent holds right now. It sells when the gap closes, at a 4% stop, or after 6 hours.</p>
+  <div id="open"><div class="empty">Loading</div></div>
+
+  <h2>Closed trades</h2>
+  <p>Newest first. Pool fees are worked out from each pool's fee tier; gas is paid in ETH and is not included.</p>
+  <div id="closed"><div class="empty">Loading</div></div>
+
+  <p class="small" style="margin-top:36px">Wallet <a href="https://robinhoodchain.blockscout.com/address/0x6d5f670b6d124718674432d04c6a53c97792b599" target="_blank" rel="noopener">0x6d5f…b599</a> · raw log: <a href="https://github.com/kestrelagent-tech/Kestrel/blob/data/live-trades.jsonl" target="_blank" rel="noopener">live-trades.jsonl</a> · rules: <a href="/docs#agent">docs</a> · <a href="/stats">agent stats</a></p>
+</div>
+<script>
+(function () {
+  var RAW = "https://raw.githubusercontent.com/kestrelagent-tech/Kestrel/data/", bust = "?t=" + Math.floor(Date.now() / 60000);
+  var TX = "https://robinhoodchain.blockscout.com/tx/";
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function get(n, cb, text) { var x = new XMLHttpRequest(); x.open("GET", RAW + n + bust); x.onload = function () { if (x.status !== 200) return cb(null); if (text) return cb(x.responseText); try { cb(JSON.parse(x.responseText)); } catch (e) { cb(null); } }; x.onerror = function () { cb(null); }; x.send(); }
+  function utc(ms) { return new Date(ms).toISOString().slice(0, 16).replace("T", " ") + " UTC"; }
+  function dur(ms) { var m = Math.round(ms / 60000); if (m < 60) return m + " min"; var h = Math.floor(m / 60); return h + " h " + (m % 60) + " min"; }
+  function px(n) { return n == null ? "-" : n >= 1000 ? n.toLocaleString("en-US", { maximumFractionDigits: 2 }) : n >= 1 ? n.toFixed(3) : n.toPrecision(4); }
+  function usd(n, sign) { return n == null ? "-" : (sign && n > 0 ? "+" : "") + n.toFixed(n !== 0 && Math.abs(n) < 0.1 ? 3 : 2); }
+  function pct(g) { return g == null ? "-" : (g > 0 ? "+" : "") + (g * 100).toFixed(2) + "%"; }
+  function txLink(h) { return h ? '<a href="' + TX + esc(h) + '" target="_blank" rel="noopener">' + esc(h.slice(0, 10) + "…" + h.slice(-6)) + "</a>" : '<span class="small">transaction not recorded</span>'; }
+
+  var state = null, events = null, scan = null, left = 3;
+  get("live-state.json", function (d) { state = d; done(); });
+  get("live-trades.jsonl", function (t) { events = String(t || "").split("\n").filter(Boolean).map(function (l) { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean); done(); }, true);
+  get("scan.json", function (d) { scan = d; done(); });
+
+  // older trades did not store their transactions in the state: match them from the log by symbol and time
+  function findTx(type, sym, ms) {
+    var best = null, gap = 15 * 60 * 1000;
+    (events || []).forEach(function (e) { if (e.type === type && e.symbol === sym && e.tx) { var d = Math.abs(new Date(e.t).getTime() - ms); if (d < gap) { gap = d; best = e.tx; } } });
+    return best;
+  }
+
+  function done() {
+    if (--left) return;
+    if (!state) { $("open").innerHTML = $("closed").innerHTML = '<div class="empty">Could not load the live wallet\'s state.</div>'; return; }
+    var closed = (state.closed || []).slice().reverse(), pos = state.positions || {};
+    var fees = 0, wins = 0, hold = 0;
+    closed.forEach(function (c) {
+      var f = (c.fee || 3000) / 1e6;
+      c._feeIn = c.cost * f; c._feeOut = (c.proceeds || 0) / (1 - f) * f;
+      fees += c._feeIn + c._feeOut; if (c.pnl > 0) wins++; hold += c.closedAt - c.openedAt;
+    });
+    $("sTrips").textContent = closed.length;
+    $("sWins").textContent = closed.length ? wins + " won, " + (closed.length - wins) + " lost" : "none closed yet";
+    var p = state.realizedUsdg || 0; $("sPnl").textContent = usd(p, true); $("sPnl").className = p > 0 ? "up" : p < 0 ? "dn" : "";
+    $("sFees").textContent = usd(fees);
+    $("sHold").textContent = closed.length ? dur(hold / closed.length) : "-";
+    var openKeys = Object.keys(pos);
+    $("sOpen").textContent = openKeys.length + " open now";
+
+    var rows = {}; ((scan && scan.rows) || []).forEach(function (r) { rows[r.symbol] = r; });
+    $("open").innerHTML = openKeys.length ? openKeys.map(function (k) {
+      var o = pos[k], r = rows[k], now = r && r.dex != null ? (r.dex - o.entry) / o.entry : null;
+      var buy = o.buyTx || findTx("dive", k, o.openedAt);
+      return '<div class="trade"><div class="t-head"><h3><a href="/t/' + encodeURIComponent(k) + '">$' + esc(k) + '</a><span class="pill">open</span></h3>' + (now == null ? "" : '<span class="pnl ' + (now >= 0 ? "up" : "dn") + '">' + pct(now) + "</span>") + "</div>" +
+        '<div class="legs"><div class="leg"><small>Buy · ' + esc(utc(o.openedAt)) + "</small><b>" + usd(o.cost) + " USDG → " + px(o.qty) + " $" + esc(k) + "</b><span>Fill " + px(o.entry) + ", market " + px(o.ref) + " (" + pct(o.gapAtEntry) + " on the pool)</span>" + txLink(buy) + "</div>" +
+        '<div class="leg"><small>Now</small><b>' + (r ? "On chain " + px(r.dex) + ", market " + px(r.ref) : "No price this run") + "</b><span>Held " + dur(Date.now() - o.openedAt) + ". Change from entry, before the fee out: " + pct(now) + "</span></div></div></div>";
+    }).join("") : '<div class="empty">No open position. The wallet is waiting for a discount that passes every guard.</div>';
+
+    $("closed").innerHTML = closed.length ? closed.map(function (c) {
+      var buy = c.buyTx || findTx("dive", c.symbol, c.openedAt), sell = c.sellTx || findTx("climb", c.symbol, c.closedAt);
+      var pctPnl = c.pnl / c.cost;
+      return '<div class="trade"><div class="t-head"><h3><a href="/t/' + encodeURIComponent(c.symbol) + '">$' + esc(c.symbol) + '</a><span class="pill">' + esc(c.why) + '</span></h3><span class="pnl ' + (c.pnl >= 0 ? "up" : "dn") + '">' + usd(c.pnl, true) + ' USDG <span class="small">(' + pct(pctPnl) + ")</span></span></div>" +
+        '<p class="meta">Held ' + dur(c.closedAt - c.openedAt) + " · pool fee tier " + ((c.fee || 3000) / 1e4).toFixed(2) + "% · fees ≈ " + usd(c._feeIn + c._feeOut) + " USDG</p>" +
+        '<div class="legs"><div class="leg"><small>Buy · ' + esc(utc(c.openedAt)) + "</small><b>" + usd(c.cost) + " USDG → " + px(c.qty) + " $" + esc(c.symbol) + "</b><span>Fill " + px(c.entry) + ", market " + px(c.ref) + " (" + pct(c.gapAtEntry) + " on the pool)</span>" + txLink(buy) + "</div>" +
+        '<div class="leg"><small>Sell · ' + esc(utc(c.closedAt)) + "</small><b>" + px(c.qty) + " $" + esc(c.symbol) + " → " + usd(c.proceeds) + " USDG</b><span>Pool price " + px(c.exit) + (c.exitRef ? ", market " + px(c.exitRef) : "") + "</span>" + txLink(sell) + "</div></div></div>";
+    }).join("") : '<div class="empty">No closed trades yet.</div>';
+  }
+})();
+</script>
+</body>
+</html>
