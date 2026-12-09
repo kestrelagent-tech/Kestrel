@@ -85,6 +85,9 @@
     drawWatch();
     $("aPush").textContent = me && me.alerts && me.alerts.push ? "Notifications on (this or another device)" : "Turn on notifications";
     $("aTest").hidden = !(me && me.alerts && me.alerts.push);
+    var team = !!(me && me.team);
+    $("teamCard").hidden = !team;
+    if (team) { $("wPush").textContent = me.watch && me.watch.push ? "Team alarms on (this or another device)" : "Turn on team alarms"; $("wTest").hidden = !(me.watch && me.watch.push); }
     var ios = /iP(hone|ad|od)/.test(navigator.userAgent) && !(window.navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches));
     $("iosNote").style.display = ios ? "block" : "none";
   }
@@ -127,6 +130,23 @@
       .then(function () { msg("aMsg", "Notifications are on for this device. Your watchlist is saved.", "ok"); })
       .catch(function (e) { msg("aMsg", e.message || "Could not turn on notifications.", "err"); });
   });
+  function pushSub() {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return Promise.reject(new Error("This browser cannot receive push notifications. On iPhone, add Kestrel to your home screen first."));
+    if (!me || !me.vapid) return Promise.reject(new Error("Notifications are not available right now."));
+    return navigator.serviceWorker.register("/sw.js").then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+      return Notification.requestPermission().then(function (perm) {
+        if (perm !== "granted") throw new Error("Notifications were not allowed. You can allow them in your browser settings.");
+        return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(me.vapid) }); });
+      });
+    });
+  }
+  $("wPush").addEventListener("click", function () {
+    var m = $("wMsg"); m.textContent = "Allow notifications when your browser asks."; m.className = "msg";
+    pushSub().then(function (sub) { return api("watch", { method: "PUT", body: { sub: sub.toJSON() } }); })
+      .then(function () { me.watch = { push: true }; draw(); m.textContent = "Team alarms are on for this device."; m.className = "msg ok"; })
+      .catch(function (e) { m.textContent = e.message || "Could not turn on alarms."; m.className = "msg err"; });
+  });
+  $("wTest").addEventListener("click", function () { var m = $("wMsg"); api("watch-test", { method: "POST" }).then(function () { m.textContent = "Test sent. It should arrive in a few seconds."; m.className = "msg ok"; }).catch(function (e) { m.textContent = e.message; m.className = "msg err"; }); });
   $("aTest").addEventListener("click", function () { api("alerts-test", { method: "POST" }).then(function () { msg("aMsg", "Test sent. It should arrive in a few seconds.", "ok"); }).catch(function (e) { msg("aMsg", e.message, "err"); }); });
 
   /* ---- leaderboard ---- */

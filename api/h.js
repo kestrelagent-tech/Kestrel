@@ -12,6 +12,8 @@
 //   POST lab-run  {rules}          Agent Lab: run a holder's rules over the recorded gaps (lib/lab.js)
 //   POST lab-save {rules}          put a holder's rules on the Lab board (one set per wallet)
 //   GET  lab-board                 saved rule sets, each re-run on the same recorded window
+//   PUT  watch    {sub}            team only (TEAM_ADDRESSES): receive watchdog alarms (api/cron-watch.js)
+//   POST watch-test                team only: send a test alarm
 import fs from "node:fs";
 import crypto from "node:crypto";
 import webpush from "web-push";
@@ -19,7 +21,7 @@ import { del, put } from "@vercel/blob";
 import { getAddress, isAddress } from "viem";
 import {
   HOLDER_MIN, KESTREL, newNonce, siweMessage, cleanSub, verifySignIn, sessionAddress, holder, kestrelBalances,
-  readJSON, writeJSON, listPaths, body, isoWeek, short, sign, unsign,
+  readJSON, writeJSON, listPaths, body, isoWeek, short, sign, unsign, TEAM,
 } from "../lib/holders.js";
 import { labData, simulate, cleanRules, sameRules, KESTREL as LAB_KESTREL } from "../lib/lab.js";
 
@@ -123,7 +125,9 @@ export default async function handler(req, res) {
       const h = await holder(req);
       if (!h.address) return json(res, 200, { address: null, min: HOLDER_MIN, token: KESTREL });
       const saved = h.holder ? await readJSON(`alerts/${h.address}.json`) : null;
-      return json(res, 200, { ...h, min: HOLDER_MIN, token: KESTREL, alerts: saved ? { watch: saved.watch || [], all: !!saved.all, push: !!saved.sub } : { watch: [], all: false, push: false }, vapid: process.env.VAPID_PUBLIC_KEY || null });
+      const team = TEAM.includes(h.address.toLowerCase());
+      const w = team ? await readJSON(`watch/${h.address.toLowerCase()}.json`) : null;
+      return json(res, 200, { ...h, team, watch: team ? { push: !!(w && w.sub) } : undefined, min: HOLDER_MIN, token: KESTREL, alerts: saved ? { watch: saved.watch || [], all: !!saved.all, push: !!saved.sub } : { watch: [], all: false, push: false }, vapid: process.env.VAPID_PUBLIC_KEY || null });
     }
 
     if (op === "alerts" && req.method === "PUT") {
@@ -200,6 +204,28 @@ export default async function handler(req, res) {
       const bal = rows.length ? await kestrelBalances(rows.map((r) => r.address)) : [];
       rows.forEach((r, i) => { r.holder = bal[i] >= HOLDER_MIN; });
       return json(res, 200, { week, current: isoWeek(), min: HOLDER_MIN, rows }, "public, s-maxage=20");
+    }
+
+    if (op === "watch" && req.method === "PUT") {
+      const a = await sessionAddress(req);
+      if (!a || !TEAM.includes(a.toLowerCase())) return json(res, 403, { error: "Team alarms are for the team wallet." });
+      const b = body(req);
+      const sub = b.sub === null ? null : cleanSub(b.sub);
+      if (b.sub !== null && !sub) return json(res, 400, { error: "This browser's push service is not supported." });
+      await writeJSON(`watch/${a.toLowerCase()}.json`, { address: a, sub, updated: new Date().toISOString() });
+      return json(res, 200, { ok: true, push: !!sub });
+    }
+    if (op === "watch-test" && req.method === "POST") {
+      const a = await sessionAddress(req);
+      if (!a || !TEAM.includes(a.toLowerCase())) return json(res, 403, { error: "Team alarms are for the team wallet." });
+      const p = `watch/${a.toLowerCase()}.json`, w = await readJSON(p), sub = w && cleanSub(w.sub);
+      if (!sub) return json(res, 400, { error: "Turn on team alarms first." });
+      if (w.lastTest && Date.now() - Date.parse(w.lastTest) < 60_000) return json(res, 429, { error: "One test a minute, please." });
+      await writeJSON(p, { ...w, lastTest: new Date().toISOString() });
+      webpush.setVapidDetails("https://www.kestrelfi.xyz", process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
+      try { await webpush.sendNotification(sub, JSON.stringify({ title: "Kestrel team alarms are on", body: "You will get a push if the agent stops, runs fail, the live wallet runs low, or the board goes down.", url: "/status" }), { TTL: 600, timeout: 5000 }); }
+      catch (e) { return json(res, 502, { error: "The push service did not accept the test. Turn alarms off and on again." }); }
+      return json(res, 200, { ok: true });
     }
 
     if (op === "lab-run" && req.method === "POST") {

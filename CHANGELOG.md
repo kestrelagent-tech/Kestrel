@@ -7,6 +7,7 @@ What shipped, by date (UTC). Every entry links to code in this repository or to 
 - Holders: early access. Signed-in holders can get a push for every discount that passes all of the agent's guards. The X post for the same discount now waits until it has stayed valid for 15 minutes.
 - Holders: watchlist lines now go to 10% under market.
 - Holders: Agent Lab at /lab. Run your own version of the agent's rules over the last 48 hours of recorded gaps, compare with Kestrel's rules, and save a set to the Lab board.
+- Team watchdog: every 10 minutes the site checks that the agent is running, its runs pass, the live wallet has gas and USDG, it has not halted, and the board is up. Problems go to the team's phones by push (api/cron-watch.js).
 - History: each recorded gap now also notes whether the quote passed the agent's checks at that moment.
 
 ## 2026-12-09

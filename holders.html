@@ -107,6 +107,13 @@
     <div class="safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span>Your wallet will show a <b>sign message</b> request with plain text that starts "www.kestrelfi.xyz wants you to sign in". That is all Kestrel ever asks for. If your wallet shows a transaction, an approval or a permit instead, reject it: it is not from us.</span></div>
   </div>
 
+  <div class="card" id="teamCard" hidden style="margin-top:16px">
+    <b>Team alarms</b>
+    <p class="small muted" style="margin:4px 0 12px">This wallet is on the team list. Get a push on this device if the agent stops, its runs fail, the live wallet runs low on gas or USDG, the loss limit halts it, or the live board goes down. Checked every 10 minutes.</p>
+    <div class="row"><button class="btn" id="wPush" type="button">Turn on team alarms</button><button class="btn ghost sm" id="wTest" type="button" hidden>Send a test</button></div>
+    <p class="msg" id="wMsg"></p>
+  </div>
+
   <h2 id="alerts">Price alerts</h2>
   <p>Two kinds, both checked every 5 minutes. <b>Early access:</b> every discount that passes all of Kestrel's guards reaches your phone first. The same discount is posted on <a href="https://x.com/kestrellfi" target="_blank" rel="noopener">X</a> only if it is still there 15 minutes later. <b>Your watchlist:</b> pick stock tokens and your own line, and get a push when one trades that far under its market price, on a quote worth trusting (a pool of $5,000 or more, a market quote no wider than 1%). Each stock alerts you at most once every 6 hours.</p>
   <div class="card holder-only" id="alertsCard">
