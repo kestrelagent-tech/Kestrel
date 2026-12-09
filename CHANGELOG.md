@@ -17,6 +17,8 @@ What shipped, by date (UTC). Every entry links to code in this repository or to 
   ([`agent/agent.js`](agent/agent.js)). In a 1% pool that is a fill 1.5% under market, about 2.5% on the pool price.
 
 ### Holder features
+- **Strict Content Security Policy** on every page: scripts only from the site's own files (every inline script moved to
+  [`js/`](js)), no inline handlers, connections only to the site, GitHub raw and the GitHub API, and no framing.
 - **Hardened after an independent review:** push alerts go only to real browser push services, with a 5 s timeout and
   in parallel; a vote counts only while its wallet still holds enough (one stake, one counted vote); each Dive game's
   score counts once; sign-in messages are bound to the address they were issued for; errors no longer show internals.

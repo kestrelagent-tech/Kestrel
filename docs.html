@@ -10,14 +10,7 @@
 <meta property="og:image" content="https://www.kestrelfi.xyz/brand/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F4EFE3">
-<script>
-  (function () {
-    var t = null;
-    try { t = localStorage.getItem("kestrel-theme"); } catch (e) {}
-    if (t !== "dark" && t !== "light") t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", t);
-  })();
-</script>
+<script src="/js/docs-1.js?v=731eec6f"></script>
 <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -237,21 +230,6 @@ node agent.js</pre>
     </div>
   </main>
 </div>
-<script>
-(function () {
-  function full(v) { return v == null ? "-" : Math.round(v).toLocaleString("en-US"); }
-  var x = new XMLHttpRequest();
-  x.open("GET", "/api/token");
-  x.onload = function () {
-    var d; try { d = JSON.parse(x.responseText); } catch (e) { return; }
-    if (!d || !d.contract) return;
-    document.getElementById("kSupply").textContent = full(d.supply) + " $KESTREL, fixed";
-    document.getElementById("kBurned").textContent = full(d.burned) + " $KESTREL (" + (d.burnedShare * 100).toFixed(2) + "% of supply)";
-    var team = (d.wallets || []).filter(function (w) { return w.role === "Team wallet"; })[0];
-    if (team) document.getElementById("kTeam").textContent = full(team.kestrel) + " $KESTREL (" + (team.share * 100).toFixed(2) + "% of supply)";
-  };
-  x.send();
-})();
-</script>
+<script src="/js/docs-2.js?v=2eba82f8"></script>
 </body>
 </html>
