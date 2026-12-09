@@ -1,6 +1,6 @@
 # Kestrel
 
-[![Kestrel on HEY Research](https://heyresearch.xyz/api/badge/kestrel?style=pill)](https://heyresearch.xyz)
+[![Kestrel on HEY Research](https://heyresearch.xyz/api/badge/kestrel?style=pill)](https://heyresearch.xyz/project/kestrel)
 
 Kestrel hunts price gaps on Robinhood Stock Tokens on Robinhood Chain (chain 4663).
 
