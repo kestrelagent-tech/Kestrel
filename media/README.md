@@ -46,3 +46,6 @@ Join the scenes with ffmpeg's concat demuxer and `-c copy`, then add the music w
 
 - `update2-stage.html` is the 9 Dec 2026 update video (22 s), music:
   `KESTREL_DUR=22 KESTREL_CUTS=3,8.5,13.5,18 python3 media/music.py dark`
+
+- `trade1-stage.html` is the first live trade video ($QUBT, 21.5 s), music:
+  `KESTREL_DUR=22 KESTREL_CUTS=3,8,13,17.5 python3 media/music.py dark`
