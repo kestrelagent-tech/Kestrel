@@ -64,3 +64,6 @@ Join the scenes with ffmpeg's concat demuxer and `-c copy`, then add the music w
 
 - `lab-stage.html` is the early access and Agent Lab video (26.5 s), music:
   `KESTREL_DUR=26.5 KESTREL_CUTS=3,8,13,18,22.5 python3 media/music.py dark`
+
+- `hey-stage.html` is the HEY Research verified builder video (21.5 s), music:
+  `KESTREL_DUR=21.5 KESTREL_CUTS=3,8,13,17.5 python3 media/music.py dark`
