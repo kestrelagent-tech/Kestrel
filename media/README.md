@@ -49,3 +49,6 @@ Join the scenes with ffmpeg's concat demuxer and `-c copy`, then add the music w
 
 - `trade1-stage.html` is the first live trade video ($QUBT, 21.5 s), music:
   `KESTREL_DUR=22 KESTREL_CUTS=3,8,13,17.5 python3 media/music.py dark`
+
+- `holders-stage.html` is the holder features video (26.5 s), music:
+  `KESTREL_DUR=26.5 KESTREL_CUTS=3,8,13,17.5,22.5 python3 media/music.py dark`
