@@ -39,7 +39,7 @@
 - Pons page: https://ponsfamily.com/launchpad/0x99eebb870f2a7bbf81610596e92370e6868cb4b4
 - Chart: https://dexscreener.com/robinhood/0x662fff24ee9f012365a8cc38b203e976febdeffc44d6b759effcdb76e63c9dda
 - The token gives no share of the agent's trades or profits.
-- Holders of 2,000,000 $KESTREL or more can sign in (a plain-text signature, no transaction) at https://www.kestrelfi.xyz/holders for phone price alerts on stock tokens they pick, the weekly Kestrel Dive leaderboard, and advisory votes on what gets built next.
+- Holders of 2,000,000 $KESTREL or more can sign in (a plain-text signature, no transaction) at https://www.kestrelfi.xyz/holders for early access to every valid discount (by push, 15 minutes before it is posted on X), phone price alerts on stock tokens they pick, the weekly Kestrel Dive leaderboard, and advisory votes on what gets built next.
 - Transparency page, every official wallet, its live balance and every burn checked against its transaction: https://www.kestrelfi.xyz/transparency (data: https://www.kestrelfi.xyz/api/token)
 - First burn: 11,701,141 $KESTREL sent to 0x000000000000000000000000000000000000dEaD, tx 0x2996f7bc9392265ecc040ee3e9a32d78d38a2bc0ad294324b8a339de7ded7845
 

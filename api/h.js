@@ -2,7 +2,7 @@
 //   GET  nonce?address=0x…         start a sign-in: returns the exact message to sign
 //   POST signin   {address, nonce, signature}
 //   GET  me                        address, $KESTREL balance, holder status, saved alerts
-//   PUT  alerts   {watch, sub}     holder price alerts (watchlist with own thresholds, push subscription)
+//   PUT  alerts   {watch, all, sub} holder price alerts (watchlist with own thresholds, every valid discount, push subscription)
 //   POST alerts-test               send a test push to the saved subscription
 //   POST dive-start                run token for a Kestrel Dive game
 //   POST dive-score {run, score}   submit a holder's score to this week's board
@@ -96,7 +96,7 @@ export default async function handler(req, res) {
       const h = await holder(req);
       if (!h.address) return json(res, 200, { address: null, min: HOLDER_MIN, token: KESTREL });
       const saved = h.holder ? await readJSON(`alerts/${h.address}.json`) : null;
-      return json(res, 200, { ...h, min: HOLDER_MIN, token: KESTREL, alerts: saved ? { watch: saved.watch || [], push: !!saved.sub } : { watch: [], push: false }, vapid: process.env.VAPID_PUBLIC_KEY || null });
+      return json(res, 200, { ...h, min: HOLDER_MIN, token: KESTREL, alerts: saved ? { watch: saved.watch || [], all: !!saved.all, push: !!saved.sub } : { watch: [], all: false, push: false }, vapid: process.env.VAPID_PUBLIC_KEY || null });
     }
 
     if (op === "alerts" && req.method === "PUT") {
@@ -105,6 +105,7 @@ export default async function handler(req, res) {
       const watch = (Array.isArray(b.watch) ? b.watch : []).slice(0, MAX_WATCH)
         .map((w) => ({ s: String(w.s || "").toUpperCase(), below: Math.max(-0.2, Math.min(-0.005, Number(w.below))) }))
         .filter((w) => SYM.test(w.s) && Number.isFinite(w.below));
+      const all = b.all === true;
       const prev = (await readJSON(`alerts/${h.address}.json`)) || {};
       let sub = prev.sub || null;
       if (b.sub === null) sub = null;
@@ -112,8 +113,8 @@ export default async function handler(req, res) {
         sub = cleanSub(b.sub);
         if (!sub) return json(res, 400, { error: "This browser's push service is not supported." });
       }
-      await writeJSON(`alerts/${h.address}.json`, { address: h.address, watch, sub, last: prev.last || {}, lastTest: prev.lastTest || null, updated: new Date().toISOString() });
-      return json(res, 200, { ok: true, watch, push: !!sub });
+      await writeJSON(`alerts/${h.address}.json`, { address: h.address, watch, all, sub, last: prev.last || {}, lastTest: prev.lastTest || null, updated: new Date().toISOString() });
+      return json(res, 200, { ok: true, watch, all, push: !!sub });
     }
 
     if (op === "alerts-test" && req.method === "POST") {

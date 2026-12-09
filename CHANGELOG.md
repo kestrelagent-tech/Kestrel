@@ -2,6 +2,11 @@
 
 What shipped, by date (UTC). Every entry links to code in this repository or to something on chain.
 
+## 2026-12-09 (evening)
+
+- Holders: early access. Signed-in holders can get a push for every discount that passes all of the agent's guards. The X post for the same discount now waits until it has stayed valid for 15 minutes.
+- Holders: watchlist lines now go to 10% under market.
+
 ## 2026-12-09
 
 ### Agent

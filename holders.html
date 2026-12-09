@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Holders - Kestrel</title>
-<meta name="description" content="For $KESTREL holders: phone alerts when a stock token dips past your own line, the weekly Kestrel Dive leaderboard, and votes on what Kestrel builds next. Sign in with a signature only.">
+<meta name="description" content="For $KESTREL holders: every valid discount before it goes on X, phone alerts when a stock token dips past your own line, the weekly Kestrel Dive leaderboard, and votes on what Kestrel builds next. Sign in with a signature only.">
 <meta property="og:title" content="Kestrel for $KESTREL holders">
 <meta property="og:description" content="Price alerts on your phone, the Kestrel Dive leaderboard, and votes on what gets built next.">
 <meta property="og:image" content="https://www.kestrelfi.xyz/brand/og.png">
@@ -53,6 +53,8 @@
   .locked{opacity:.55;pointer-events:none;-webkit-user-select:none;user-select:none}
   .gate{margin:0 0 12px;font-size:14px;color:var(--wing)}
   select,input[type=text]{font:500 15px var(--font);color:var(--ink);background:var(--sky);border:1px solid var(--haze);border-radius:12px;padding:9px 12px;margin:0 8px 8px 0}
+  .check{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;cursor:pointer;line-height:1.45}
+  .check input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ink)}
   .watch{margin:6px 0 0;padding:0;list-style:none}
   .watch li{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--haze)}
   .watch li:first-child{border-top:0}
@@ -106,18 +108,19 @@
   </div>
 
   <h2 id="alerts">Price alerts</h2>
-  <p>Pick stock tokens and your own line. When one trades that far under its market price, your phone gets a push. Each stock alerts you at most once every 6 hours, and only on a quote worth trusting (a pool of $5,000 or more, a market quote no wider than 1%).</p>
+  <p>Two kinds, both checked every 5 minutes. <b>Early access:</b> every discount that passes all of Kestrel's guards reaches your phone first. The same discount is posted on <a href="https://x.com/kestrellfi" target="_blank" rel="noopener">X</a> only if it is still there 15 minutes later. <b>Your watchlist:</b> pick stock tokens and your own line, and get a push when one trades that far under its market price, on a quote worth trusting (a pool of $5,000 or more, a market quote no wider than 1%). Each stock alerts you at most once every 6 hours.</p>
   <div class="card holder-only" id="alertsCard">
     <p class="gate" id="alertsGate"></p>
+    <label class="check"><input type="checkbox" id="aAll"> <span><b>Every valid discount, first.</b> Before it goes on X. Valid discounts are rare: most dips fail a guard.</span></label>
     <div class="row">
       <select id="aSym" aria-label="Stock token"><option value="">Stock token</option></select>
       <select id="aBelow" aria-label="Your line">
-        <option value="-0.01">1% under market</option><option value="-0.015">1.5% under</option><option value="-0.02" selected>2% under</option><option value="-0.03">3% under</option><option value="-0.05">5% under</option>
+        <option value="-0.01">1% under market</option><option value="-0.015">1.5% under</option><option value="-0.02" selected>2% under</option><option value="-0.03">3% under</option><option value="-0.05">5% under</option><option value="-0.1">10% under</option>
       </select>
       <button class="btn sm" id="aAdd" type="button">Add</button>
     </div>
     <ul class="watch" id="watch"></ul>
-    <div class="row" style="margin-top:12px"><button class="btn" id="aSave" type="button">Save watchlist</button><button class="btn ghost" id="aPush" type="button">Turn on notifications</button><button class="btn ghost sm" id="aTest" type="button" hidden>Send a test</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="aSave" type="button">Save alerts</button><button class="btn ghost" id="aPush" type="button">Turn on notifications</button><button class="btn ghost sm" id="aTest" type="button" hidden>Send a test</button></div>
     <p class="ios" id="iosNote">On iPhone, notifications work from the home screen app: tap Share, then <b>Add to Home Screen</b>, open Kestrel from there, sign in, and turn notifications on. iOS 16.4 or later.</p>
     <p class="msg" id="aMsg"></p>
   </div>

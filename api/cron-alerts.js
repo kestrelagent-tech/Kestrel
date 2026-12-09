@@ -1,5 +1,6 @@
 // Sends holder price alerts. Vercel Cron calls it every 5 minutes; it reads the latest snapshot from
-// the data branch and pushes a notification to every holder whose watchlist has a stock past their line.
+// the data branch and pushes a notification to every holder whose watchlist has a stock past their line,
+// and, to holders who chose it, every discount that passed all of the agent's guards (before X sees it).
 // Each stock alerts a holder at most once every 6 hours, and only on a quote that can be trusted:
 // a pool of $5,000 or more and a market quote no wider than 1%.
 import webpush from "web-push";
@@ -35,28 +36,45 @@ export default async function handler(req, res) {
   async function one(f) {
     const a = await readJSON(f.pathname);
     const sub = a && cleanSub(a.sub);
-    if (!sub || !a.watch || !a.watch.length) return;
+    if (!sub || (!a.all && !(a.watch && a.watch.length))) return;
     a.last = a.last || {};
     let changed = false;
-    for (const w of a.watch) {
+    const fresh = (s) => !(a.last[s] && now - Date.parse(a.last[s]) < COOLDOWN);
+    async function push(s, payload) {
+      // marked as sent before trying, so a push service that hangs or fails cannot make this repeat every run
+      a.last[s] = new Date(now).toISOString(); changed = true;
+      try {
+        await webpush.sendNotification(sub, JSON.stringify(payload), { TTL: 1800, urgency: "high", timeout: 5000 });
+        sent++;
+        return true;
+      } catch (e) {
+        if (e && (e.statusCode === 404 || e.statusCode === 410)) { a.sub = null; gone++; return false; } // the phone dropped the subscription
+        return true;
+      }
+    }
+    // early access: every discount that passed all of the agent's guards, before it is posted on X
+    if (a.all) for (const x of snap.rows) {
+      if (x.signal !== "discount" || x.gap == null || !fresh(x.symbol)) continue;
+      const ok = await push(x.symbol, {
+        title: `Valid discount: $${x.symbol} ${Math.abs(x.gap * 100).toFixed(2)}% under market`,
+        body: `Every Kestrel guard passed. Market ${price(x.ref)}, on chain ${price(x.dex)}. Holders see it first; X gets it in 15 minutes if it lasts.`,
+        url: `/t/${encodeURIComponent(x.symbol)}`,
+        tag: "kestrel-" + x.symbol,
+      });
+      if (!ok) break;
+    }
+    if (a.sub) for (const w of a.watch || []) {
       const x = rows[w.s];
       if (!x || x.gap == null || SKIP.has(x.signal) || (x.tvl || 0) < 5000 || (x.spread != null && x.spread > 0.01)) continue;
       if (x.gap > w.below) continue;
-      if (a.last[w.s] && now - Date.parse(a.last[w.s]) < COOLDOWN) continue;
-      const payload = {
+      if (!fresh(w.s)) continue;
+      const ok = await push(w.s, {
         title: `$${w.s} is ${Math.abs(x.gap * 100).toFixed(2)}% under its market price`,
         body: `Market ${price(x.ref)}, on chain ${price(x.dex)}. Your line: ${(w.below * 100).toFixed(1)}%.`,
         url: `/t/${encodeURIComponent(w.s)}`,
         tag: "kestrel-" + w.s,
-      };
-      // marked as sent before trying, so a push service that hangs or fails cannot make this repeat every run
-      a.last[w.s] = new Date(now).toISOString(); changed = true;
-      try {
-        await webpush.sendNotification(sub, JSON.stringify(payload), { TTL: 1800, urgency: "high", timeout: 5000 });
-        sent++;
-      } catch (e) {
-        if (e && (e.statusCode === 404 || e.statusCode === 410)) { a.sub = null; gone++; break; } // the phone dropped the subscription
-      }
+      });
+      if (!ok) break;
     }
     if (changed) await writeJSON(f.pathname, a);
   }

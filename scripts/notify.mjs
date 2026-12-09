@@ -6,6 +6,8 @@
 //   1. Every new live trade (buy or sell) from LIVE_TRADES, with its transaction link. Always posted.
 //   2. New valid discounts (every guard passed), at most X_MAX_DIVES_PER_DAY a day (default 4) and
 //      the same token at most once every COOLDOWN_H hours (default 6). Set X_DIVES=0 to turn these off.
+//      A discount reaches X only after it has stayed valid for HOLDER_HEAD_START_MIN minutes (default
+//      15); holders who turned on "every valid discount" got it by push the moment it was found.
 // The X API bills each post, and a post with a link costs more, so discount posts carry no link
 // unless X_DIVE_LINK=1. Trade posts always link the transaction: that link is the proof.
 import fs from "node:fs";
@@ -128,8 +130,19 @@ let snap = null;
 try { snap = JSON.parse(fs.readFileSync(scanFile, "utf8")); } catch (_) { /* no snapshot this run */ }
 const fmt = (n) => (n >= 1000 ? Math.round(n).toLocaleString("en-US") : n >= 1 ? n.toFixed(2) : n.toPrecision(3));
 const money = (n) => (n >= 1e6 ? "$" + (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? "$" + Math.round(n / 1e3) + "k" : "$" + Math.round(n));
+// Holders get every valid discount by push first (api/cron-alerts.js). X gets it only once it has
+// stayed valid for HOLDER_HEAD_START_MIN minutes (default 15): a discount that closes sooner was the
+// holders' alone. state.seen keeps when each live discount was first seen and is cleared when it closes.
+const HEAD_START_MS = Number(env.HOLDER_HEAD_START_MIN ?? 15) * 60 * 1000;
+state.seen = state.seen || {};
+const validNow = new Set(!snap || !snap.rows ? [] : snap.rows.filter((r) => r.signal === "discount" && r.gap != null).map((r) => r.symbol));
+if (snap && snap.rows) {
+  for (const s of Object.keys(state.seen)) if (!validNow.has(s)) delete state.seen[s];
+  for (const s of validNow) if (!state.seen[s]) state.seen[s] = new Date(now).toISOString();
+}
 const dives = !DIVES_ON || !snap || !snap.rows ? [] : snap.rows
   .filter((r) => r.signal === "discount" && r.gap != null)
+  .filter((r) => now - Date.parse(state.seen[r.symbol]) >= HEAD_START_MS)
   .filter((r) => !state.sent[r.symbol] || now - Date.parse(state.sent[r.symbol]) > COOLDOWN_MS)
   .sort((a, b) => a.gap - b.gap)
   .slice(0, Math.max(0, MAX_DIVES - state.divesToday));

@@ -62,6 +62,7 @@
       me = m.address ? m : null;
       if (!me) { session = null; try { localStorage.removeItem(S_KEY); } catch (e) {} }
       watch = me && me.alerts ? me.alerts.watch.slice() : [];
+      $("aAll").checked = !!(me && me.alerts && me.alerts.all);
       draw(); polls(); boardLoad();
     }).catch(function () { draw(); });
   }
@@ -78,7 +79,7 @@
     }
     var ok = on && me.holder;
     $("alertsCard").className = "card" + (ok ? "" : " ");
-    Array.prototype.forEach.call($("alertsCard").querySelectorAll("select,button"), function (b) { b.disabled = !ok; });
+    Array.prototype.forEach.call($("alertsCard").querySelectorAll("select,button,input"), function (b) { b.disabled = !ok; });
     $("alertsGate").textContent = ok ? "" : on ? "Alerts need " + num(min) + " $KESTREL in the signed-in wallet." : "Sign in with a holder wallet to set alerts.";
     $("alertsGate").hidden = ok;
     drawWatch();
@@ -107,10 +108,11 @@
     drawWatch(); msg("aMsg", "Not saved yet.", "");
   });
   function saveAlerts(sub) {
-    var b = { watch: watch }; if (sub !== undefined) b.sub = sub;
-    return api("alerts", { method: "PUT", body: b }).then(function (r) { me.alerts = { watch: r.watch, push: r.push }; watch = r.watch.slice(); draw(); return r; });
+    var b = { watch: watch, all: $("aAll").checked }; if (sub !== undefined) b.sub = sub;
+    return api("alerts", { method: "PUT", body: b }).then(function (r) { me.alerts = { watch: r.watch, all: r.all, push: r.push }; watch = r.watch.slice(); $("aAll").checked = !!r.all; draw(); return r; });
   }
-  $("aSave").addEventListener("click", function () { saveAlerts().then(function () { msg("aMsg", "Watchlist saved.", "ok"); }).catch(function (e) { msg("aMsg", e.message, "err"); }); });
+  $("aAll").addEventListener("change", function () { msg("aMsg", "Not saved yet.", ""); });
+  $("aSave").addEventListener("click", function () { saveAlerts().then(function () { msg("aMsg", "Alerts saved.", "ok"); }).catch(function (e) { msg("aMsg", e.message, "err"); }); });
   function b64ToBytes(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); var p = "=".repeat((4 - s.length % 4) % 4), raw = atob(s + p), out = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i); return out; }
   $("aPush").addEventListener("click", function () {
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) return msg("aMsg", "This browser cannot receive push notifications. On iPhone, add Kestrel to your home screen first.", "err");
