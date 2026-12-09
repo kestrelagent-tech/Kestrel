@@ -1,5 +1,7 @@
 # Kestrel
 
+[![Kestrel on HEY Research](https://heyresearch.xyz/api/badge/kestrel?style=pill)](https://heyresearch.xyz)
+
 Kestrel hunts price gaps on Robinhood Stock Tokens on Robinhood Chain (chain 4663).
 
 It compares each stock token's Uniswap v3 price against USDG with the real market
