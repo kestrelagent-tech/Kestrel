@@ -139,7 +139,7 @@
     <ul>
       <li>The token's signal is <b>discount</b>.</li>
       <li>Fewer positions are open than the limit (live: <b>2</b>).</li>
-      <li><b>Live only:</b> before buying, the agent asks the pool what the trade would really get, after the pool fee and price impact. It buys only if that fill is still <b>1% or more under</b> the market price.</li>
+      <li>Before buying, the agent works out the real fill, after the pool fee and price impact (live: it asks the pool). It buys only if that fill is still <b>1% or more under</b> the market price, <b>and</b> far enough under to pay the pool fee again on the way out with <b>0.5%</b> left. In a 1% pool that means a fill 1.5% under, about 2.5% on the pool price.</li>
       <li><b>Live only:</b> total realized losses are below the loss limit (live: <b>3 USDG</b>). After that it opens nothing new.</li>
     </ul>
     <h3>When it sells</h3>

@@ -4,6 +4,12 @@ What shipped, by date (UTC). Every entry links to code in this repository or to 
 
 ## 2026-12-09
 
+### Agent
+- **The first round trip closed:** $QUBT sold when its gap closed, for **-0.04 USDG** ([sell tx](https://robinhoodchain.blockscout.com/tx/0xced87dad9a777634bfd83f843fdb4cdd488b03ba5c9e50ea4dec3659b80d1b81)).
+  The gap did close, but the pool charged 1% on the way in and 1% on the way out.
+- **Entries now cover the fee out:** the real fill must leave 0.5% after paying the pool fee again when selling
+  ([`agent/agent.js`](agent/agent.js)). In a 1% pool that is a fill 1.5% under market, about 2.5% on the pool price.
+
 ### Holder features
 - **[kestrelfi.xyz/holders](https://www.kestrelfi.xyz/holders)** for wallets holding 2,000,000 $KESTREL or more. Sign in with a
   plain-text signature (EIP-4361): no transaction, no approval ([`lib/holders.js`](lib/holders.js), [`api/h.js`](api/h.js)).

@@ -27,6 +27,7 @@ const CFG = {
   maxPos: num("MAX_POSITIONS", 3),
   slippage: num("SLIPPAGE", 0.01),
   minFillGap: num("MIN_FILL_GAP", -0.01), // after fee and price impact the fill must still be 1% under reference
+  minEdge: num("MIN_EDGE", 0.005),          // and, after paying the pool fee again on the way out, 0.5% must be left
   maxLossUsdg: num("MAX_LOSS_USDG", 10),  // once realized losses reach this, open nothing new
   only: (process.env.ONLY || "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean),
 };
@@ -138,7 +139,10 @@ async function tick() {
       const feeRate = (row.fee || 3000) / 1e6;
       const fill = CFG.live ? CFG.sizeUsdg / (await live.quoteBuy(row.token, row.fee, CFG.sizeUsdg)).qty : row.dex * (1 + feeRate);
       const fillGap = (fill - row.ref) / row.ref;
-      if (fillGap > CFG.minFillGap) { console.log(`skip ${row.symbol}: fill would be ${(fillGap * 100).toFixed(2)}% from reference`); continue; }
+      // selling costs the pool fee again, so the discount has to cover both fees and still leave an edge.
+      // In a 1% pool that means a fill 1.5% or more under the market price (about 2.5% on the pool price).
+      const need = Math.min(CFG.minFillGap, -(feeRate + CFG.minEdge));
+      if (fillGap > need) { console.log(`skip ${row.symbol}: fill would be ${(fillGap * 100).toFixed(2)}% from reference, needs ${(need * 100).toFixed(2)}% to cover the fee out`); continue; }
     } catch (e) { console.log(`skip ${row.symbol}: quote failed: ${e.message}`); continue; }
     try {
       const r = await dive(row);
