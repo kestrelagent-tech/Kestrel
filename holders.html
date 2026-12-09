@@ -90,7 +90,7 @@
 
   <p class="kicker">For $KESTREL holders</p>
   <h1>Alerts, the Dive board, and a vote</h1>
-  <p class="lede">Hold at least <b id="minTxt">1,000,000</b> $KESTREL in a wallet, sign in with it, and you get phone alerts on the stock tokens you pick, a place on the weekly Kestrel Dive leaderboard, and a vote on what Kestrel builds next.</p>
+  <p class="lede">Hold at least <b id="minTxt">2,000,000</b> $KESTREL in a wallet, sign in with it, and you get phone alerts on the stock tokens you pick, a place on the weekly Kestrel Dive leaderboard, and a vote on what Kestrel builds next.</p>
 
   <h2 id="signin">Sign in</h2>
   <p>Kestrel checks your $KESTREL balance on Robinhood Chain. Nothing is bought, sold or moved.</p>
@@ -214,7 +214,7 @@
   function draw() {
     var on = !!me;
     $("outView").hidden = on; $("inView").hidden = !on;
-    var min = (me && me.min) || 1000000;
+    var min = (me && me.min) || 2000000;
     $("minTxt").textContent = num(min);
     if (on) {
       $("addr").textContent = short(me.address);

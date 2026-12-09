@@ -5,7 +5,7 @@ What shipped, by date (UTC). Every entry links to code in this repository or to 
 ## 2026-12-09
 
 ### Holder features
-- **[kestrelfi.xyz/holders](https://www.kestrelfi.xyz/holders)** for wallets holding 1,000,000 $KESTREL or more. Sign in with a
+- **[kestrelfi.xyz/holders](https://www.kestrelfi.xyz/holders)** for wallets holding 2,000,000 $KESTREL or more. Sign in with a
   plain-text signature (EIP-4361): no transaction, no approval ([`lib/holders.js`](lib/holders.js), [`api/h.js`](api/h.js)).
 - **Phone price alerts:** a watchlist of up to 12 stock tokens with your own line, pushed to your phone, checked every
   5 minutes, at most once every 6 hours per stock, only on trusted quotes ([`api/cron-alerts.js`](api/cron-alerts.js), [`sw.js`](sw.js)).
