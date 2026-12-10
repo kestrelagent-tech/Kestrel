@@ -2,6 +2,11 @@
 
 What shipped, by date (UTC). Every entry links to code in this repository or to something on chain.
 
+## 2026-12-10
+
+- Board: if live prices take more than 4 seconds, the agent's latest snapshot shows at once and is swapped for live prices when they arrive. No more empty "Connecting" screen.
+- Functions run in one region (Washington, iad1), close to the price sources, so the scan cache stays warm for every visitor instead of starting cold in a second region.
+
 ## 2026-12-09 (evening)
 
 - Holders: early access. Signed-in holders can get a push for every discount that passes all of the agent's guards. The X post for the same discount now waits until it has stayed valid for 15 minutes.

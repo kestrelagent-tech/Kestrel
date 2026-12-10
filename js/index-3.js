@@ -844,7 +844,10 @@
   }
   setInterval(function () { if (data) renderClosed(); }, 30000);
 
+  var firstTick = true;
   function tick() {
+    // first visit: if live prices take more than 4 s, show the agent's snapshot meanwhile
+    if (firstTick) { firstTick = false; setTimeout(function () { if (!data) loadSnap(null, "Loading live prices. Meanwhile this is the agent's latest snapshot from {m} min ago."); }, 4000); }
     var xhr = new XMLHttpRequest();
     // one URL per 15 s window, so every visitor in that window shares the same cached scan
     xhr.open("GET", "/api/scan?b=" + Math.floor(Date.now() / 15000));
@@ -931,25 +934,28 @@
     $("sNext").textContent = left ? left + "s" : "now";
   }, 1000);
   var snapTried = false;
+  // the agent's latest snapshot on the data branch: shown when the live scan is slow or fails, and
+  // replaced by live prices as soon as they arrive (apply() hides the note)
+  function loadSnap(onFail, note) {
+    if (data || snapTried) return onFail && onFail();
+    snapTried = true;
+    var x = new XMLHttpRequest();
+    x.open("GET", "https://raw.githubusercontent.com/kestrelagent-tech/Kestrel/data/scan.json?b=" + Math.floor(Date.now() / 60000));
+    x.timeout = 10000;
+    x.onload = function () {
+      var j = null; try { j = JSON.parse(x.responseText); } catch (e) {}
+      if (data) return;
+      if (x.status !== 200 || !j || !j.rows) return onFail && onFail();
+      apply(j);
+      var mins = Math.max(1, Math.round((Date.now() - new Date(j.at).getTime()) / 60000));
+      $("err").textContent = note.replace("{m}", mins);
+      $("err").style.display = "block";
+    };
+    x.onerror = x.ontimeout = function () { if (onFail) onFail(); };
+    x.send();
+  }
   function fail(msg) {
-    if (!data && !snapTried) {
-      snapTried = true;
-      var x = new XMLHttpRequest();
-      x.open("GET", "https://raw.githubusercontent.com/kestrelagent-tech/Kestrel/data/scan.json?b=" + Math.floor(Date.now() / 60000));
-      x.timeout = 10000;
-      x.onload = function () {
-        var j = null; try { j = JSON.parse(x.responseText); } catch (e) {}
-        if (x.status !== 200 || !j || !j.rows || data) return showErr(msg);
-        j.rows.forEach(function (r) { r.skip = !!(r.thin || r.signal === "wide-quote" || r.signal === "suspect"); });
-        apply(j);
-        var mins = Math.max(1, Math.round((Date.now() - new Date(j.at).getTime()) / 60000));
-        $("err").textContent = "Live prices are slow right now, so this is the agent's latest snapshot from " + mins + " min ago. Live prices come back on the next scan.";
-        $("err").style.display = "block";
-      };
-      x.onerror = x.ontimeout = function () { showErr(msg); };
-      x.send();
-      return;
-    }
+    if (!data && !snapTried) return loadSnap(function () { showErr(msg); }, "Live prices are slow right now, so this is the agent's latest snapshot from {m} min ago. Live prices come back on the next scan.");
     showErr(msg);
   }
   function showErr(msg) {
