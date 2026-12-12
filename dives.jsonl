@@ -1,0 +1,14 @@
+{"t":"2026-12-07T22:51:24.887Z","mode":"paper","type":"dive","symbol":"USO","note":"gap -4.09% | ref 141.06 dex 135.28 | 25 USDG","tx":null}
+{"t":"2026-12-07T23:22:40.140Z","mode":"paper","type":"climb","symbol":"USO","note":"gap closed | pnl -0.14 USDG | total -0.14","tx":null}
+{"t":"2026-12-08T09:49:18.935Z","mode":"paper","type":"dive","symbol":"TTEQ","note":"gap -19.02% | ref 42.79 dex 34.65 | 25 USDG","tx":null}
+{"t":"2026-12-08T09:49:18.935Z","mode":"paper","type":"dive","symbol":"VTI","note":"gap -3.71% | ref 371.32 dex 357.56 | 25 USDG","tx":null}
+{"t":"2026-12-08T09:49:18.935Z","mode":"paper","type":"dive","symbol":"FIG","note":"gap -2.41% | ref 17.66 dex 17.24 | 25 USDG","tx":null}
+{"t":"2026-12-08T12:42:30.935Z","mode":"paper","type":"climb","symbol":"VTI","note":"gap closed | pnl -0.50 USDG | total -0.64","tx":null}
+{"t":"2026-12-08T13:37:43.764Z","mode":"paper","type":"climb","symbol":"FIG","note":"gap closed | pnl -0.15 USDG | total -0.79","tx":null}
+{"t":"2026-12-08T14:38:20.119Z","mode":"paper","type":"climb","symbol":"TTEQ","note":"gap closed | pnl -0.12 USDG | total -0.90","tx":null}
+{"t":"2026-12-09T14:35:24.706Z","mode":"paper","type":"dive","symbol":"SOXX","note":"gap -2.35% | ref 398.55 dex 389.18 | 25 USDG","tx":null}
+{"t":"2026-12-09T20:35:24.942Z","mode":"paper","type":"climb","symbol":"SOXX","note":"time out | pnl -0.15 USDG | total -1.05","tx":null}
+{"t":"2026-12-09T20:45:43.699Z","mode":"paper","type":"dive","symbol":"SOXX","note":"gap -2.20% | ref 397.92 dex 389.18 | 25 USDG","tx":null}
+{"t":"2026-12-09T22:35:31.498Z","mode":"paper","type":"climb","symbol":"SOXX","note":"gap closed | pnl 1.27 USDG | total 0.22","tx":null}
+{"t":"2026-12-11T16:21:14.065Z","mode":"paper","type":"dive","symbol":"SOXX","note":"gap -2.62% | ref 399.51 dex 389.04 | 25 USDG","tx":null}
+{"t":"2026-12-11T22:43:10.293Z","mode":"paper","type":"climb","symbol":"SOXX","note":"gap closed | pnl 0.57 USDG | total 0.79","tx":null}

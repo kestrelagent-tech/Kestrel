@@ -1,0 +1,36 @@
+{
+  "positions": {},
+  "closed": [
+    {
+      "symbol": "QUBT",
+      "token": "0x59818904ab4cE163b3cE4FfB64f2D6Ca02c434B4",
+      "fee": 10000,
+      "pool": "0x2e2a857c08ad6c09f1d1ec4fdb4cc7cd06cf17f4",
+      "qty": 0.737611805360177,
+      "qtyRaw": "737611805360177049",
+      "cost": 4,
+      "entry": 5.422906698255451,
+      "ref": 5.484999999999999,
+      "gapAtEntry": -0.02129954421148586,
+      "openedAt": 1796769940944,
+      "closedAt": 1796784035291,
+      "exit": 5.422526,
+      "proceeds": 3.959351,
+      "pnl": -0.04064900000000016,
+      "why": "gap closed"
+    }
+  ],
+  "realizedUsdg": -0.04064900000000016,
+  "lastScan": {
+    "at": "2026-12-12T17:42:08.339Z",
+    "session": "Weekend - reference frozen",
+    "tokens": 64,
+    "deepest": {
+      "symbol": "USO",
+      "gap": -0.029639242409639496
+    }
+  },
+  "lastRun": "2026-12-12T17:42:13.712Z",
+  "runs": 572,
+  "lastError": "RPC HTTP 429"
+}
